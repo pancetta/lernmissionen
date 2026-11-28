@@ -28,13 +28,14 @@ const TOPICS=[
  {id:'nomen',name:'Numerus-und-Genus-Insel',map:'Numerus, Genus',sub:'das Lied – die Lieder, der Tisch – maskulinum',can:'Numerus und Genus von Nomen bestimmen'},
  {id:'adjektiv',name:'Steigerungs-Insel',map:'Steigerung',sub:'klein – kleiner – am kleinsten',can:'Adjektive steigern (Positiv, Komparativ, Superlativ)'},
  {id:'person',name:'Person-Insel',map:'Person',sub:'1., 2., 3. Person, Singular und Plural',can:'Person und Numerus von Verben bestimmen'},
- {id:'zeit',name:'Zeitformen-Insel',map:'Zeitformen',sub:'Präsens, Präteritum, Perfekt, Futur',can:'Zeitformen bestimmen und bilden'},
+ {id:'zeit',name:'Zeitformen-Insel',map:'Zeitformen',sub:'Präsens, Präteritum, Perfekt, Futur erkennen',can:'Zeitformen erkennen und im Text markieren'},
+ {id:'formen',name:'Verbformen-Insel',map:'Formen bilden',sub:'ich habe gesungen, ich werde singen',can:'Zeitformen bilden (Perfekt mit haben oder sein, Futur, Partizip II)'},
  {id:'bericht',name:'Bericht-Insel',map:'Präteritum',sub:'Vom Perfekt ins Präteritum',can:'einen Bericht ins Präteritum setzen'},
  {id:'imperativ',name:'Befehls-Insel',map:'Imperativ',sub:'sing! – singt!, lies! – lest!',can:'den Imperativ bilden'},
  {id:'pronomen',name:'Pronomen-Insel',map:'Pronomen',sub:'Er repariert ihn. Mein Heft ist grün.',can:'Personal- und Possessivpronomen verwenden'},
  {id:'praep',name:'Präpositionen-Insel',map:'Präpositionen',sub:'in der Tasche, mit dem Ball',can:'Präpositionen erkennen und den passenden Kasus wählen'}
 ];
-const MAP=[[40,42],[105,42],[170,42],[235,42],[300,42],[300,118],[235,118],[170,118],[105,118],[40,118]]; // Seekarte, Reihenfolge wie TOPICS
+const MAP=[[45,42],[125,42],[205,42],[285,42],[285,118],[205,118],[125,118],[45,118],[85,194],[165,194],[245,194]]; // Seekarte, Reihenfolge wie TOPICS
 
 /* ---------- Hilfen ---------- */
 const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -58,7 +59,11 @@ const NOMEN=[['m','Roboter','Roboters','Roboter','w'],['m','Tisch','Tisches','Ti
  ['f','Station','Station','Stationen','o'],['f','Tasche','Tasche','Taschen','d'],['f','Lampe','Lampe','Lampen','d'],['f','Maschine','Maschine','Maschinen','d'],['f','Kiste','Kiste','Kisten','d'],['f','Tür','Tür','Türen','d'],
  ['n','Heft','Heftes','Hefte','b'],['n','Lied','Liedes','Lieder','x'],['n','Modul','Moduls','Module','d'],['n','Symbol','Symbols','Symbole','d'],['n','Gerät','Geräts','Geräte','d'],
  ['n','Signal','Signals','Signale','x'],['n','Mädchen','Mädchens','Mädchen','w'],['n','Kind','Kindes','Kinder','w'],['n','Licht','Lichts','Lichter','x'],['n','Kabel','Kabels','Kabel','d'],
- ['n','Fenster','Fensters','Fenster','d'],['n','Raumschiff','Raumschiffs','Raumschiffe','o'],['n','Buch','Buches','Bücher','b']];
+ ['n','Fenster','Fensters','Fenster','d'],['n','Raumschiff','Raumschiffs','Raumschiffe','o'],['n','Buch','Buches','Bücher','b'],
+ ['m','Freund','Freundes','Freunde','w'],['f','Freundin','Freundin','Freundinnen','w'],['m','Bruder','Bruders','Brüder','w'],['f','Schwester','Schwester','Schwestern','w'],
+ ['m','Onkel','Onkels','Onkel','w'],['f','Tante','Tante','Tanten','w'],['m','Opa','Opas','Opas','w'],['f','Oma','Oma','Omas','w'],['f','Blume','Blume','Blumen','x'],['f','Katze','Katze','Katzen','x'],
+ ['m','Wald','Waldes','Wälder','x'],['n','Dach','Daches','Dächer','x'],['m','Baum','Baums','Bäume','x'],['m','Stuhl','Stuhls','Stühle','x'],['n','Kino','Kinos','Kinos','x'],['n','Sofa','Sofas','Sofas','x'],
+ ['m','Löffel','Löffels','Löffel','x'],['m','Kuchen','Kuchens','Kuchen','x'],['n','Bild','Bildes','Bilder','x'],['n','Ei','Eies','Eier','x'],['m','Garten','Gartens','Gärten','x'],['m','Apfel','Apfels','Äpfel','x'],['m','Sturm','Sturms','Stürme','x'],['n','Gewitter','Gewitters','Gewitter','x'],['m','Nebel','Nebels','Nebel','x']];
 const nomen=w=>NOMEN.find(x=>x[1]===w);
 function form(x,k,pl){ // Nomen im Kasus k (0 Nom, 1 Gen, 2 Dat, 3 Akk)
   if(pl)return k===2&&!/[ns]$/.test(x[3])?x[3]+'n':x[3];
@@ -73,10 +78,10 @@ function endung(g,k,pl,indef){ // Adjektiv nach Artikel: schwach (der rote) oder
 function phrase(x,k,pl,indef,adj){const g=x[0],a=pl?DEF.p[k]:(indef?INDEF:DEF)[g][k];return [a,adj?adj+endung(g,k,pl,indef):'',form(x,k,pl)].filter(Boolean).join(' ')}
 // Satzbaupläne je Art und Kasus; der Kasus ergibt sich aus der Frage (wer? wessen? wem? wen?)
 const SB={
- w:[['{X} lacht laut.','{X} lachen laut.'],['Die Stimme {X} klingt freundlich.'],['Leo hilft {X}.','Mia gibt {X} eine Schraube.'],['Mia sieht {X}.','Leo begrüßt {X}.']],
- d:[['{X} ist ganz neu.','{X} sind ganz neu.'],['Die Farbe {X} ist seltsam.'],['Der Roboter nähert sich {X}.'],['Leo repariert {X}.','Die Crew untersucht {X}.']],
+ w:[['{X} lacht laut.','{X} lachen laut.'],['Die Stimme {X} klingt freundlich.'],['Ben hilft {X}.','Mia gibt {X} eine Schraube.'],['Mia sieht {X}.','Ben begrüßt {X}.']],
+ d:[['{X} ist ganz neu.','{X} sind ganz neu.'],['Die Farbe {X} ist seltsam.'],['Der Roboter nähert sich {X}.'],['Ben repariert {X}.','Die Crew untersucht {X}.']],
  o:[['{X} ist sehr groß.','{X} sind sehr groß.'],['Die Größe {X} ist erstaunlich.'],['Die Rakete nähert sich {X}.'],['Mia sieht {X}.','Die Crew untersucht {X}.']],
- b:[['{X} ist geheimnisvoll.','{X} sind geheimnisvoll.'],['Der Inhalt {X} ist geheim.'],['Leo schenkt {X} keine Beachtung.'],['Leo liest {X}.','Mia schreibt {X}.']]};
+ b:[['{X} ist geheimnisvoll.','{X} sind geheimnisvoll.'],['Der Inhalt {X} ist geheim.'],['Ben schenkt {X} keine Beachtung.'],['Ben liest {X}.','Mia schreibt {X}.']]};
 function nomenSatz(ks=[0,1,2,3],opt={}){ // {satz mit **Nomen**, x, k, pl}
   let x,k,pl,satz;do{x=pick(NOMEN.filter(n=>n[4]!=='x'&&(!opt.arten||opt.arten.includes(n[4]))));k=pick(ks);pl=Math.random()<.4;const t=SB[x[4]][k];satz=k===0?(pl?t[1]:t[0]):pick(t)}
   while(satz.includes(x[1])||(opt.eindeutig&&form(x,k,true)===form(x,k,false))); // eindeutig: „___ Roboter“ wäre sonst den (einer) oder die (mehrere)
@@ -89,11 +94,28 @@ const KA={
  frage(){const n=nomenSatz();return mc({label:'Mit welcher Frage findest du das fette Nomen?',prompt:n.s,options:FRAGE.slice(),correct:FRAGE[n.k],sol:`${FRAGE[n.k]} → ${n.p} (${KASUS[n.k]})`})},
  artikel(){const n=nomenSatz([1,2,3],{def:1,ohneAdj:1,eindeutig:1}),a=n.p.split(' ')[0],s=n.s.replace(`**${n.p}**`,`**___** ${n.p.split(' ').slice(1).join(' ')}`);
   return mc({label:'Welcher Artikel passt in die Lücke?',prompt:s,options:opts4(a,['der','die','das','des','dem','den']),correct:a,sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})`})},
+ typen(){const n=nomenSatz([1,2,3],{def:1,ohneAdj:1}),grund=n.pl?'die '+n.x[3]:DEF[n.x[0]][0]+' '+n.x[1];
+  return {kind:'type',label:'Setze das Nomen mit Artikel im richtigen Kasus ein',prompt:n.s.replace(`**${n.p}**`,`**___** (${grund})`),accept:[n.p],sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen hier ein -s: '+n.x[2]:''}`}},
+ paar(){const n=nomenSatz(),c=`${FRAGE[n.k]} → ${KASUS[n.k]}`,a=(n.k+R(1,3))%4;
+  return mc({label:'Welche Kasusfrage und welcher Kasus passen zum fetten Nomen?',prompt:n.s,options:shuffle([c,`${FRAGE[a]} → ${KASUS[n.k]}`,`${FRAGE[n.k]} → ${KASUS[a]}`,`${FRAGE[a]} → ${KASUS[a]}`]),correct:c,sol:`${c}: ${n.p}`})},
+ pronomen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),pr=P3[n.pl?'p':n.x[0]][[0,null,2,1][n.k]],s0=n.satz.startsWith('{X}'),s=n.satz.replace('{X}',`**${s0?cap(pr):pr}**`);
+  return mc({label:'In welchem Kasus steht das fette Pronomen?',prompt:s,options:KASUS.slice(),correct:KASUS[n.k],sol:`${KASUS[n.k]} – ${FRAGE[n.k]} ${pr} (= ${n.p})`})},
  alles(){const n=nomenSatz(),c=KNG(n.k,n.pl,n.x[0]),g=Object.keys(GENUS);
   return mc({label:'Bestimme Kasus, Numerus und Genus des fetten Nomens',prompt:n.s,options:shuffle([c,KNG((n.k+R(1,3))%4,n.pl,n.x[0]),KNG(n.k,!n.pl,n.x[0]),KNG(n.k,n.pl,pick(g.filter(x=>x!==n.x[0])))]),correct:c,
    sol:`${c} (${FRAGE[n.k]} – Grundform: ${DEF[n.x[0]][0]} ${n.x[1]})`})}
 };
+// zusammengesetzte Nomen: das Genus richtet sich nach dem letzten Wort (der Raum + das Schiff = das Raumschiff)
+const KOMP=[['Garten','m','Zaun','m','Gartenzaun'],['Brot','n','Dose','f','Brotdose'],['Fuß','m','Ball','m','Fußball'],['Spiel','n','Zeug','n','Spielzeug'],
+ ['Kinder','p','Zimmer','n','Kinderzimmer'],['Blume','f','Topf','m','Blumentopf'],['Zahn','m','Bürste','f','Zahnbürste'],['Sonne','f','Licht','n','Sonnenlicht'],['Haus','n','Tür','f','Haustür'],
+ ['Schule','f','Hof','m','Schulhof'],['Welt','f','Raum','m','Weltraum'],['Tisch','m','Lampe','f','Tischlampe'],['Hand','f','Schuh','m','Handschuh'],['Fenster','n','Bank','f','Fensterbank'],
+ ['Apfel','m','Saft','m','Apfelsaft'],['Wasser','n','Flasche','f','Wasserflasche'],['Kopf','m','Kissen','n','Kopfkissen']];
+const NUR_PL=['die Eltern','die Ferien','die Kosten'],NUR_SG=['der Durst','das Obst','der Hunger'];
+const NORMAL_PL=['die Väter','die Bänke','die Hunde','die Gläser','die Winter','die Kinder'],NORMAL_SG=['der Tisch','die Tüte','das Heft','der Hund','die Lampe'];
 const NO={
+ zusammen(){const [a,ga,b,gb,w]=pick(KOMP),c=DEF[gb][0];return mc({label:'Welcher Artikel gehört zum zusammengesetzten Nomen?',prompt:`${DEF[ga][0]} ${a} + ${DEF[gb][0]} ${b} = **___** ${w}`,options:['der','die','das'],correct:c,
+  sol:`${c} ${w} – das Genus richtet sich nach dem letzten Wort (${DEF[gb][0]} ${b})`})},
+ nurZahl(){const pl=Math.random()<.5,c=pick(pl?NUR_PL:NUR_SG);return mc({label:`Welches Nomen gibt es nur im ${pl?'Plural':'Singular'}?`,prompt:'',options:shuffle([c,...shuffle(pl?NORMAL_PL:NORMAL_SG).slice(0,3)]),correct:c,
+  sol:`${c} – ${pl?'einen Singular gibt es nicht':'einen Plural gibt es nicht'}`})},
  numerus(){const n=nomenSatz();return mc({label:'Steht das fette Nomen im Singular oder im Plural?',prompt:n.s,options:['Singular','Plural'],correct:n.pl?'Plural':'Singular',
   sol:`${n.pl?'Plural':'Singular'} – ${n.pl?`Singular wäre: ${phrase(n.x,n.k,false,false,n.adj)}`:`Plural wäre: ${phrase(n.x,n.k,true,false,n.adj)}`}`})},
  plural(){const x=pick(NOMEN);return {kind:'type',label:'Wie heißt der Plural?',prompt:`${DEF[x[0]][0]} ${x[1]} → die **___**`,accept:[x[3]],sol:`${DEF[x[0]][0]} ${x[1]} → die ${x[3]}${x[3]===x[1]?' (Singular und Plural sehen gleich aus)':''}`}},
@@ -105,13 +127,13 @@ const NO={
 /* ---------- Wortarten: eigene Sätze, jedes Wort mit Wortart ---------- */
 // N Nomen, V Verb, Adj Adjektiv, Art Artikel, PP Personalpronomen, PO Possessivpronomen, P Präposition,
 // - wird nie gefragt (Adverb, Konjunktion, Satzzeichen), ? wird nie gefragt und schließt den Satz von „Tippe alle … an“ aus (zum Beispiel „langsam“ in „rollte langsam“)
-const WA_S=['Am/? Morgen/N entdeckte/V die/Art Crew/N ein/Art seltsames/Adj Metallteil/N ./-','Ein/Art kleiner/Adj Roboter/N rollte/V langsam/? über/P die/Art Rampe/N ./-',
- 'Er/PP untersuchte/V seine/PO glänzende/Adj Oberfläche/N ./-','Plötzlich/- begann/V es/PP zu/? leuchten/V ./-','Mia/N hält/V ihre/PO Taschenlampe/N in/P der/Art Hand/N ./-',
- 'Wir/PP hören/V ein/Art lautes/Adj Geräusch/N ./-','Die/Art Drohne/N spielte/V eine/Art kurze/Adj Botschaft/N ab/? ./-','Die/Art Botschaft/N klang/V fremd/Adj ./-',
- 'Leo/N gibt/V dem/Art Roboter/N die/Art Schraube/N ./-','Der/Art Knopf/N des/Art Roboters/N ist/V kaputt/Adj ./-','Unser/PO Lehrer/N zeigt/V uns/PP den/Art Weg/N ./-',
+const WA_S=['Am/? Morgen/N fand/V die/Art Klasse/N einen/Art seltsamen/Adj Stein/N ./-','Ein/Art kleiner/Adj Hund/N lief/V langsam/? über/P die/Art Wiese/N ./-',
+ 'Er/PP putzte/V seine/PO neue/Adj Brille/N ./-','Dann/- begann/V es/PP zu/? schneien/V ./-','Mia/N hält/V ihre/PO Taschenlampe/N in/P der/Art Hand/N ./-',
+ 'Wir/PP hören/V ein/Art lautes/Adj Geräusch/N ./-','Das/Art Radio/N spielte/V ein/Art lustiges/Adj Lied/N ./-','Die/Art Musik/N klang/V fröhlich/Adj ./-',
+ 'Ben/N gibt/V dem/Art Hund/N einen/Art Knochen/N ./-','Die/Art Klappe/N des/Art Roboters/N ist/V locker/Adj ./-','Unser/PO Lehrer/N zeigt/V uns/PP den/Art Weg/N ./-',
  'Ich/PP lege/V mein/PO Heft/N auf/P den/Art Tisch/N ./-','Die/Art Rakete/N ist/V schneller/Adj als/? die/Art Drohne/N ./-','Der/Art höchste/Adj Turm/N steht/V neben/P der/Art Station/N ./-',
  'Ihr/PO Hund/N schläft/V unter/P dem/Art Tisch/N ./-','Seid/V ihr/PP schon/- müde/Adj ?/-','Das/Art blaue/Adj Licht/N verschwand/V hinter/P den/Art Bäumen/N ./-',
- 'Sie/PP fanden/V einen/Art winzigen/Adj Kristall/N ./-','Die/Art Kinder/N tragen/V warme/Adj Jacken/N ./-','Mit/P seinem/PO Fernrohr/N sieht/V Leo/N viele/? Sterne/N ./-',
+ 'Sie/PP fanden/V einen/Art winzigen/Adj Kristall/N ./-','Die/Art Kinder/N tragen/V warme/Adj Jacken/N ./-','Mit/P seinem/PO Fernrohr/N sieht/V Ben/N viele/? Sterne/N ./-',
  'Ich/PP helfe/V dir/PP gern/? ./-','Der/Art alte/Adj Roboter/N repariert/V das/Art kaputte/Adj Gerät/N ./-','Eure/PO Hefte/N liegen/V in/P der/Art Kiste/N ./-',
  'Er/PP gab/V ihr/PP eine/Art rote/Adj Karte/N ./-','Das/Art Heft/N ist/V grün/Adj ./-','Wir/PP warten/V vor/P der/Art Tür/N ./-','Die/Art Forscher/N betrachten/V den/Art Krater/N genau/? ./-',
  'Deine/PO Nachricht/N war/V sehr/- lustig/Adj ./-','Ohne/P ihren/PO Helm/N fliegt/V Mia/N nicht/- los/? ./-','Die/Art Crew/N wartet/V auf/P ein/Art neues/Adj Signal/N ./-'
@@ -135,10 +157,12 @@ const ADJ=[['klein','kleiner','am kleinsten','dw'],['schnell','schneller','am sc
  ['viel','mehr','am meisten',''],['dunkel','dunkler','am dunkelsten','d'],['teuer','teurer','am teuersten','d'],['heiß','heißer','am heißesten','d'],['weit','weiter','am weitesten','d'],
  ['schwer','schwerer','am schwersten','d'],['leicht','leichter','am leichtesten','d'],['seltsam','seltsamer','am seltsamsten','dw']];
 const SONDER_ADJ=['groß','alt','jung','kurz','lang','warm','kalt','stark','klug','hoch','nah','gut','viel','dunkel','teuer','heiß','weit','leise'];
-const ADJ_D=[['Die Rakete','die Drohne'],['Der Turm','die Station'],['Das Raumschiff','der Roboter'],['Der Kristall','der Stein']],ADJ_W=[['Leo','Mia'],['Der Hund','der Roboter'],['Die Forscherin','der Astronaut']];
+const ADJ_D=[['Die Rakete','die Drohne'],['Der Turm','die Station'],['Das Raumschiff','der Roboter'],['Der Kristall','der Stein']],ADJ_W=[['Ben','Mia'],['Der Hund','der Roboter'],['Die Forscherin','der Astronaut']];
 const STUFE=['Positiv','Komparativ','Superlativ'];
-function adjSatz(){const a=pick(ADJ.filter(x=>x[3])),[s,o]=pick(a[3].includes('d')&&(!a[3].includes('w')||Math.random()<.5)?ADJ_D:ADJ_W),st=R(0,2);
-  const satz=st===0?pick([`${s} ist **${a[0]}**.`,`${s} ist so **${a[0]}** wie ${o}.`]):st===1?`${s} ist **${a[1]}** als ${o}.`:`${s} ist **${a[2]}**.`;return {a,st,satz}}
+const supStamm=a=>a[2].slice(3,-2);                                   // am größten → größt (der größte Turm)
+function adjSatz(){const a=pick(ADJ.filter(x=>x[3])),[s,o]=pick(a[3].includes('d')&&(!a[3].includes('w')||Math.random()<.5)?ADJ_D:ADJ_W),st=R(0,2),vor=a[3].includes('d')&&a[0]!=='nah'&&Math.random()<.4; // „der nächste Turm“ hieße „der folgende“
+  const satz=vor?(st===0?`${s} ist sehr **${a[0]}**.`:st===1?pick([`Das ist ein **${a[1]}er** Turm.`,`Wir brauchen ein **${a[1]}es** Fernrohr.`]):pick([`Das ist der **${supStamm(a)}e** Turm.`,`Das ist das **${supStamm(a)}e** Fernrohr.`,`Unser **${supStamm(a)}er** Turm steht am Hafen.`]))
+   :st===0?pick([`${s} ist **${a[0]}**.`,`${s} ist so **${a[0]}** wie ${o}.`]):st===1?`${s} ist **${a[1]}** als ${o}.`:`${s} ist **${a[2]}**.`;return {a,st,satz}}
 const naivAdj=a=>{const st=a[0].replace(/e$/,''),u=a[0].replace(/[aou]/,c=>({a:'ä',o:'ö',u:'ü'}[c]));
   return {k:[st+'er',a[0]+'er',u+'er',a[0]==='gut'?'guter':a[0]+'rer','mehr '+a[0]].filter(x=>x!==a[1]),s:['am '+st+'sten','am '+st+'esten','am '+u+'sten','am '+a[0]+'ste',a[1]+'sten','am '+a[1]].filter(x=>x!==a[2])}};
 const AD={
@@ -149,6 +173,15 @@ const AD={
  luecke(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=pick(ADJ_D),k=Math.random()<.5;
   const satz=k?`${s} ist ___ als ${o}.`:`${s} ist ___.`,c=k?a[1]:a[2];
   return {kind:'type',label:`Setze „${a[0]}“ im ${k?'Komparativ':'Superlativ'} ein`,prompt:satz.replace('___','**___**')+` (${a[0]})`,accept:[c],sol:satz.replace('___',c)}},
+ alswie(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=pick(ADJ_D),k=Math.random()<.5,satz=k?`${s} ist ${a[1]} ___ ${o}.`:`${s} ist so ${a[0]} ___ ${o}.`,c=k?'als':'wie';
+  return mc({label:'als oder wie?',prompt:satz.replace('___','**___**'),options:['als','wie','wenn'],correct:c,sol:`${satz.replace('___',c)} (${k?'Komparativ + als':'so … wie + Positiv'})`})},
+ vergleich(){const [A,B]=shuffle(['Zorg','Blip']),w={Gewicht:[R(20,150),R(20,150),' kg','schwer','leicht'],Größe:[R(100,250),R(100,250),' m','groß','klein'],Alter:[R(5,30)*100,R(5,30)*100,' Jahre','alt','jung']};
+  for(const k in w)while(w[k][0]===w[k][1])w[k][1]=w[k][1]+10;
+  const zeig=(k,i)=>k==='Größe'?(w[k][i]/100).toFixed(2).replace('.',',')+' m':w[k][i]+w[k][2],kat=pick(Object.keys(w)),[a,b,,p,n]=w[kat],K=x=>ADJ.find(y=>y[0]===x)[1];
+  const wahr=[`${A} ist ${K(p)} als ${B}.`,`${B} ist ${K(n)} als ${A}.`],falsch=[`${A} ist ${K(n)} als ${B}.`,`${B} ist ${K(p)} als ${A}.`,`${A} ist so ${p} wie ${B}.`];
+  if(a<b){wahr.splice(0,2,`${B} ist ${K(p)} als ${A}.`,`${A} ist ${K(n)} als ${B}.`);falsch.splice(0,2,`${B} ist ${K(n)} als ${A}.`,`${A} ist ${K(p)} als ${B}.`)}
+  const tab=`<table class="cheat"><tr><th></th><th>${A}</th><th>${B}</th></tr>${Object.keys(w).map(k=>`<tr><td>${k}</td><td>${zeig(k,0)}</td><td>${zeig(k,1)}</td></tr>`).join('')}</table>`,c=pick(wahr);
+  return mc({label:`Vergleiche die beiden Aliens (${kat}): Welcher Satz stimmt?`,html:tab,options:shuffle([c,...falsch]),correct:c,sol:`${c} (${kat}: ${A} ${zeig(kat,0)}, ${B} ${zeig(kat,1)})`})},
  reihe(){const a=pick(ADJ),i=R(0,2),c=a[i],n=naivAdj(a),f=i===0?[a[0]+'e',a[0]+'en',a[1]+'e']:i===1?n.k:n.s;
   return mc({label:'Welche Form fehlt in der Reihe?',prompt:a.slice(0,3).map((x,j)=>j===i?'**___**':x).join(' – '),options:opts4(c,f.filter(x=>!a.includes(x)||x===c)),correct:c,sol:a.slice(0,3).join(' – ')})}
 };
@@ -166,7 +199,7 @@ const VERB=[
  ['lesen','lese liest liest lesen lest lesen','las last las lasen last lasen','haben','gelesen','die Botschaft'],
  ['fahren','fahre fährst fährt fahren fahrt fahren','fuhr fuhrst fuhr fuhren fuhrt fuhren','sein','gefahren','zum Mond'],
  ['laufen','laufe läufst läuft laufen lauft laufen','lief liefst lief liefen lieft liefen','sein','gelaufen','nach vorne'],
- ['finden','finde findest findet finden findet finden','fand fandest fand fanden fandet fanden','haben','gefunden','ein Metallteil'],
+ ['finden','finde findest findet finden findet finden','fand fandest fand fanden fandet fanden','haben','gefunden','eine Muschel'],
  ['entdecken','entdecke entdeckst entdeckt entdecken entdeckt entdecken','entdeckte entdecktest entdeckte entdeckten entdecktet entdeckten','haben','entdeckt','einen Krater'],
  ['verstehen','verstehe verstehst versteht verstehen versteht verstehen','verstand verstandest verstand verstanden verstandet verstanden','haben','verstanden','die Warnung'],
  ['sprechen','spreche sprichst spricht sprechen sprecht sprechen','sprach sprachst sprach sprachen spracht sprachen','haben','gesprochen','mit der Crew'],
@@ -175,12 +208,34 @@ const VERB=[
  ['arbeiten','arbeite arbeitest arbeitet arbeiten arbeitet arbeiten','arbeitete arbeitetest arbeitete arbeiteten arbeitetet arbeiteten','haben','gearbeitet','an der Rakete'],
  ['reagieren','reagiere reagierst reagiert reagieren reagiert reagieren','reagierte reagiertest reagierte reagierten reagiertet reagierten','haben','reagiert','sofort'],
  ['haben','habe hast hat haben habt haben','hatte hattest hatte hatten hattet hatten','haben','gehabt','eine Idee'],
- ['sein','bin bist ist sind seid sind','war warst war waren wart waren','sein','gewesen','sehr neugierig']
+ ['sein','bin bist ist sind seid sind','war warst war waren wart waren','sein','gewesen','sehr neugierig'],
+ ['reden','rede redest redet reden redet reden','redete redetest redete redeten redetet redeten','haben','geredet','über den Ausflug'],
+ ['wissen','weiß weißt weiß wissen wisst wissen','wusste wusstest wusste wussten wusstet wussten','haben','gewusst','die Antwort'],
+ ['nehmen','nehme nimmst nimmt nehmen nehmt nehmen','nahm nahmst nahm nahmen nahmt nahmen','haben','genommen','den Helm'],
+ ['essen','esse isst isst essen esst essen','aß aßest aß aßen aßt aßen','haben','gegessen','einen Apfel'],
+ ['vergessen','vergesse vergisst vergisst vergessen vergesst vergessen','vergaß vergaßest vergaß vergaßen vergaßt vergaßen','haben','vergessen','den Schlüssel'],
+ ['tragen','trage trägst trägt tragen tragt tragen','trug trugst trug trugen trugt trugen','haben','getragen','die Kiste'],
+ ['schlafen','schlafe schläfst schläft schlafen schlaft schlafen','schlief schliefst schlief schliefen schlieft schliefen','haben','geschlafen','sehr lange'],
+ ['helfen','helfe hilfst hilft helfen helft helfen','half halfst half halfen halft halfen','haben','geholfen','dem Roboter'],
+ ['halten','halte hältst hält halten haltet halten','hielt hieltst hielt hielten hieltet hielten','haben','gehalten','die Lampe'],
+ ['bringen','bringe bringst bringt bringen bringt bringen','brachte brachtest brachte brachten brachtet brachten','haben','gebracht','die Schraube'],
+ ['ziehen','ziehe ziehst zieht ziehen zieht ziehen','zog zogst zog zogen zogt zogen','haben','gezogen','das Kabel'],
+ ['nennen','nenne nennst nennt nennen nennt nennen','nannte nanntest nannte nannten nanntet nannten','haben','genannt','den Namen'],
+ ['erfinden','erfinde erfindest erfindet erfinden erfindet erfinden','erfand erfandest erfand erfanden erfandet erfanden','haben','erfunden','eine Maschine'],
+ ['geben','gebe gibst gibt geben gebt geben','gab gabst gab gaben gabt gaben','haben','gegeben','ein Signal'],
+ ['fliegen','fliege fliegst fliegt fliegen fliegt fliegen','flog flogst flog flogen flogt flogen','sein','geflogen','zum Mars'],
+ ['reisen','reise reist reist reisen reist reisen','reiste reistest reiste reisten reistet reisten','sein','gereist','in die Wüste'],
+ ['denken','denke denkst denkt denken denkt denken','dachte dachtest dachte dachten dachtet dachten','haben','gedacht','an die Sterne']
 ].map(([inf,pr,pt,aux,part,obj])=>({inf,pr:pr.split(' '),pt:pt.split(' '),aux,part,obj}));
 // Subjekt und Person (0 = ich … 5 = sie, mehrere): „sie“ und „die Forscher“ sind 3. Person!
-const SUBJ=[['ich',0],['du',1],['er',2],['sie',2],['es',2],['Leo',2],['Mia',2],['der Roboter',2],['die Drohne',2],['das Gerät',2],['wir',3],['ihr',4],['sie',5],['die Forscher',5],['Leo und Mia',5],['die Kinder',5]];
+const SUBJ=[['ich',0],['du',1],['er',2],['sie',2],['es',2],['Ben',2],['Mia',2],['der Roboter',2],['die Drohne',2],['das Gerät',2],['wir',3],['ihr',4],['sie',5],['die Forscher',5],['Ben und Mia',5],['die Kinder',5]];
 const ZEIT=['Präsens','Präteritum','Perfekt','Futur'];
 const SUBJ1=SUBJ.filter(x=>x[0]!=='sie'); // für Lücken: „Sie ___“ könnte eine Person oder mehrere sein
+// regelmäßig: Der Vokal im Verbstamm bleibt (ich rede – ich redete). haben und sein fehlen hier absichtlich.
+const REGEL={spielen:1,untersuchen:1,reparieren:1,suchen:1,entdecken:1,arbeiten:1,reagieren:1,reden:1,reisen:1,sehen:0,lesen:0,fahren:0,laufen:0,finden:0,verstehen:0,sprechen:0,kommen:0,singen:0,
+ wissen:0,nehmen:0,essen:0,vergessen:0,tragen:0,schlafen:0,helfen:0,halten:0,bringen:0,ziehen:0,nennen:0,erfinden:0,geben:0,fliegen:0,denken:0};
+const UNREG=['lesen','sehen','fahren','laufen','sprechen','nehmen','essen','vergessen','tragen','schlafen','helfen','halten','geben','wissen','reden','arbeiten','finden','erfinden']; // Präsens mit Vokalwechsel oder -est/-et
+const vform=(v,p,z)=>z===0?[v.pr[p]]:z===1?[v.pt[p]]:z===2?[(v.aux==='sein'?SEIN:HABEN)[p],v.part]:[WERDEN[p],v.inf];
 function verbSatz(o={}){ // {satz mit **Verb**, v, p, z}
   const v=pick(VERB),[s,p]=pick(SUBJ),z=o.z??R(0,3),frage=!o.aussage&&Math.random()<.3;
   const teile=z===0?[v.pr[p]]:z===1?[v.pt[p]]:z===2?[(v.aux==='sein'?SEIN:HABEN)[p],v.part]:[WERDEN[p],v.inf];
@@ -193,42 +248,75 @@ const PE={
  numerus(){const x=verbSatz();return mc({label:'Steht das fette Verb im Singular oder im Plural?',prompt:x.satz,options:['Singular','Plural'],correct:x.p<3?'Singular':'Plural',sol:`${PERS[x.p]} (${x.s})`})},
  beides(){const x=verbSatz(),c=PERS[x.p];return mc({label:'Bestimme Person und Numerus des fetten Verbs',prompt:x.satz,options:opts4(c,[PERS[(x.p+3)%6],PERS[x.p<3?(x.p+1)%3:3+(x.p+1)%3],PERS[x.p<3?(x.p+2)%3:3+(x.p+2)%3],PERS[(x.p+3)%6===x.p?0:x.p===5?3:5]]),correct:c,
   sol:`${c} (${x.s}${x.p===5&&x.s!=='sie'?' = sie':''})`})},
+ konjugieren(){const u=pick(UNREG),v=VERB.find(x=>x.inf===u),[s,p]=pick(SUBJ1.filter(x=>[1,2,4].includes(x[1])||Math.random()<.2));
+  return {kind:'type',label:'Setze das Verb im Präsens ein (achte auf die Endung)',prompt:`${cap(s)} **___** ${v.obj}. (${v.inf})`,accept:[v.pr[p]],sol:`${cap(s)} ${v.pr[p]} ${v.obj}.`}},
+ infinitiv(){const v=pick(VERB.filter(x=>!['sein','haben','wissen'].includes(x.inf))),i=IMP.find(x=>x[0]===v.inf),t=R(0,i?3:2);
+  const s=t===0?pick([`Ben will ${v.obj} **${v.inf}**.`,`Wir werden ${v.obj} **${v.inf}**.`]):t===1?`Die Forscher **${v.pr[5]}** ${v.obj}.`:t===2?`Wir **${v.pr[3]}** ${v.obj}.`:`**${cap(i[1])}** ${i[5]}!`;
+  const c=['Infinitiv','3. Person Plural','1. Person Plural','Imperativ Singular'][t];
+  return mc({label:'Infinitiv oder Personalform?',prompt:s,options:['Infinitiv','1. Person Plural','3. Person Plural','Imperativ Singular'],correct:c,sol:`${c}${t===0?' – die Grundform steht hier nach „will“ oder „werden“':t===1?' – „die Forscher“ = sie, auch wenn die Form wie der Infinitiv aussieht':''}`})},
  form(){const v=pick(VERB),[s,p]=pick(SUBJ1),c=v.pr[p];return mc({label:'Welche Verbform passt? (Präsens)',prompt:`${cap(s)} **___** ${v.obj}. (${v.inf})`,options:opts4(c,v.pr),correct:c,sol:`${cap(s)} ${c} ${v.obj}.`})}
 };
 const ZE={
  bestimmen(){const x=verbSatz();return mc({label:'In welcher Zeitform steht das fette Verb?',prompt:x.satz,options:ZEIT.slice(),correct:ZEIT[x.z],sol:`${ZEIT[x.z]}: ${x.teile.join(' … ')}`})},
  alles(){const x=verbSatz(),c=`${PERS[x.p]}, ${ZEIT[x.z]}`;return mc({label:'Bestimme Person, Numerus und Zeitform des fetten Verbs',prompt:x.satz,
   options:shuffle([c,`${PERS[(x.p+3)%6]}, ${ZEIT[x.z]}`,`${PERS[x.p<3?(x.p+1)%3:3+(x.p+1)%3]}, ${ZEIT[x.z]}`,`${PERS[x.p]}, ${ZEIT[(x.z+R(1,3))%4]}`]),correct:c,sol:`${c} (${x.s})`})},
- bilden(){const v=pick(VERB),[s,p]=pick(SUBJ1),z=R(0,3),c=(z===0?[v.pr[p]]:z===1?[v.pt[p]]:z===2?[(v.aux==='sein'?SEIN:HABEN)[p],v.part]:[WERDEN[p],v.inf]).join(' ');
-  return {kind:'type',label:`Bilde das ${ZEIT[z]} (nur die Verbform${z>1?', beide Teile':''})`,prompt:`${cap(s)} **___** (${v.inf}, ${ZEIT[z]})`,accept:[c],sol:`${s} ${c}`}},
+ text(){const z=R(0,3),ss=[0,1,2].map(()=>verbSatz({z,aussage:1}).satz.replace(/\*\*/g,''));return mc({label:'In welcher Zeitform steht der Text?',prompt:ss.join(' '),options:ZEIT.slice(),correct:ZEIT[z],sol:`${ZEIT[z]}`})},
+ markieren(){const T=R(0,3);let xs;do xs=[0,1,2].map(()=>verbSatz({aussage:1}));while(!xs.some(x=>x.z===T)||xs.every(x=>x.z===T));
+  const tiles=[],hits=[];for(const x of xs)for(const w of x.satz.replace(/[.]/g,'').split(' ')){if(/^\*\*/.test(w)&&x.z===T)hits.push(tiles.length);tiles.push(w.replace(/\*\*/g,''))}
+  return {kind:'alle',label:`Tippe alle Verbformen im ${ZEIT[T]} an${T>1?' (beide Teile)':''}`,html:`<p>${esc(xs.map(x=>x.satz.replace(/\*\*/g,'')).join(' '))}</p>`,tiles,hits,sol:`${ZEIT[T]}: ${hits.map(i=>tiles[i]).join(', ')}`}},
+ warum(){const [s,w]=pick(PRAESENS_WARUM);return mc({label:'Warum steht hier das Präsens?',prompt:`**${s}**`,options:['Es geschieht gerade jetzt.','Es gilt immer.','Es ist etwas Zukünftiges.'],correct:w,sol:`${s} – ${w}`})}
+};
+const PRAESENS_WARUM=[['Ich putze gerade mein Fahrrad.','Es geschieht gerade jetzt.'],['Jetzt landet die Rakete.','Es geschieht gerade jetzt.'],['Mia liest gerade die Botschaft.','Es geschieht gerade jetzt.'],
+ ['Die Erde dreht sich um die Sonne.','Es gilt immer.'],['Eine Woche hat sieben Tage.','Es gilt immer.'],['Wasser gefriert bei null Grad.','Es gilt immer.'],['Der Mond leuchtet nicht selbst.','Es gilt immer.'],
+ ['Morgen besuchen wir den Zoo.','Es ist etwas Zukünftiges.'],['Nächste Woche fliegt die Rakete zum Mond.','Es ist etwas Zukünftiges.'],['Am Montag schreiben wir die Deutscharbeit.','Es ist etwas Zukünftiges.']];
+const FO={
+ bilden(){let v,s,p,z;do{v=pick(VERB);[s,p]=pick(SUBJ1);z=R(0,3)}while(z===1&&p===1); // du-Formen im Präteritum haben teils zwei Schreibweisen (aßest, aßt)
+  const t=vform(v,p,z),satz=t.length===2?`${cap(s)} **___** ${v.obj} **___**.`:`${cap(s)} **___** ${v.obj}.`;
+  return {kind:'type',label:`Bilde das ${ZEIT[z]}${t.length===2?' – schreibe beide Teile, z. B. „hat gesehen“':''}`,prompt:`${satz} (${v.inf}, ${ZEIT[z]})`,accept:[t.join(' ')],sol:t.length===2?`${cap(s)} ${t[0]} ${v.obj} ${t[1]}.`:`${cap(s)} ${t[0]} ${v.obj}.`}},
+ futur(){const v=pick(VERB),[s,p]=pick(SUBJ1),S=cap(s),c=`${S} ${WERDEN[p]} ${v.obj} ${v.inf}.`,f2=WERDEN.find(w=>w!==WERDEN[p]&&w!==(p<3?'':''));
+  const f=[`${S} ${WERDEN[p]} ${v.obj} ${v.part}.`,`${S} ${f2} ${v.obj} ${v.inf}.`,`${S} ${WERDEN[p]} ${v.inf} ${v.obj}.`,`${S} ${v.pr[p]} ${v.obj} werden.`].filter(x=>x!==c);
+  return mc({label:'Setze den Satz ins Futur',prompt:`**${S} ${v.pr[p]} ${v.obj}.**`,options:opts4(c,f),correct:c,sol:`${c} (werden + Infinitiv)`})},
+ partizip(){const v=pick(VERB.filter(x=>x.part!==x.inf));return {kind:'type',label:'Wie heißt das Partizip II?',prompt:`**${v.inf}** → ich ${v.aux==='sein'?'bin':'habe'} **___**`,accept:[v.part],sol:`${v.inf} → ich ${v.aux==='sein'?'bin':'habe'} ${v.part}`}},
  hilfsverb(){const v=pick(VERB),[s,p]=pick(SUBJ1),c=(v.aux==='sein'?SEIN:HABEN)[p];
   return mc({label:'Perfekt mit „haben“ oder „sein“?',prompt:`${cap(s)} **___** ${v.obj} ${v.part}.`,options:shuffle([...new Set([HABEN[p],SEIN[p],WERDEN[p]])]),correct:c,sol:`${cap(s)} ${c} ${v.obj} ${v.part}.`})}
 };
 
-/* ---------- Bericht ins Präteritum (eigener Text: Ausflug zur Sternwarte) ---------- */
+/* ---------- Bericht ins Präteritum (eigener Text: Ausflug in den Tierpark) ---------- */
 // [Perfekt, Präteritum, Verbform im Präteritum (für die Lücke), falsche Sätze …]
 const BERICHT=[
- ['Wir sind am Abend zur Sternwarte gefahren.','Wir fuhren am Abend zur Sternwarte.','fuhren',['Wir fahrten am Abend zur Sternwarte.','Wir fahren am Abend zur Sternwarte.','Wir führen am Abend zur Sternwarte.']],
- ['Die Kuppel hat sich langsam geöffnet.','Die Kuppel öffnete sich langsam.','öffnete',['Die Kuppel öffnet sich langsam.','Die Kuppel offnete sich langsam.','Die Kuppel öffnetete sich langsam.']],
- ['Frau Kaya hat uns das Fernrohr gezeigt.','Frau Kaya zeigte uns das Fernrohr.','zeigte',['Frau Kaya zeigt uns das Fernrohr.','Frau Kaya zog uns das Fernrohr.','Frau Kaya zeigten uns das Fernrohr.']],
- ['Ein Junge ist neugierig nach vorne gelaufen.','Ein Junge lief neugierig nach vorne.','lief',['Ein Junge laufte neugierig nach vorne.','Ein Junge läuft neugierig nach vorne.','Ein Junge liefte neugierig nach vorne.']],
- ['Plötzlich hat ein rotes Licht geblinkt.','Plötzlich blinkte ein rotes Licht.','blinkte',['Plötzlich blinkt ein rotes Licht.','Plötzlich blank ein rotes Licht.','Plötzlich ein rotes Licht blinkte.']],
- ['Wir haben zuerst an einen Satelliten gedacht.','Wir dachten zuerst an einen Satelliten.','dachten',['Wir denkten zuerst an einen Satelliten.','Wir denken zuerst an einen Satelliten.','Wir dachtet zuerst an einen Satelliten.']],
- ['Ich habe sofort meinen Freund angerufen.','Ich rief sofort meinen Freund an.','rief',['Ich rufte sofort meinen Freund an.','Ich anrief sofort meinen Freund.','Ich rufe sofort meinen Freund an.']],
- ['Frau Kaya hat alle Kinder zusammengerufen.','Frau Kaya rief alle Kinder zusammen.','rief',['Frau Kaya rufte alle Kinder zusammen.','Frau Kaya zusammenrief alle Kinder.','Frau Kaya ruft alle Kinder zusammen.']],
- ['Das Licht ist nach einer Minute verschwunden.','Das Licht verschwand nach einer Minute.','verschwand',['Das Licht verschwindete nach einer Minute.','Das Licht verschwindet nach einer Minute.','Das Licht verschwund nach einer Minute.']],
- ['Wir sind spät nach Hause zurückgegangen.','Wir gingen spät nach Hause zurück.','gingen',['Wir gehten spät nach Hause zurück.','Wir zurückgingen spät nach Hause.','Wir gehen spät nach Hause zurück.']],
- ['Wir sind sehr aufgeregt gewesen.','Wir waren sehr aufgeregt.','waren',['Wir wurden sehr aufgeregt.','Wir sind sehr aufgeregt.','Wir warten sehr aufgeregt.']],
- ['Mia hat ihrem Bruder eine Nachricht geschrieben.','Mia schrieb ihrem Bruder eine Nachricht.','schrieb',['Mia schreibte ihrem Bruder eine Nachricht.','Mia schreibt ihrem Bruder eine Nachricht.','Mia schrieben ihrem Bruder eine Nachricht.']],
- ['Der Astronom hat lange mit uns gesprochen.','Der Astronom sprach lange mit uns.','sprach',['Der Astronom sprechte lange mit uns.','Der Astronom spricht lange mit uns.','Der Astronom sprachte lange mit uns.']],
- ['Wir haben noch lange über das Licht geredet.','Wir redeten noch lange über das Licht.','redeten',['Wir redetet noch lange über das Licht.','Wir reden noch lange über das Licht.','Wir rodeten noch lange über das Licht.']],
- ['Der Boden hat ein wenig gezittert.','Der Boden zitterte ein wenig.','zitterte',['Der Boden zittert ein wenig.','Der Boden zitterten ein wenig.','Der Boden zotterte ein wenig.']],
- ['Ich habe in dieser Nacht kaum geschlafen.','Ich schlief in dieser Nacht kaum.','schlief',['Ich schlafte in dieser Nacht kaum.','Ich schlafe in dieser Nacht kaum.','Ich schliefte in dieser Nacht kaum.']],
- ['Wir haben einen Kometen mit einem langen Schweif entdeckt.','Wir entdeckten einen Kometen mit einem langen Schweif.','entdeckten',['Wir entdecktet einen Kometen mit einem langen Schweif.','Wir entdecken einen Kometen mit einem langen Schweif.','Wir entdeckte einen Kometen mit einem langen Schweif.']]];
+ ['Wir sind mit dem Bus zum Tierpark gefahren.','Wir fuhren mit dem Bus zum Tierpark.','fuhren',['Wir fahrten mit dem Bus zum Tierpark.','Wir fahren mit dem Bus zum Tierpark.','Wir führen mit dem Bus zum Tierpark.']],
+ ['Am Eingang hat uns ein Tierpfleger begrüßt.','Am Eingang begrüßte uns ein Tierpfleger.','begrüßte',['Am Eingang begrüßt uns ein Tierpfleger.','Am Eingang begrüßten uns ein Tierpfleger.','Am Eingang ein Tierpfleger begrüßte uns.']],
+ ['Er hat uns die Elefanten gezeigt.','Er zeigte uns die Elefanten.','zeigte',['Er zeigt uns die Elefanten.','Er zog uns die Elefanten.','Er zeigten uns die Elefanten.']],
+ ['Ein Elefant ist langsam zum Wasser gelaufen.','Ein Elefant lief langsam zum Wasser.','lief',['Ein Elefant laufte langsam zum Wasser.','Ein Elefant läuft langsam zum Wasser.','Ein Elefant liefte langsam zum Wasser.']],
+ ['Danach haben wir die Pinguine gefüttert.','Danach fütterten wir die Pinguine.','fütterten',['Danach füttern wir die Pinguine.','Danach futterten wir die Pinguine.','Danach wir fütterten die Pinguine.']],
+ ['Ich habe zuerst an einen Scherz gedacht.','Ich dachte zuerst an einen Scherz.','dachte',['Ich denkte zuerst an einen Scherz.','Ich denke zuerst an einen Scherz.','Ich dachtete zuerst an einen Scherz.']],
+ ['Mia hat ihre Oma angerufen.','Mia rief ihre Oma an.','rief',['Mia rufte ihre Oma an.','Mia anrief ihre Oma.','Mia ruft ihre Oma an.']],
+ ['Der Tierpfleger hat das Futter ausgeteilt.','Der Tierpfleger teilte das Futter aus.','teilte',['Der Tierpfleger austeilte das Futter.','Der Tierpfleger teilt das Futter aus.','Der Tierpfleger teilten das Futter aus.']],
+ ['Der Affe ist mit einer Banane verschwunden.','Der Affe verschwand mit einer Banane.','verschwand',['Der Affe verschwindete mit einer Banane.','Der Affe verschwindet mit einer Banane.','Der Affe verschwund mit einer Banane.']],
+ ['Am Nachmittag sind wir zum Bus zurückgegangen.','Am Nachmittag gingen wir zum Bus zurück.','gingen',['Am Nachmittag gehten wir zum Bus zurück.','Am Nachmittag zurückgingen wir zum Bus.','Am Nachmittag gehen wir zum Bus zurück.']],
+ ['Wir sind sehr müde gewesen.','Wir waren sehr müde.','waren',['Wir wurden sehr müde.','Wir sind sehr müde.','Wir warten sehr müde.']],
+ ['Jonas hat seinem Bruder eine Postkarte geschrieben.','Jonas schrieb seinem Bruder eine Postkarte.','schrieb',['Jonas schreibte seinem Bruder eine Postkarte.','Jonas schreibt seinem Bruder eine Postkarte.','Jonas schrieben seinem Bruder eine Postkarte.']],
+ ['Die Tierpflegerin hat lange mit uns gesprochen.','Die Tierpflegerin sprach lange mit uns.','sprach',['Die Tierpflegerin sprechte lange mit uns.','Die Tierpflegerin spricht lange mit uns.','Die Tierpflegerin sprachte lange mit uns.']],
+ ['Wir haben im Bus über die Tiere geredet.','Wir redeten im Bus über die Tiere.','redeten',['Wir redetet im Bus über die Tiere.','Wir reden im Bus über die Tiere.','Wir rodeten im Bus über die Tiere.']],
+ ['Der Löwe hat laut gebrüllt.','Der Löwe brüllte laut.','brüllte',['Der Löwe brüllt laut.','Der Löwe brüllten laut.','Der Löwe brillte laut.']],
+ ['Ich habe auf der Heimfahrt geschlafen.','Ich schlief auf der Heimfahrt.','schlief',['Ich schlafte auf der Heimfahrt.','Ich schlafe auf der Heimfahrt.','Ich schliefte auf der Heimfahrt.']],
+ ['Wir haben ein kleines Känguru entdeckt.','Wir entdeckten ein kleines Känguru.','entdeckten',['Wir entdecktet ein kleines Känguru.','Wir entdecken ein kleines Känguru.','Wir entdeckte ein kleines Känguru.']]];
+// Sätze aus einem Bericht über einen vergangenen Ausflug: true = ins Präteritum, false = gilt immer, bleibt im Präsens
+const BLEIBT=[['Am Dienstag besucht unsere Klasse das Naturkundemuseum.',true],['Zuerst stehen wir vor einem riesigen Dinosaurier.',true],['Eine Führerin erklärt uns die Knochen.',true],
+ ['Danach basteln wir in der Werkstatt kleine Fossilien.',true],['Um drei Uhr fahren wir müde nach Hause.',true],['Wale sind Säugetiere.',false],
+ ['Eisbären leben in der Arktis.',false],['Kristalle wachsen sehr langsam.',false],['Ein Jahr hat zwölf Monate.',false]];
 const luecke=b=>b[1].replace(` ${b[2]} `,' ___ ');
 const BE={
  satz(){const b=pick(BERICHT);return mc({label:'Setze den Satz ins Präteritum (für den Bericht)',prompt:`**${b[0]}**`,options:shuffle([b[1],...b[3]]),correct:b[1],sol:b[1]})},
  tippen(){const b=pick(BERICHT);return {kind:'type',label:'Schreibe die Verbform im Präteritum',prompt:`${b[0]}<br>→ ${luecke(b).replace('___','**___**')}`,accept:[b[2]],sol:b[1]}},
+ regel(){const u=pick(Object.keys(REGEL)),v=VERB.find(x=>x.inf===u),c=REGEL[v.inf]?'regelmäßig':'unregelmäßig';
+  return mc({label:'Regelmäßig oder unregelmäßig?',prompt:`ich ${v.pr[0]} → ich **${v.pt[0]}**`,options:['regelmäßig','unregelmäßig'],correct:c,sol:`${v.inf}: ${c} – ${REGEL[v.inf]?'der Vokal im Stamm bleibt, -te kommt dazu':'der Vokal im Stamm ändert sich'}`})},
+ grundform(){const u=pick(Object.keys(REGEL).filter(k=>!REGEL[k])),v=VERB.find(x=>x.inf===u),[s,p]=pick(SUBJ1.filter(x=>x[1]!==1));
+  return {kind:'type',label:'Wie heißt der Infinitiv (die Grundform)?',prompt:`**${s} ${v.pt[p]}**`,accept:[v.inf],sol:`${s} ${v.pt[p]} → ${s} ${v.pr[p]} → ${v.inf}`}},
+ luecke(){const v=pick(VERB),[s,p]=pick(SUBJ1.filter(x=>x[1]!==1));
+  return {kind:'type',label:'Setze das Verb ins Präteritum',prompt:`${cap(s)} **___** ${v.obj}. (${v.inf})`,accept:[v.pt[p]],sol:`${cap(s)} ${v.pt[p]} ${v.obj}.`}},
+ bleibt(){const [s,w]=pick(BLEIBT),c=w?'ins Präteritum':'bleibt im Präsens';
+  return mc({label:'Bericht über einen Ausflug: Muss das Verb ins Präteritum?',prompt:`**${s}**`,options:['ins Präteritum','bleibt im Präsens'],correct:c,sol:w?`Vergangenes → Präteritum`:`Das gilt immer, deshalb bleibt es im Präsens.`})},
  erkennen(){const v=pick(VERB.filter(x=>x.inf!=='sein')),[s,p]=pick(SUBJ1),f=z=>`${cap(s)} ${z===0?v.pr[p]:z===1?v.pt[p]:z===2?(v.aux==='sein'?SEIN:HABEN)[p]:WERDEN[p]} ${v.obj}${z===2?' '+v.part:z===3?' '+v.inf:''}.`;
   return mc({label:'Welcher Satz steht im Präteritum?',prompt:'',options:shuffle([0,1,2,3].map(f)),correct:f(1),sol:`${f(1)} (Präteritum: ${v.pt[p]})`})}
 };
@@ -242,7 +330,20 @@ const IMP=[['singen','sing','singe','singt','singst','ein Lied'],['spielen','spi
  ['sein','sei',null,'seid','bist','leise'],['warten','warte',null,'wartet','wartest','hier'],['arbeiten','arbeite',null,'arbeitet','arbeitest','leise'],['rechnen','rechne',null,'rechnet','rechnest','genau'],
  ['öffnen','öffne',null,'öffnet','öffnest','die Klappe']];
 const impFalsch=x=>{const st=x[0]==='sein'?'sein':x[0].replace(/en$/,'');return [st,st+'e',x[4],x[0],st.replace(/[aou]/,c=>({a:'ä',o:'ö',u:'ü'}[c])),x[3]].filter(w=>w!==x[1]&&w!==x[2]&&w!=='wart')}; // „wart!“ sagt man umgangssprachlich
+// Situation → passende Aufforderung (der Imperativ richtet sich an eine oder mehrere Personen)
+const SITU=[['Die Trainerin möchte, dass Jonas den Ball abgibt.','Gib den Ball ab!',['Geb den Ball ab!','Gebt den Ball ab!','Jonas gibt den Ball ab.']],
+ ['Mia möchte, dass ihr Freund ihr beim Tragen hilft.','Hilf mir bitte beim Tragen!',['Helf mir bitte beim Tragen!','Helft mir bitte beim Tragen!','Mia will, dass er ihr hilft.']],
+ ['Die Lehrerin möchte, dass die ganze Klasse leise ist.','Seid bitte leise!',['Sei bitte leise!','Seit bitte leise!','Ihr seid bitte leise.']],
+ ['Der Kapitän will, dass die Crew die Rakete startet.','Startet die Rakete!',['Starte die Rakete!','Die Crew startet die Rakete.','Starten die Rakete!']],
+ ['Opa möchte, dass Ben ihm die Brille bringt.','Bring mir bitte die Brille!',['Bringt mir bitte die Brille!','Bringst du mir die Brille.','Brang mir bitte die Brille!']],
+ ['Der Trainer ruft den Kindern zu, dass sie schneller laufen sollen.','Lauft schneller!',['Läuft schneller!','Lauf schneller!','Laufen schneller!']],
+ ['Mia will, dass ihr Bruder die Nachricht liest.','Lies die Nachricht!',['Les die Nachricht!','Lese die Nachricht!','Liest die Nachricht!']],
+ ['Die Hausmeisterin bittet die Kinder, die Fenster zu öffnen.','Öffnet bitte die Fenster!',['Öffne bitte die Fenster!','Öffnen bitte die Fenster!','Ihr öffnet bitte die Fenster.']]];
+const stamm=x=>x[0].replace(/e?n$/,'');                                // les-en, öffn-en, arbeit-en
 const IM={
+ stamm(){const x=pick(IMP.filter(y=>y[0]!=='sein')),c=stamm(x);return mc({label:'Was ist der Stamm des Verbs?',prompt:`**${x[0]}**`,options:opts4(c,[x[1],x[0],x[4],c+'e',x[3]].filter(w=>w!==c)),correct:c,
+  sol:`${x[0]} → Stamm: ${c} (Imperativ: ${x[1]}! – ${x[3]}!)`})},
+ situation(){const [s,c,f]=pick(SITU);return mc({label:'Welche Aufforderung passt? (Imperativ)',prompt:s,options:shuffle([c,...f]),correct:c,sol:c})},
  singular(){const x=pick(IMP),c=x[1]+'!';return mc({label:'Imperativ Singular (zu einer Person)',prompt:`**${x[0]}** → ___!`,options:opts4(c,impFalsch(x).map(w=>w+'!')),correct:c,
   sol:`${x[0]} → ${x[1]}!${x[2]?` (auch: ${x[2]}!)`:''} – Plural: ${x[3]}!`})},
  plural(){const x=pick(IMP),c=x[3]+'!';return mc({label:'Imperativ Plural (zu mehreren Personen)',prompt:`**${x[0]}** → ___!`,options:opts4(c,[x[1],x[4],x[0],x[1]+'e'].filter(w=>w!==x[3]).map(w=>w+'!')),correct:c,sol:`${x[0]} → ${x[3]}! – Singular: ${x[1]}!`})},
@@ -255,49 +356,69 @@ const IM={
 const P3={m:['er','ihn','ihm'],f:['sie','sie','ihr'],n:['es','es','ihm'],p:['sie','sie','ihnen']};      // Nominativ, Akkusativ, Dativ
 const PP=[['ich','mich','mir'],['du','dich','dir'],['er','ihn','ihm'],['sie (eine Person)','sie','ihr'],['es','es','ihm'],['wir','uns','uns'],['ihr','euch','euch'],['sie (mehrere)','sie','ihnen']];
 const ALLE_PP=['er','sie','es','ihn','ihm','ihr','ihnen'];
-const BESITZ=[['ich','mein'],['du','dein'],['er','sein'],['sie (eine Person)','ihr'],['es','sein'],['wir','unser'],['ihr','euer'],['sie (mehrere)','ihr'],['Leo','sein'],['Mia','ihr'],['die Kinder','ihr']];
+const BESITZ=[['ich','mein'],['du','dein'],['er','sein'],['sie (eine Person)','ihr'],['es','sein'],['wir','unser'],['ihr beide','euer'],['sie (mehrere)','ihr'],['Ben','sein'],['Mia','ihr'],['die Kinder','ihr']];
 const pos=(st,e)=>st==='euer'&&e?'eur'+e:st+e;                         // euer → eure, euren
+// Possessivpronomen: Endung wie bei „ein“ (mein Heft, meine Tasche, meinen Ball, meinem Freund, meiner Freundin, meinen Freunden)
+const POSS_END={0:{m:'',f:'e',n:'',p:'e'},2:{m:'em',f:'er',n:'em',p:'en'},3:{m:'en',f:'e',n:'',p:'e'}};
+function possSatz(){const [b,st]=pick(BESITZ),k=pick([0,0,2,3]);let x,pl;
+  do{x=pick(NOMEN.filter(n=>k===2?n[4]==='w'&&!['Mensch','Astronaut','Junge'].includes(n[1]):['d','b'].includes(n[4])));pl=Math.random()<.3}while((k===3&&x[3]===x[1])||(k===2&&form(x,2,true)===form(x,2,false))); // „Ben sucht ___ Kabel“, „Ben hilft ___ Mädchen“: zwei richtige Formen
+  const e=POSS_END[k][pl?'p':x[0]],w=form(x,k,pl),c=pos(st,e);
+  const satz=k===0?(pl?`Das sind ___ ${w}.`:`Das ist ___ ${w}.`):k===3?`Ben sucht ___ ${w}.`:pl?`Mia erzählt ___ ${w} von dem Ausflug.`:`Ben hilft ___ ${w}.`;
+  return {c,satz,b,st,e,k}}
 const PO={
+ fehler(){const g=possSatz(),f=pick(['','e','en','em','er'].map(z=>pos(g.st,z)).filter(z=>z!==g.c));
+  return mc({label:'Das Possessivpronomen steht im falschen Kasus. Wie heißt es richtig?',prompt:`${g.satz.replace('___',`**${f}**`)} (${g.b})`,options:opts4(g.c,['','e','en','em','er'].map(z=>pos(g.st,z))),correct:g.c,
+   sol:`${g.satz.replace('___',g.c)} (${KASUS[g.k]})`})},
+ bezug(){const [a,ga]=pick([['Ben','m'],['Mia','f']]),x=pick(NOMEN.filter(n=>n[4]==='d'&&n[0]!==ga)),v=pick(['repariert','untersucht','sucht']),marke=Math.random()<.5;
+  const nomA=ga==='m'?'Er':'Sie',akkB=P3[x[0]][1],s=`${a} ${v} ${DEF[x[0]][3]} ${x[1]}. ${marke?`**${nomA}**`:nomA} findet ${marke?akkB:`**${akkB}**`} sehr spannend.`;
+  const gP=marke?ga:x[0],c=marke?a:`${DEF[x[0]][0]} ${x[1]}`,dinge=shuffle(NOMEN.filter(n=>n[4]==='d'&&n[0]!==gP)).slice(0,2).map(n=>`${DEF[n[0]][0]} ${n[1]}`); // falsche Antworten passen nicht zum Genus des Pronomens
+  return mc({label:'Worauf bezieht sich das fette Pronomen?',prompt:s,options:opts4(c,[marke?`${DEF[x[0]][0]} ${x[1]}`:a,...dinge]),correct:c,sol:`${marke?nomA:akkB} = ${c}`})},
  ersetzen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),i=[0,null,2,1][n.k],pr=P3[n.pl?'p':n.x[0]][i],s0=n.satz.startsWith('{X}');
   const s=n.s.replace(`**${s0?cap(n.p):n.p}**`,'**___**');
   return mc({label:'Ersetze das Nomen durch ein Personalpronomen',prompt:`${n.s}<br>→ ${s}`,options:opts4(pr,ALLE_PP),correct:pr,sol:n.satz.replace('{X}',s0?cap(pr):pr)})},
- deklinieren(){const p=R(0,7),k=R(1,2),[t,pl]=k===1?pick([['Der Roboter sieht ___.'],['Leo begrüßt ___.']]):pick([['Der Roboter hilft ___.'],['Leo antwortet ___.']]),c=PP[p][k];
+ deklinieren(){const p=R(0,7),k=R(1,2),[t,pl]=k===1?pick([['Der Roboter sieht ___.'],['Ben begrüßt ___.']]):pick([['Der Roboter hilft ___.'],['Ben antwortet ___.']]),c=PP[p][k];
   return mc({label:`Welche Form von „${PP[p][0].split(' ')[0]}“ passt?`,prompt:`${t.replace('___','**___**')} (${PP[p][0]})`,options:opts4(c,PP.flatMap(x=>x.slice(1))),correct:c,sol:`${t.replace('___',c)} (${k===1?'wen? Akkusativ':'wem? Dativ'})`})},
- possessiv(){const [b,st]=pick(BESITZ),x=pick(NOMEN.filter(n=>['d','b'].includes(n[4]))),pl=Math.random()<.3,akk=x[3]!==x[1]&&Math.random()<.4; // Kabel, Fenster: Akkusativ wäre mein oder meine
-  const e=pl?'e':akk?{m:'en',f:'e',n:''}[x[0]]:{m:'',f:'e',n:''}[x[0]],c=pos(st,e),w=pl?x[3]:x[1];
-  const satz=akk?`Leo sucht ___ ${w}.`:pl?`Das sind ___ ${w}.`:`Das ist ___ ${w}.`;
+ possessiv(){const g=possSatz(),{c,satz,b,st,e}=g;
   const f=[...['','e','en','er','es'].map(z=>pos(st,z)),...BESITZ.map(y=>pos(y[1],e))].filter(z=>z!==c);
   return mc({label:'Welches Possessivpronomen passt?',prompt:`${satz.replace('___','**___**')} (${b})`,options:opts4(c,f),correct:c,sol:`${satz.replace('___',c)}${st==='euer'&&e?' (euer → eure, euren)':''}`})},
  unterscheiden(){let s,c;
-  if(Math.random()<.5){const p=R(0,7),k=R(1,2),t=k===1?'Leo sieht ___.':'Leo hilft ___.';s=t.replace('___',`**${PP[p][k]}**`);c='Personalpronomen'}
+  if(Math.random()<.5){const p=R(0,7),k=R(1,2),t=k===1?'Ben sieht ___.':'Ben hilft ___.';s=t.replace('___',`**${PP[p][k]}**`);c='Personalpronomen'}
   else{const [b,st]=pick(BESITZ),x=pick(NOMEN.filter(n=>['d','b'].includes(n[4])));s=`${x[0]==='f'?'Das ist':'Das ist'} **${pos(st,x[0]==='f'?'e':'')}** ${x[1]}.`;c='Possessivpronomen'}
   return mc({label:'Personalpronomen oder Possessivpronomen?',prompt:s,options:['Personalpronomen','Possessivpronomen'],correct:c,sol:`${c}${c==='Possessivpronomen'?' – zeigt, wem etwas gehört':' – steht für eine Person oder Sache'}`})}
 };
 
 /* ---------- Präpositionen ---------- */
 // [Satz, Präposition, Kasus (2 Dativ, 3 Akkusativ), erlaubte Nomen, Plural erlaubt]: ohne Fälle, bei denen man zusammenzieht (im, am, beim, vom)
-const PR_S=[['Leo spielt mit {X}.','mit',2,['Ball','Hund','Roboter','Drohne','Kind','Mädchen','Junge'],1],['Mia holt etwas aus {X}.','aus',2,['Tasche','Tüte','Kiste','Rakete','Raumschiff'],0],
+const PR_S=[['Ben spielt mit {X}.','mit',2,['Ball','Hund','Roboter','Drohne','Kind','Mädchen','Junge'],1],['Mia holt etwas aus {X}.','aus',2,['Tasche','Tüte','Kiste','Rakete','Raumschiff'],0],
  ['Das Geschenk ist für {X}.','für',3,['Lehrer','Lehrerin','Hund','Roboter','Kind','Mädchen','Junge','Astronaut'],1],['Die Drohne fliegt durch {X}.','durch',3,['Krater','Station','Fenster','Tür'],0],
- ['Leo startet ohne {X}.','ohne',3,['Helm','Hund','Roboter','Lampe','Drohne'],0],['Der Ball rollt gegen {X}.','gegen',3,['Tisch','Kiste','Tür','Roboter','Lampe'],0],
- ['Der Kristall liegt auf {X}.','auf',2,['Tisch','Kiste'],0],['Leo legt den Kristall auf {X}.','auf',3,['Tisch','Kiste'],0],
+ ['Ben startet ohne {X}.','ohne',3,['Helm','Hund','Roboter','Lampe','Drohne'],0],['Der Ball rollt gegen {X}.','gegen',3,['Tisch','Kiste','Tür','Roboter','Lampe'],0],
+ ['Der Kristall liegt auf {X}.','auf',2,['Tisch','Kiste'],0],['Ben legt den Kristall auf {X}.','auf',3,['Tisch','Kiste'],0],
  ['Der Hund schläft unter {X}.','unter',2,['Tisch','Fenster','Lampe'],0],['Der Hund kriecht unter {X}.','unter',3,['Tisch'],0],
  ['Die Lampe steht neben {X}.','neben',2,['Tisch','Kiste','Fenster','Roboter','Tür'],0],['Mia stellt die Lampe neben {X}.','neben',3,['Tisch','Kiste','Fenster','Roboter','Tür'],0],
- ['Das Heft liegt in {X}.','in',2,['Tasche','Tüte','Kiste'],0],['Leo steckt das Heft in {X}.','in',3,['Tasche','Tüte','Kiste'],0],
- ['Die Rakete steht hinter {X}.','hinter',2,['Station','Krater'],0],['Leo wartet vor {X}.','vor',2,['Station','Tür','Rakete','Fenster'],0]];
+ ['Das Heft liegt in {X}.','in',2,['Tasche','Tüte','Kiste'],0],['Ben steckt das Heft in {X}.','in',3,['Tasche','Tüte','Kiste'],0],
+ ['Die Rakete steht hinter {X}.','hinter',2,['Station','Krater'],0],['Ben wartet vor {X}.','vor',2,['Station','Tür','Rakete','Fenster'],0],
+ ['Wegen {X} startet die Rakete nicht.','Wegen',1,['Sturm','Gewitter','Nebel'],0],['Trotz {X} fliegt die Drohne.','Trotz',1,['Sturm','Gewitter','Nebel'],0]];
+// Präposition und Art der Angabe: vor und in können örtlich oder zeitlich sein
+const PR_ART=[['Die Katze sitzt **auf** dem Schrank.','örtlich'],['Der Hund schläft **unter** dem Tisch.','örtlich'],['Mia wartet **vor** der Tür.','örtlich'],['Das Heft liegt **in** der Tasche.','örtlich'],
+ ['Ein Satellit fliegt **über** der Erde.','örtlich'],['Der Kristall liegt **zwischen** den Steinen.','örtlich'],['**Nach** drei Wochen landet die Rakete.','zeitlich'],['Ben wartet **seit** einer Stunde.','zeitlich'],
+ ['Die Rakete startet **um** sieben Uhr.','zeitlich'],['**Während** der Nacht leuchten die Sterne.','zeitlich'],['Ich war **vor** einer Woche im Kino.','zeitlich'],['**In** einem Jahr fliegt die Rakete zum Mars.','zeitlich'],
+ ['**Wegen** der Kälte bleiben wir drinnen.','Grund'],['**Trotz** des Regens startet die Rakete.','Grund'],['**Aufgrund** des Sturms bleiben wir zu Hause.','Grund'],['**Wegen** des Nebels landet die Drohne nicht.','Grund'],
+ ['Die Forscher arbeiten **mit** großer Geduld.','Art und Weise'],['Ben repariert den Roboter **ohne** Hilfe.','Art und Weise'],['Mia löst die Aufgabe **mit** Freude.','Art und Weise'],['Wir arbeiten **ohne** Pause.','Art und Weise']];
 const prSatz=eindeutig=>{for(;;){const t=pick(PR_S),x=nomen(pick(t[3])),pl=t[4]&&Math.random()<.3;if(eindeutig&&form(x,t[2],true)===form(x,t[2],false))continue;return {t,x,pl,p:phrase(x,t[2],pl,false,'')}}};
-const PRAEPOSITIONEN=['mit','aus','für','durch','ohne','gegen','auf','unter','neben','in','hinter','vor'];
+
 const PRA={
  finden(){const {t,p}=prSatz(),s=t[0].replace('{X}',p),wo=s.replace('.','').split(' '),ws=wo.filter((w,i)=>w!==t[1]&&wo.findIndex(v=>v.toLowerCase()===w.toLowerCase())===i); // „Der“ und „der“ nur einmal
   return mc({label:'Welches Wort ist die Präposition?',prompt:s,options:shuffle([t[1],...shuffle(ws).slice(0,3)]),correct:t[1],sol:`${t[1]} – ${s}`})},
  artikel(){const {t,x,pl,p}=prSatz(1),a=p.split(' ')[0],rest=p.split(' ').slice(1).join(' ');
   return mc({label:'Welcher Artikel passt nach der Präposition?',prompt:t[0].replace('{X}',`**___** ${rest}`),options:opts4(a,['der','die','das','dem','den','des']),correct:a,
-   sol:`${t[0].replace('{X}',p)} (${t[1]} + ${KASUS[t[2]]}${['auf','unter','neben','in','hinter','vor'].includes(t[1])?(t[2]===2?', wo?':', wohin?'):''})`})},
+   sol:`${t[0].replace('{X}',p)} (${t[1].toLowerCase()} + ${KASUS[t[2]]}${['auf','unter','neben','in','hinter','vor'].includes(t[1])?(t[2]===2?', wo?':', wohin?'):''})`})},
  kasus(){const {t,p}=prSatz(),s=t[0].replace('{X}',`**${p}**`);
-  return mc({label:'In welchem Kasus steht das Nomen nach der Präposition?',prompt:s,options:['Nominativ','Dativ','Akkusativ'],correct:KASUS[t[2]],sol:`${t[1]} ${p}: ${KASUS[t[2]]}${t[2]===2?' (wem? / wo?)':' (wen? / wohin?)'}`})}
+  return mc({label:'In welchem Kasus steht das Nomen nach der Präposition?',prompt:s,options:KASUS.slice(),correct:KASUS[t[2]],sol:`${t[1].toLowerCase()} ${p}: ${KASUS[t[2]]}${t[2]===1?' (wessen?)':t[2]===2?' (wem? / wo?)':' (wen? / wohin?)'}`})},
+ art(){const [s,a]=pick(PR_ART);return mc({label:'Welche Angabe macht die fette Präposition?',prompt:s,options:['örtlich','zeitlich','Grund','Art und Weise'],correct:a,sol:`${s.match(/\*\*(.+?)\*\*/)[1]} – ${a}`})}
 };
 
 /* ---------- Auswahl der Fragen ---------- */
-const SUB={wortart:WO,kasus:KA,nomen:NO,adjektiv:AD,person:PE,zeit:ZE,bericht:BE,imperativ:IM,pronomen:PO,praep:PRA};
+const SUB={wortart:WO,kasus:KA,nomen:NO,adjektiv:AD,person:PE,zeit:ZE,formen:FO,bericht:BE,imperativ:IM,pronomen:PO,praep:PRA};
 function gen(isl,sub){
   const subs=Object.keys(SUB[isl]);
   if(!sub){const w=subs.map(k=>1+Math.min(3,save.weak[isl+'.'+k]||0));let r=Math.random()*w.reduce((a,b)=>a+b,0);sub=subs.find((k,i)=>(r-=w[i])<0)||subs[0]}
@@ -339,16 +460,18 @@ try{localStorage.setItem('de5-test','1');localStorage.removeItem('de5-test')}cat
 const NAMES={check:'Ich-kann-Check',mix:'Große Rundfahrt'};
 const tab=(kopf,zeilen)=>`<table class="cheat"><tr>${kopf.map(k=>`<th>${k}</th>`).join('')}</tr>${zeilen.map(z=>`<tr>${z.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
 const spick=`<details class="mist"><summary><b>Spickzettel für die Arbeit</b></summary>
- <h3>Kasus (Fall)</h3>${tab(['Kasus','Frage','Beispiel'],[['Nominativ','wer oder was?','<b>Der Roboter</b> singt.'],['Genitiv','wessen?','Der Knopf <b>des Roboters</b> ist kaputt.'],['Dativ','wem?','Leo gibt <b>dem Roboter</b> die Schraube.'],['Akkusativ','wen oder was?','Leo repariert <b>den Roboter</b>.']])}
+ <h3>Kasus (Fall)</h3>${tab(['Kasus','Frage','Beispiel'],[['Nominativ','wer oder was?','<b>Der Hund</b> bellt.'],['Genitiv','wessen?','Das Fell <b>des Hundes</b> ist braun.'],['Dativ','wem?','Ben gibt <b>dem Hund</b> einen Knochen.'],['Akkusativ','wen oder was?','Ben füttert <b>den Hund</b>.']])}
  ${tab(['','maskulinum','femininum','neutrum','Plural'],[['Nom.','der','die','das','die'],['Gen.','des','der','des','der'],['Dat.','dem','der','dem','den'],['Akk.','den','die','das','die']])}
- <p>Numerus: Singular oder Plural (das Lied – die Lieder). Genus: der Tisch (maskulinum), die Tüte (femininum), das Heft (neutrum) – das Genus siehst du im Nominativ Singular. Achtung: <b>das</b> Mädchen.</p>
- <h3>Adjektive steigern</h3><p>Positiv – Komparativ – Superlativ: klein – kleiner – am kleinsten. Oft mit Umlaut: groß – größer – am größten, alt – älter – am ältesten. Ganz anders: gut – besser – am besten, viel – mehr – am meisten, hoch – höher – am höchsten, nah – näher – am nächsten.</p>
- <h3>Verben: Person und Numerus</h3>${tab(['','Singular','Plural'],[['1. Person','ich','wir'],['2. Person','du','ihr'],['3. Person','er, sie, es (Leo, der Roboter)','sie (die Forscher, Leo und Mia)']])}
- <h3>Zeitformen</h3><p>Präsens: ich singe · Präteritum (geschrieben, im Bericht): ich sang · Perfekt (gesprochen): ich habe gesungen, wir sind gelaufen · Futur: ich werde singen.</p>
- <h3>Imperativ</h3><p>sing! – singt! · lies! – lest! · gib! – gebt! · nimm! – nehmt! · hilf! – helft! · sei! – seid! · warte! – wartet! · Bei e → i gibt es kein -e am Ende: lies! (nicht: lese!). Bei a bleibt a: fahr! (nicht: fähr!).</p>
+ <p>Im Plural sind Nominativ und Akkusativ gleich (die Roboter). Im Genitiv bekommen viele Nomen ein -s: des Roboters, des Fernsehers.</p>
+ <p>Numerus: Singular oder Plural (das Kind – die Kinder, der Baum – die Bäume, das Kino – die Kinos). Im Plural heißt der Artikel im Nominativ immer die. Nur Plural: die Eltern, die Ferien. Nur Singular: der Durst, das Obst. Genus: der Löffel (maskulinum), die Gabel (femininum), das Messer (neutrum) – das Genus siehst du im Nominativ Singular. Achtung: <b>das</b> Mädchen. Zusammengesetzte Nomen haben das Genus des letzten Wortes: der Zahn + die Bürste = <b>die</b> Zahnbürste.</p>
+ <h3>Adjektive steigern</h3><p>Positiv – Komparativ – Superlativ: klein – kleiner – am kleinsten. Oft mit Umlaut: groß – größer – am größten, alt – älter – am ältesten. Ganz anders: gut – besser – am besten, viel – mehr – am meisten, hoch – höher – am höchsten, nah – näher – am nächsten. Vor dem Nomen: der größte Turm, unser größter Turm, ein größeres Fernrohr. Vergleich: so groß <b>wie</b> (Positiv), größer <b>als</b> (Komparativ).</p>
+ <h3>Verben: Person und Numerus</h3>${tab(['','Singular','Plural'],[['1. Person','ich','wir'],['2. Person','du','ihr'],['3. Person','er, sie, es (Ben, der Roboter)','sie (die Forscher, Ben und Mia)']])}
+ <p>Infinitiv (Grundform): lesen. Personalform: wir lesen, sie lesen – „Dort warten zwei Busse“ ist 3. Person Plural, kein Infinitiv. Vokalwechsel: du nimmst, er liest, er weiß. Stamm auf d oder t: du redest, er arbeitet.</p>
+ <h3>Zeitformen</h3><p>Präsens: gerade jetzt, gilt immer oder Zukunft mit Zeitangabe (Morgen besuche ich dich). Präsens: ich singe · Präteritum (geschrieben, im Bericht): ich sang · Perfekt (gesprochen): ich habe gesungen, wir sind gelaufen · Futur: ich werde singen. Regelmäßig: Vokal bleibt (ich rede – ich redete). Unregelmäßig: Vokal ändert sich (ich singe – ich sang, sie tragen – sie trugen). Fortbewegung im Perfekt meist mit sein (wir sind gefahren). Im Bericht kommt Vergangenes ins Präteritum, was immer gilt, bleibt im Präsens.</p>
+ <h3>Imperativ</h3><p>sing! – singt! · lies! – lest! · gib! – gebt! · nimm! – nehmt! · hilf! – helft! · sei! – seid! · warte! – wartet! · Stamm: lesen → les, laufen → lauf. Bei e → i gibt es kein -e am Ende: lies! (nicht: lese!). Plural: Stamm + t (lauft!, nicht: läuft!). Bei a bleibt a: fahr! (nicht: fähr!).</p>
  <h3>Pronomen</h3>${tab(['wer?','wen?','wem?'],[['ich','mich','mir'],['du','dich','dir'],['er / sie / es','ihn / sie / es','ihm / ihr / ihm'],['wir','uns','uns'],['ihr','euch','euch'],['sie','sie','ihnen']])}
- <p>Possessivpronomen zeigen, wem etwas gehört: mein, dein, sein (Leo), ihr (Mia), unser, euer (eure Hefte), ihr. <b>Mein</b> Heft ist grün, <b>dein</b> Heft ist blau.</p>
- <h3>Präpositionen</h3><p>Sie setzen Dinge in Beziehung: Das Buch ist <b>in</b> der Tasche, sie spielt <b>mit</b> dem Ball. Immer Dativ: mit, aus, bei, von, nach, seit, zu. Immer Akkusativ: für, durch, ohne, gegen. Wo? → Dativ (liegt auf dem Tisch), wohin? → Akkusativ (legt auf den Tisch).</p></details>`;
+ <p>Possessivpronomen zeigen, wem etwas gehört: mein, dein, sein (Ben), ihr (Mia), unser, euer (eure Hefte), ihr. <b>Mein</b> Rad ist rot, <b>dein</b> Rad ist blau. Sie stehen im Kasus des Nomens: Ich helfe <b>meinem</b> Freund, <b>meiner</b> Freundin, <b>meinen</b> Freunden (wem? Dativ).</p>
+ <h3>Präpositionen</h3><p>Sie setzen Dinge in Beziehung: Die Katze sitzt <b>auf</b> dem Dach, Ben spielt <b>mit</b> dem Hund. Immer Dativ: mit, aus, bei, von, nach, seit, zu. Immer Akkusativ: für, durch, ohne, gegen. Mit Genitiv: wegen, trotz. Wo? → Dativ (liegt auf dem Tisch), wohin? → Akkusativ (legt auf den Tisch). Präpositionen machen örtliche (auf, unter), zeitliche (nach, seit, um), begründende (wegen, trotz) Angaben oder sagen etwas über die Art und Weise (mit, ohne).</p></details>`;
 function home(){
   G=null;M=null;if(B){clearTimeout(B.timer);B=null}
   const hi=save.name?`Ahoi ${esc(save.name)}!`:'Ahoi!';
@@ -359,14 +482,14 @@ function home(){
   $('#app').innerHTML=`
   <div class="top"><a class="back" href="../../" style="text-decoration:none">Übersicht</a><span class="brand">${BRAND}</span>${themeBtn()}</div>
   <section class="hero"><h1>${hi} Fit für die Deutscharbeit?</h1>
-   <p>Wortarten: Nomen mit Kasus, Numerus und Genus, Adjektive, Verben mit Person und Zeitform, Imperativ, Pronomen und Präpositionen. Jede Insel ist ein Punkt der Checkliste, eine Fahrt hat ${ROUND} Aufgaben.</p>
+   <p>Wortarten: Nomen mit Kasus, Numerus und Genus, Adjektive, Verben mit Person und Zeitform, Imperativ, Pronomen und Präpositionen. Die Aufgaben folgen der Checkliste, dem Buch und dem Arbeitsheft. Eine Fahrt hat ${ROUND} Aufgaben.</p>
    <div class="rank"><span class="pill sun">${save.xp} Punkte</span><span class="pill">Rang: ${rank()}</span></div>${rankBar()}${hero}</section>
   <div class="namebox"><label for="nm">Dein Name</label><input type="text" id="nm" maxlength="16" value="${esc(save.name)}" placeholder="z. B. Mia" autocomplete="off"></div>
   ${resume}
   <div class="grid"><button class="tile mix" data-t="check"><h3>Ich-kann-Check</h3><span class="sub">Probe-Arbeit: zwei Aufgaben zu jedem Punkt der Checkliste. Am Ende siehst du, was du schon kannst.</span>${starsHtml(save.best.check||0)}</button></div>
   ${spick}
   <div class="maphead"><h2 class="sec" style="margin:0">Seekarte</h2><span class="pill">Schätze: ${chests} von ${TOPICS.length}</span></div>
-  ${seaMap(MAP,170)}
+  ${seaMap(MAP,222)}
   <p class="tip" style="margin-top:4px">Drei Sterne auf einer Insel, und du findest ihren Schatz.</p>
   <h2 class="sec">Spiele</h2><div class="grid">
    <button class="tile" data-t="mix"><h3>Große Rundfahrt</h3><span class="sub">Aufgaben von allen Inseln gemischt</span>${starsHtml(save.best.mix||0)}</button>
