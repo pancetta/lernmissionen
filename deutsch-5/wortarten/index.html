@@ -79,9 +79,9 @@ function phrase(x,k,pl,indef,adj){const g=x[0],a=pl?DEF.p[k]:(indef?INDEF:DEF)[g
 // Satzbaupläne je Art und Kasus; der Kasus ergibt sich aus der Frage (wer? wessen? wem? wen?)
 const SB={
  w:[['{X} lacht laut.','{X} lachen laut.'],['Die Stimme {X} klingt freundlich.'],['Ben hilft {X}.','Mia gibt {X} eine Schraube.'],['Mia sieht {X}.','Ben begrüßt {X}.']],
- d:[['{X} ist ganz neu.','{X} sind ganz neu.'],['Die Farbe {X} ist seltsam.'],['Der Roboter nähert sich {X}.'],['Ben repariert {X}.','Die Crew untersucht {X}.']],
- o:[['{X} ist sehr groß.','{X} sind sehr groß.'],['Die Größe {X} ist erstaunlich.'],['Die Rakete nähert sich {X}.'],['Mia sieht {X}.','Die Crew untersucht {X}.']],
- b:[['{X} ist geheimnisvoll.','{X} sind geheimnisvoll.'],['Der Inhalt {X} ist geheim.'],['Ben schenkt {X} keine Beachtung.'],['Ben liest {X}.','Mia schreibt {X}.']]};
+ d:[['{X} liegt hier.','{X} liegen hier.'],['Die Farbe {X} ist seltsam.'],['Der Roboter nähert sich {X}.'],['Mia betrachtet {X}.','Die Crew untersucht {X}.']],
+ o:[['{X} ist weit weg.','{X} sind weit weg.'],['Die Größe {X} ist erstaunlich.'],['Die Rakete nähert sich {X}.'],['Mia sieht {X}.','Die Crew untersucht {X}.']],
+ b:[['{X} ist geheimnisvoll.','{X} sind geheimnisvoll.'],['Der Inhalt {X} ist geheim.'],['Ben schenkt {X} keine Beachtung.'],['Ben liest {X}.','Mia sucht {X}.']]};
 function nomenSatz(ks=[0,1,2,3],opt={}){ // {satz mit **Nomen**, x, k, pl}
   let x,k,pl,satz;do{x=pick(NOMEN.filter(n=>n[4]!=='x'&&(!opt.arten||opt.arten.includes(n[4]))));k=pick(ks);pl=Math.random()<.4;const t=SB[x[4]][k];satz=k===0?(pl?t[1]:t[0]):pick(t)}
   while(satz.includes(x[1])||(opt.eindeutig&&form(x,k,true)===form(x,k,false))); // eindeutig: „___ Roboter“ wäre sonst den (einer) oder die (mehrere)
@@ -110,7 +110,7 @@ const KOMP=[['Garten','m','Zaun','m','Gartenzaun'],['Brot','n','Dose','f','Brotd
  ['Schule','f','Hof','m','Schulhof'],['Welt','f','Raum','m','Weltraum'],['Tisch','m','Lampe','f','Tischlampe'],['Hand','f','Schuh','m','Handschuh'],['Fenster','n','Bank','f','Fensterbank'],
  ['Apfel','m','Saft','m','Apfelsaft'],['Wasser','n','Flasche','f','Wasserflasche'],['Kopf','m','Kissen','n','Kopfkissen']];
 const NUR_PL=['die Eltern','die Ferien','die Kosten'],NUR_SG=['der Durst','das Obst','der Hunger'];
-const NORMAL_PL=['die Väter','die Bänke','die Hunde','die Gläser','die Winter','die Kinder'],NORMAL_SG=['der Tisch','die Tüte','das Heft','der Hund','die Lampe'];
+const NORMAL_PL=['die Bäume','die Stühle','die Hunde','die Äpfel','die Wälder','die Kinder'],NORMAL_SG=['der Tisch','die Tüte','das Heft','der Hund','die Lampe'];
 const NO={
  zusammen(){const [a,ga,b,gb,w]=pick(KOMP),c=DEF[gb][0];return mc({label:'Welcher Artikel gehört zum zusammengesetzten Nomen?',prompt:`${DEF[ga][0]} ${a} + ${DEF[gb][0]} ${b} = **___** ${w}`,options:['der','die','das'],correct:c,
   sol:`${c} ${w} – das Genus richtet sich nach dem letzten Wort (${DEF[gb][0]} ${b})`})},
@@ -157,11 +157,19 @@ const ADJ=[['klein','kleiner','am kleinsten','dw'],['schnell','schneller','am sc
  ['viel','mehr','am meisten',''],['dunkel','dunkler','am dunkelsten','d'],['teuer','teurer','am teuersten','d'],['heiß','heißer','am heißesten','d'],['weit','weiter','am weitesten','d'],
  ['schwer','schwerer','am schwersten','d'],['leicht','leichter','am leichtesten','d'],['seltsam','seltsamer','am seltsamsten','dw']];
 const SONDER_ADJ=['groß','alt','jung','kurz','lang','warm','kalt','stark','klug','hoch','nah','gut','viel','dunkel','teuer','heiß','weit','leise'];
-const ADJ_D=[['Die Rakete','die Drohne'],['Der Turm','die Station'],['Das Raumschiff','der Roboter'],['Der Kristall','der Stein']],ADJ_W=[['Ben','Mia'],['Der Hund','der Roboter'],['Die Forscherin','der Astronaut']];
+// Vergleichspaare mit den Adjektiven, die dazu passen (nicht „Der Turm ist leichter als die Station“)
+const ADJ_D=[['Die Rakete','die Drohne','schnell laut leise groß klein schwer leicht teuer alt hell stark heiß'],['Der Turm','die Station','hoch groß klein alt hell dunkel kalt warm teuer nah'],
+ ['Das Raumschiff','der Roboter','groß schnell schwer laut leise alt stark teuer klein'],['Der Kristall','der Stein','klein groß hell dunkel schwer leicht kalt warm teuer seltsam'],
+ ['Das Kabel','die Schnur','lang kurz dunkel hell teuer'],['Das Fernrohr','die Lupe','gut teuer schwer leicht klein groß alt'],['Der Weg','die Straße','weit lang kurz dunkel hell']];
+const ADJ_W=[['Ben','Mia','klein groß alt jung schnell laut leise stark klug gut'],['Der Hund','der Roboter','klein groß alt jung schnell laut leise stark klug seltsam'],
+ ['Die Forscherin','der Astronaut','alt jung klug schnell stark gut groß klein']];
+const paar=(a,L=[...ADJ_D,...ADJ_W])=>pick(L.filter(p=>p[2].split(' ').includes(a[0])));
+const VOR={Turm:'hoch groß klein alt hell dunkel teuer',Fernrohr:'gut teuer schwer leicht klein groß alt stark'}; // vor dem Nomen: der höchste Turm, ein stärkeres Fernrohr
 const STUFE=['Positiv','Komparativ','Superlativ'];
 const supStamm=a=>a[2].slice(3,-2);                                   // am größten → größt (der größte Turm)
-function adjSatz(){const a=pick(ADJ.filter(x=>x[3])),[s,o]=pick(a[3].includes('d')&&(!a[3].includes('w')||Math.random()<.5)?ADJ_D:ADJ_W),st=R(0,2),vor=a[3].includes('d')&&a[0]!=='nah'&&Math.random()<.4; // „der nächste Turm“ hieße „der folgende“
-  const satz=vor?(st===0?`${s} ist sehr **${a[0]}**.`:st===1?pick([`Das ist ein **${a[1]}er** Turm.`,`Wir brauchen ein **${a[1]}es** Fernrohr.`]):pick([`Das ist der **${supStamm(a)}e** Turm.`,`Das ist das **${supStamm(a)}e** Fernrohr.`,`Unser **${supStamm(a)}er** Turm steht am Hafen.`]))
+function adjSatz(){const a=pick(ADJ.filter(x=>x[3])),[s,o]=paar(a),st=R(0,2),n=Object.keys(VOR).filter(k=>VOR[k].split(' ').includes(a[0])),vor=n.length&&Math.random()<.4,N=n.length?pick(n):'';
+  const satz=vor?(st===0?`${s} ist sehr **${a[0]}**.`:st===1?(N==='Turm'?`Das ist ein **${a[1]}er** Turm.`:`Wir brauchen ein **${a[1]}es** Fernrohr.`)
+    :N==='Turm'?pick([`Das ist der **${supStamm(a)}e** Turm.`,`Unser **${supStamm(a)}er** Turm steht am Hafen.`]):`Das ist das **${supStamm(a)}e** Fernrohr.`)
    :st===0?pick([`${s} ist **${a[0]}**.`,`${s} ist so **${a[0]}** wie ${o}.`]):st===1?`${s} ist **${a[1]}** als ${o}.`:`${s} ist **${a[2]}**.`;return {a,st,satz}}
 const naivAdj=a=>{const st=a[0].replace(/e$/,''),u=a[0].replace(/[aou]/,c=>({a:'ä',o:'ö',u:'ü'}[c]));
   return {k:[st+'er',a[0]+'er',u+'er',a[0]==='gut'?'guter':a[0]+'rer','mehr '+a[0]].filter(x=>x!==a[1]),s:['am '+st+'sten','am '+st+'esten','am '+u+'sten','am '+a[0]+'ste',a[1]+'sten','am '+a[1]].filter(x=>x!==a[2])}};
@@ -170,10 +178,10 @@ const AD={
  bilden(){const so=pick(SONDER_ADJ),a=Math.random()<.65?ADJ.find(x=>x[0]===so):pick(ADJ),k=Math.random()<.5,c=k?a[1]:a[2],n=naivAdj(a);
   const q={label:`Bilde den ${k?'Komparativ':'Superlativ'} von „${a[0]}“`,prompt:`**${a[0]}** → ${k?'Komparativ':'Superlativ'}`,accept:[c],correct:c,options:opts4(c,k?n.k:n.s),sol:`${a[0]} – ${a[1]} – ${a[2]}`};
   return Math.random()<.5?Object.assign(q,{kind:'type',label:q.label+(k?'':' (mit „am“)')}):mc(q)},
- luecke(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=pick(ADJ_D),k=Math.random()<.5;
+ luecke(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=paar(a,ADJ_D),k=Math.random()<.5;
   const satz=k?`${s} ist ___ als ${o}.`:`${s} ist ___.`,c=k?a[1]:a[2];
   return {kind:'type',label:`Setze „${a[0]}“ im ${k?'Komparativ':'Superlativ'} ein`,prompt:satz.replace('___','**___**')+` (${a[0]})`,accept:[c],sol:satz.replace('___',c)}},
- alswie(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=pick(ADJ_D),k=Math.random()<.5,satz=k?`${s} ist ${a[1]} ___ ${o}.`:`${s} ist so ${a[0]} ___ ${o}.`,c=k?'als':'wie';
+ alswie(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=paar(a,ADJ_D),k=Math.random()<.5,satz=k?`${s} ist ${a[1]} ___ ${o}.`:`${s} ist so ${a[0]} ___ ${o}.`,c=k?'als':'wie';
   return mc({label:'als oder wie?',prompt:satz.replace('___','**___**'),options:['als','wie','wenn'],correct:c,sol:`${satz.replace('___',c)} (${k?'Komparativ + als':'so … wie + Positiv'})`})},
  vergleich(){const [A,B]=shuffle(['Zorg','Blip']),w={Gewicht:[R(20,150),R(20,150),' kg','schwer','leicht'],Größe:[R(100,250),R(100,250),' m','groß','klein'],Alter:[R(5,30)*100,R(5,30)*100,' Jahre','alt','jung']};
   for(const k in w)while(w[k][0]===w[k][1])w[k][1]=w[k][1]+10;
@@ -308,11 +316,11 @@ const BLEIBT=[['Am Dienstag besucht unsere Klasse das Naturkundemuseum.',true],[
 const luecke=b=>b[1].replace(` ${b[2]} `,' ___ ');
 const BE={
  satz(){const b=pick(BERICHT);return mc({label:'Setze den Satz ins Präteritum (für den Bericht)',prompt:`**${b[0]}**`,options:shuffle([b[1],...b[3]]),correct:b[1],sol:b[1]})},
- tippen(){const b=pick(BERICHT);return {kind:'type',label:'Schreibe die Verbform im Präteritum',prompt:`${b[0]}<br>→ ${luecke(b).replace('___','**___**')}`,accept:[b[2]],sol:b[1]}},
+ tippen(){const b=pick(BERICHT);return {kind:'type',label:'Schreibe die Verbform im Präteritum',html:`<p>${md(b[0])}</p><p>→ ${md(luecke(b).replace('___','**___**'))}</p>`,accept:[b[2]],sol:b[1]}},
  regel(){const u=pick(Object.keys(REGEL)),v=VERB.find(x=>x.inf===u),c=REGEL[v.inf]?'regelmäßig':'unregelmäßig';
   return mc({label:'Regelmäßig oder unregelmäßig?',prompt:`ich ${v.pr[0]} → ich **${v.pt[0]}**`,options:['regelmäßig','unregelmäßig'],correct:c,sol:`${v.inf}: ${c} – ${REGEL[v.inf]?'der Vokal im Stamm bleibt, -te kommt dazu':'der Vokal im Stamm ändert sich'}`})},
  grundform(){const u=pick(Object.keys(REGEL).filter(k=>!REGEL[k])),v=VERB.find(x=>x.inf===u),[s,p]=pick(SUBJ1.filter(x=>x[1]!==1));
-  return {kind:'type',label:'Wie heißt der Infinitiv (die Grundform)?',prompt:`**${s} ${v.pt[p]}**`,accept:[v.inf],sol:`${s} ${v.pt[p]} → ${s} ${v.pr[p]} → ${v.inf}`}},
+  return {kind:'type',label:'Wie heißt der Infinitiv (die Grundform) des fetten Verbs? Schreibe nur das Verb, z. B. ging → gehen',prompt:`${cap(s)} **${v.pt[p]}**`,accept:[v.inf],sol:`${cap(s)} ${v.pt[p]} → Präsens: ${s} ${v.pr[p]} → Infinitiv: ${v.inf}`}},
  luecke(){const v=pick(VERB),[s,p]=pick(SUBJ1.filter(x=>x[1]!==1));
   return {kind:'type',label:'Setze das Verb ins Präteritum',prompt:`${cap(s)} **___** ${v.obj}. (${v.inf})`,accept:[v.pt[p]],sol:`${cap(s)} ${v.pt[p]} ${v.obj}.`}},
  bleibt(){const [s,w]=pick(BLEIBT),c=w?'ins Präteritum':'bleibt im Präsens';
@@ -375,7 +383,7 @@ const PO={
   return mc({label:'Worauf bezieht sich das fette Pronomen?',prompt:s,options:opts4(c,[marke?`${DEF[x[0]][0]} ${x[1]}`:a,...dinge]),correct:c,sol:`${marke?nomA:akkB} = ${c}`})},
  ersetzen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),i=[0,null,2,1][n.k],pr=P3[n.pl?'p':n.x[0]][i],s0=n.satz.startsWith('{X}');
   const s=n.s.replace(`**${s0?cap(n.p):n.p}**`,'**___**');
-  return mc({label:'Ersetze das Nomen durch ein Personalpronomen',prompt:`${n.s}<br>→ ${s}`,options:opts4(pr,ALLE_PP),correct:pr,sol:n.satz.replace('{X}',s0?cap(pr):pr)})},
+  return mc({label:'Ersetze das Nomen durch ein Personalpronomen',html:`<p>${md(n.s)}</p><p>→ ${md(s)}</p>`,options:opts4(pr,ALLE_PP),correct:pr,sol:n.satz.replace('{X}',s0?cap(pr):pr)})},
  deklinieren(){const p=R(0,7),k=R(1,2),[t,pl]=k===1?pick([['Der Roboter sieht ___.'],['Ben begrüßt ___.']]):pick([['Der Roboter hilft ___.'],['Ben antwortet ___.']]),c=PP[p][k];
   return mc({label:`Welche Form von „${PP[p][0].split(' ')[0]}“ passt?`,prompt:`${t.replace('___','**___**')} (${PP[p][0]})`,options:opts4(c,PP.flatMap(x=>x.slice(1))),correct:c,sol:`${t.replace('___',c)} (${k===1?'wen? Akkusativ':'wem? Dativ'})`})},
  possessiv(){const g=possSatz(),{c,satz,b,st,e}=g;

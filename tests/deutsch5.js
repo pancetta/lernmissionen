@@ -1,11 +1,14 @@
 // Wortarten-Inseln (Deutsch 5): jede Aufgabe mit eigenen Tabellen nachprüfen (Artikel, Endungen, Pronomen, Imperativ, Steigerung), Ich-kann-Check, Spiele
 const N=150,fett=t=>(t.match(/\*\*(.+?)\*\*/)||[])[1],ohne=t=>t.replace(/\*\*/g,'');
+const zeilen=q=>[...q.html.matchAll(/<p>(.*?)<\/p>/g)].map(m=>m[1].replace(/<\/?b>/g,'**'));
 function each(isl,sub,f,nurOptionen){let bad=0;for(let i=0;i<N;i++){const q=gen(isl,sub);let r;try{r=f(q)}catch(e){r=e.message}
   if(r!==true){bad++;P(`${isl}.${sub}: ${r} | ${q.prompt||ohne(q.html||'')} → ${q.correct||q.target||(q.accept||[])[0]||q.hits}`)}
   if(q.kind==='mc'&&(new Set(q.options).size!==q.options.length||!q.options.includes(q.correct)||q.options.length<2)){bad++;P(`${isl}.${sub}: Optionen ${q.options}`)}
   if(q.kind==='alle'&&(!q.hits.length||q.hits.length===q.tiles.length)){bad++;P(`${isl}.${sub}: alle ${q.tiles}`)}}
   A(`${isl}.${sub}: ${nurOptionen?'Antworten verschieden, die richtige ist dabei':'aus der Anzeige nachgeprüft'}`,bad===0)}
 for(const [isl,o] of Object.entries(SUB))for(const sub of Object.keys(o))each(isl,sub,()=>true,true);
+{let bad=[];for(const [isl,o] of Object.entries(SUB))for(const sub of Object.keys(o))for(let i=0;i<40;i++){const q=gen(isl,sub);if(/[<>]/.test((q.prompt||'')+(q.label||'')+(q.options||[]).join('')+(q.sol||'')))bad.push(isl+'.'+sub)}
+ [...new Set(bad)].forEach(P);A('Keine HTML-Zeichen wie <br> als Text in Frage, Antworten oder Lösung',!bad.length)}
 
 // Eigene Tabellen (Grammatik aus dem Buch, nicht aus dem Seitencode)
 const ART_D={m:['der','des','dem','den'],f:['die','der','der','die'],n:['das','des','dem','das'],p:['die','der','den','die']};
@@ -13,8 +16,8 @@ const ART_I={m:['ein','eines','einem','einen'],f:['eine','einer','einer','eine']
 const END_D={m:['e','en','en','en'],f:['e','en','en','e'],n:['e','en','en','e'],p:['en','en','en','en']};          // der rote, des roten …
 const END_I={m:['er','en','en','en'],f:['e','en','en','e'],n:['es','en','en','es']};                                  // ein roter, eines roten …
 const KAS=['Nominativ','Genitiv','Dativ','Akkusativ'];
-const kasusAus=s=>/^\*\*.+?\*\* (lacht|lachen|ist|sind) /.test(s)?0:/^(Die Stimme|Die Farbe|Die Größe|Der Inhalt) \*\*/.test(s)?1
-  :/(hilft|gibt|nähert sich|schenkt) \*\*/.test(s)?2:/(sieht|begrüßt|repariert|untersucht|liest|schreibt) \*\*/.test(s)?3:-1;
+const kasusAus=s=>/^\*\*.+?\*\* (lacht|lachen|ist|sind|liegt|liegen) /.test(s)?0:/^(Die Stimme|Die Farbe|Die Größe|Der Inhalt) \*\*/.test(s)?1
+  :/(hilft|gibt|nähert sich|schenkt) \*\*/.test(s)?2:/(sieht|begrüßt|betrachtet|untersucht|liest|sucht) \*\*/.test(s)?3:-1;
 function nomenAus(p){ // Artikel, Adjektiv, Nomen → [Eintrag, Plural?, Kasus-Möglichkeiten passend zum Artikel]
   const w=p.split(' '),art=w[0].toLowerCase(),nm=w[w.length-1],adj=w.length===3?w[1]:'';
   const x=NOMEN.find(n=>[n[1],n[2],n[3],n[3]+'n'].includes(nm)),out=[];
@@ -49,6 +52,7 @@ each('wortart','alle',q=>{const s=WA_S.find(s=>satzText(s,-1)===ohne(q.html.repl
 const STT={gut:['besser','am besten'],viel:['mehr','am meisten'],hoch:['höher','am höchsten'],nah:['näher','am nächsten'],groß:['größer','am größten'],alt:['älter','am ältesten'],
  kurz:['kürzer','am kürzesten'],dunkel:['dunkler','am dunkelsten'],teuer:['teurer','am teuersten'],klein:['kleiner','am kleinsten'],laut:['lauter','am lautesten'],heiß:['heißer','am heißesten'],leise:['leiser','am leisesten']};
 A('Steigerung wie im Buch (klein – kleiner – am kleinsten, gut – besser – am besten …)',Object.entries(STT).every(([p,[k,s]])=>ADJ.some(a=>a[0]===p&&a[1]===k&&a[2]===s)));
+A('Steigerung: nur sinnvolle Vergleiche (jedes Adjektiv mit passendem Paar)',[...ADJ_D,...ADJ_W].every(p=>p[2].split(' ').every(w=>ADJ.some(a=>a[0]===w)))&&ADJ.filter(a=>a[3]).every(a=>[...ADJ_D,...ADJ_W].some(p=>p[2].split(' ').includes(a[0]))));
 each('adjektiv','stufe',q=>{const w=fett(q.prompt),st=a=>a[2].slice(3,-2),a=ADJ.find(a=>w===a[0]||w===a[2]||w.startsWith(st(a))||w.startsWith(a[1]));
   const c=w===a[0]?'Positiv':w===a[2]||w.startsWith(st(a))?'Superlativ':'Komparativ';return q.correct===c&&(c!=='Komparativ'||/ als |^Das ist ein |^Wir brauchen ein /.test(q.prompt))||'Stufe'});
 A('Steigerung vor dem Nomen (der größte Turm, das längste Fernrohr)',supStamm(ADJ.find(a=>a[0]==='groß'))==='größt'&&supStamm(ADJ.find(a=>a[0]==='lang'))==='längst'&&supStamm(ADJ.find(a=>a[0]==='gut'))==='best');
@@ -79,7 +83,7 @@ A('Präteritum wie im Arbeitsheft (sie trugen, ich fand, sie halfen, er brachte 
 A('Verbformen: 1. und 3. Person Plural sind gleich (wir halfen, sie halfen), alle Formen ausgefüllt',VERB.every(v=>v.pr.length===6&&v.pt.length===6&&v.pr[3]===v.pr[5]&&v.pt[3]===v.pt[5]&&(v.inf==='sein'||v.pr[3]===v.inf)));
 const UNR=['sehen','lesen','fahren','laufen','finden','verstehen','sprechen','kommen','singen','wissen','nehmen','essen','vergessen','tragen','schlafen','helfen','halten','bringen','ziehen','nennen','erfinden','geben','fliegen','denken'];
 each('bericht','regel',q=>{const v=VERB.find(x=>x.pt[0]===fett(q.prompt));return q.correct===(UNR.includes(v.inf)?'unregelmäßig':'regelmäßig')||'regelmäßig/unregelmäßig'});
-each('bericht','grundform',q=>VERB.some(v=>v.inf===q.accept[0]&&v.pt.includes(fett(q.prompt).split(' ').pop()))||'Infinitiv');
+each('bericht','grundform',q=>VERB.some(v=>v.inf===q.accept[0]&&v.pt.includes(fett(q.prompt)))&&!fett(q.prompt).includes(' ')||'Infinitiv (nur das Verb fett)');
 each('bericht','luecke',q=>{const v=VERB.find(x=>q.prompt.endsWith(`(${x.inf})`)),p=subjektAus(q.prompt.replace('**___**',`**${q.accept[0]}**`));return q.accept[0]===v.pt[p]||'Präteritum'});
 A('Bericht: was immer gilt, bleibt im Präsens',BLEIBT.every(([s,w])=>w===!/Wale sind|Eisbären leben|Kristalle wachsen|Ein Jahr hat/.test(s)));
 each('person','konjugieren',q=>{const v=VERB.find(x=>q.prompt.endsWith(`(${x.inf})`)),p=subjektAus(q.prompt.replace('**___**',`**${q.accept[0]}**`));return q.accept[0]===v.pr[p]||'Präsens'});
@@ -92,7 +96,7 @@ each('formen','partizip',q=>q.accept[0]===VERB.find(v=>v.inf===fett(q.prompt)).p
 each('formen','hilfsverb',q=>{const v=VERB.find(x=>q.prompt.endsWith(` ${x.part}.`));return (v.aux==='sein'?['bin','bist','ist','sind','seid']:['habe','hast','hat','haben','habt']).includes(q.correct)||'haben/sein'});
 each('bericht','satz',q=>!/\b(hat|haben|habe|ist|sind|bin)\b.*\b(ge\w+t|ge\w+en|\w+gerufen|verschwunden|entdeckt)\b/.test(q.correct)&&BERICHT.some(b=>b[0]===fett(q.prompt)&&b[1]===q.correct)||'Präteritum');
 A('Bericht: Präteritum wie im Buch (rief … an, lief, dachten, verschwand, waren)',['Mia rief ihre Oma an.','Ein Elefant lief langsam zum Wasser.','Ich dachte zuerst an einen Scherz.','Der Affe verschwand mit einer Banane.','Wir waren sehr müde.'].every(s=>BERICHT.some(b=>b[1]===s)));
-each('bericht','tippen',q=>q.prompt.includes('**___**')&&BERICHT.some(b=>b[1]===q.prompt.split('→ ')[1].replace('**___**',q.accept[0]))||'Lücke');
+each('bericht','tippen',q=>zeilen(q)[1].includes('**___**')&&BERICHT.some(b=>b[0]===zeilen(q)[0]&&b[1]===zeilen(q)[1].replace('→ ','').replace('**___**',q.accept[0]))||'Lücke');
 each('bericht','erkennen',q=>{const w=q.correct.replace('.','').split(' ');return w.some(x=>VERB.some(v=>v.pt.includes(x)&&!v.pr.includes(x)))&&!w.some(x=>['habe','hast','hat','haben','habt','bin','bist','ist','sind','seid','werde','wirst','wird','werden','werdet'].includes(x))&&q.options.length===4||'Präteritum'});
 
 // Imperativ
@@ -103,7 +107,7 @@ each('imperativ','plural',q=>q.correct===IMP.find(y=>y[0]===fett(q.prompt))[3]+'
 
 // Pronomen
 const P3T={m:['er','ihn','ihm'],f:['sie','sie','ihr'],n:['es','es','ihm'],p:['sie','sie','ihnen']};
-each('pronomen','ersetzen',q=>{const s=q.prompt.split('<br>')[0],k=kasusAus(s),n=nomenAus(fett(s)),[[kk,pl]]=n.out.filter(([a])=>a===k);return q.correct===P3T[pl?'p':n.x[0]][[0,0,2,1][k]]||'Personalpronomen'});
+each('pronomen','ersetzen',q=>{const s=zeilen(q)[0],k=kasusAus(s),n=nomenAus(fett(s)),[[kk,pl]]=n.out.filter(([a])=>a===k);return q.correct===P3T[pl?'p':n.x[0]][[0,0,2,1][k]]||'Personalpronomen'});
 const PPT={ich:['mich','mir'],du:['dich','dir'],er:['ihn','ihm'],'sie (eine Person)':['sie','ihr'],es:['es','ihm'],wir:['uns','uns'],ihr:['euch','euch'],'sie (mehrere)':['sie','ihnen']};
 each('pronomen','deklinieren',q=>{const wer=q.prompt.slice(q.prompt.lastIndexOf('. (')+3,-1);return q.correct===PPT[wer][/sieht|begrüßt/.test(q.prompt)?0:1]||'Form'});
 const STAMM={ich:'mein',du:'dein',er:'sein','sie (eine Person)':'ihr',es:'sein',wir:'unser','ihr beide':'eur','sie (mehrere)':'ihr',Ben:'sein',Mia:'ihr','die Kinder':'ihr'};

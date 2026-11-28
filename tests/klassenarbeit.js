@@ -6,6 +6,8 @@ function each(isl,sub,f,ohneA){let bad=0;for(let i=0;i<N;i++){const q=gen(isl,su
   if(['mc','listen'].includes(q.kind)&&(new Set(q.options).size!==q.options.length||!q.options.includes(q.correct)||q.options.length<2)){bad++;P(`${isl}.${sub}: Optionen ${q.options}`)}}
   A(`${isl}.${sub}: ${ohneA?'Antworten verschieden, die richtige ist dabei':'aus der Anzeige nachgeprüft'}`,bad===0)}
 for(const [isl,o] of Object.entries(SUB))for(const sub of Object.keys(o))each(isl,sub,()=>true,true); // jede Unterart: Antworten eindeutig
+{let bad=[];for(const [isl,o] of Object.entries(SUB))for(const sub of Object.keys(o))for(let i=0;i<40;i++){const q=gen(isl,sub);if(/[<>]/.test((q.prompt||'')+(q.label||'')+(q.options||[]).join('')+(q.sol||'')))bad.push(isl+'.'+sub)}
+ [...new Set(bad)].forEach(P);A('Keine HTML-Zeichen wie <br> als Text in Frage, Antworten oder Lösung',!bad.length)}
 
 // Feste Tabellen aus dem Buch (nicht aus dem Seitencode abgeleitet)
 const ORDT=['','first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth',
