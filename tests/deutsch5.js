@@ -125,7 +125,8 @@ each('praep','artikel',q=>{const k=praepKasus(q.prompt),ok=q.options.filter(a=>n
 each('praep','kasus',q=>q.correct===KAS[praepKasus(q.prompt)]&&nomenAus(fett(q.prompt)).out.some(([k])=>k===praepKasus(q.prompt))||'Kasus nach Präposition');
 
 // Ergänzungen aus Buch und Arbeitsheft
-each('kasus','typen',q=>{const k=kasusAus(q.prompt),base=q.prompt.match(/\(((der|die|das) (\S+))\)/)[3],n=nomenAus(q.accept[0]);return n.out.some(([kk])=>kk===k)&&[n.x[1],n.x[3]].includes(base)||'Nomen im Kasus'});
+each('kasus','typen',q=>{const k=kasusAus(q.prompt),base=q.prompt.match(/\((\S+)\)/)[1],n=nomenAus(q.accept[0]),pl=base===n.x[3],nom=pl?'die '+n.x[3]:ART_D[n.x[0]][0]+' '+n.x[1];
+  return n.out.some(([kk,p])=>kk===k&&p===pl)&&[n.x[1],n.x[3]].includes(base)&&n.x[1]!==n.x[3]&&!/^(der|die|das) /.test(base)&&q.accept[0]!==nom||'Nomen im Kasus (Klammer ohne Artikel, Lösung anders als der Nominativ)'});
 each('kasus','paar',q=>q.correct===`${['wer oder was?','wessen?','wem?','wen oder was?'][kasusAus(q.prompt)]} → ${KAS[kasusAus(q.prompt)]}`||'Frage und Kasus');
 each('kasus','pronomen',q=>{const k=kasusAus(q.prompt),p=fett(q.prompt).toLowerCase();return q.correct===KAS[k]&&[['er','sie','es'],[],['ihm','ihr','ihnen'],['ihn','sie','es']][k].includes(p)||'Kasus des Pronomens'});
 const KT={Gartenzaun:'der',Brotdose:'die',Fußball:'der',Spielzeug:'das',Kinderzimmer:'das',Zahnbürste:'die',Sonnenlicht:'das',Schulhof:'der',Weltraum:'der',Haustür:'die',Kopfkissen:'das'};

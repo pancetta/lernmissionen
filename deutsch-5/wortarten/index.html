@@ -94,8 +94,8 @@ const KA={
  frage(){const n=nomenSatz();return mc({label:'Mit welcher Frage findest du das fette Nomen?',prompt:n.s,options:FRAGE.slice(),correct:FRAGE[n.k],sol:`${FRAGE[n.k]} → ${n.p} (${KASUS[n.k]})`})},
  artikel(){const n=nomenSatz([1,2,3],{def:1,ohneAdj:1,eindeutig:1}),a=n.p.split(' ')[0],s=n.s.replace(`**${n.p}**`,`**___** ${n.p.split(' ').slice(1).join(' ')}`);
   return mc({label:'Welcher Artikel passt in die Lücke?',prompt:s,options:opts4(a,['der','die','das','des','dem','den']),correct:a,sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})`})},
- typen(){const n=nomenSatz([1,2,3],{def:1,ohneAdj:1}),grund=n.pl?'die '+n.x[3]:DEF[n.x[0]][0]+' '+n.x[1];
-  return {kind:'type',label:'Setze das Nomen mit Artikel im richtigen Kasus ein',prompt:n.s.replace(`**${n.p}**`,`**___** (${grund})`),accept:[n.p],sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen hier ein -s: '+n.x[2]:''}`}},
+ typen(){let n;do n=nomenSatz([1,2,3],{def:1,ohneAdj:1});while(n.x[1]===n.x[3]||(n.k===3&&(n.pl||n.x[0]!=='m'))); // nur Fälle, in denen sich gegenüber dem Nominativ etwas ändert; „(Mädchen)“ wäre Singular oder Plural
+  return {kind:'type',label:'Setze Artikel und Nomen im richtigen Kasus ein – Beispiel: Ben hilft ___ (Hund) → dem Hund',prompt:n.s.replace(`**${n.p}**`,`**___** (${n.pl?n.x[3]:n.x[1]})`),accept:[n.p],sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen hier ein -s: '+n.x[2]:''}`}},
  paar(){const n=nomenSatz(),c=`${FRAGE[n.k]} → ${KASUS[n.k]}`,a=(n.k+R(1,3))%4;
   return mc({label:'Welche Kasusfrage und welcher Kasus passen zum fetten Nomen?',prompt:n.s,options:shuffle([c,`${FRAGE[a]} → ${KASUS[n.k]}`,`${FRAGE[n.k]} → ${KASUS[a]}`,`${FRAGE[a]} → ${KASUS[a]}`]),correct:c,sol:`${c}: ${n.p}`})},
  pronomen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),pr=P3[n.pl?'p':n.x[0]][[0,null,2,1][n.k]],s0=n.satz.startsWith('{X}'),s=n.satz.replace('{X}',`**${s0?cap(pr):pr}**`);
