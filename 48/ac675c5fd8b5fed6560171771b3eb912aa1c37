@@ -1,0 +1,31 @@
+englisch-5/klassenarbeit-2/index.html
+  s_54261e8a499c43::t_c7e2cd5d18a5d2 152
+englisch-5/wortschatz.js
+  s_54261e8a499c43::t_795863acbb95a9 3-4,17,22-23,26,28,45,51,55,57,66,69,71,74-75,104-106,114,131,157
+gemeinsam/gemeinsam.js
+  s_54261e8a499c43::t_14a8ebffba6f7e 16
+gemeinsam/vokabeln.js
+  s_54261e8a499c43::t_073def510f5862 39,137,168,186,202,292,395
+spanisch-a1/wortschatz.js
+  s_54261e8a499c43::t_67d7e07346d56f 11,24,31,33,46,54-55,96,105-106
+tests/spanisch.js
+  s_54261e8a499c43::t_c253c54f20780c 12-18
+tests/vokabeln.js
+  s_54261e8a499c43::t_bc741fbbd11259 40-46,48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "48ac675c5fd8b5fed6560171771b3eb912aa1c37",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
