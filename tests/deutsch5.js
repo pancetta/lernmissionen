@@ -108,7 +108,7 @@ each('imperativ','plural',q=>q.correct===IMP.find(y=>y[0]===fett(q.prompt))[3]+'
 // Pronomen
 const P3T={m:['er','ihn','ihm'],f:['sie','sie','ihr'],n:['es','es','ihm'],p:['sie','sie','ihnen']};
 each('pronomen','ersetzen',q=>{const s=zeilen(q)[0],k=kasusAus(s),n=nomenAus(fett(s)),[[kk,pl]]=n.out.filter(([a])=>a===k);return q.correct===P3T[pl?'p':n.x[0]][[0,0,2,1][k]]||'Personalpronomen'});
-const PPT={ich:['mich','mir'],du:['dich','dir'],er:['ihn','ihm'],'sie (eine Person)':['sie','ihr'],es:['es','ihm'],wir:['uns','uns'],ihr:['euch','euch'],'sie (mehrere)':['sie','ihnen']};
+const PPT={ich:['mich','mir'],du:['dich','dir'],er:['ihn','ihm'],'sie (eine Person)':['sie','ihr'],es:['es','ihm'],wir:['uns','uns'],'ihr (mehrere, die man anspricht)':['euch','euch'],'sie (mehrere)':['sie','ihnen']};
 each('pronomen','deklinieren',q=>{const wer=q.prompt.slice(q.prompt.lastIndexOf('. (')+3,-1);return q.correct===PPT[wer][/sieht|begrüßt/.test(q.prompt)?0:1]||'Form'});
 const STAMM={ich:'mein',du:'dein',er:'sein','sie (eine Person)':'ihr',es:'sein',wir:'unser','ihr beide':'eur','sie (mehrere)':'ihr',Ben:'sein',Mia:'ihr','die Kinder':'ihr'};
 const POSS={0:{m:'',f:'e',n:'',p:'e'},2:{m:'em',f:'er',n:'em',p:'en'},3:{m:'en',f:'e',n:'',p:'e'}};

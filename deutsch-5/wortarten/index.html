@@ -365,7 +365,7 @@ const IM={
 
 /* ---------- Pronomen ---------- */
 const P3={m:['er','ihn','ihm'],f:['sie','sie','ihr'],n:['es','es','ihm'],p:['sie','sie','ihnen']};      // Nominativ, Akkusativ, Dativ
-const PP=[['ich','mich','mir'],['du','dich','dir'],['er','ihn','ihm'],['sie (eine Person)','sie','ihr'],['es','es','ihm'],['wir','uns','uns'],['ihr','euch','euch'],['sie (mehrere)','sie','ihnen']];
+const PP=[['ich','mich','mir'],['du','dich','dir'],['er','ihn','ihm'],['sie (eine Person)','sie','ihr'],['es','es','ihm'],['wir','uns','uns'],['ihr (mehrere, die man anspricht)','euch','euch'],['sie (mehrere)','sie','ihnen']];
 const ALLE_PP=['er','sie','es','ihn','ihm','ihr','ihnen'];
 const BESITZ=[['ich','mein'],['du','dein'],['er','sein'],['sie (eine Person)','ihr'],['es','sein'],['wir','unser'],['ihr beide','euer'],['sie (mehrere)','ihr'],['Ben','sein'],['Mia','ihr'],['die Kinder','ihr']];
 const pos=(st,e)=>st==='euer'&&e?'eur'+e:st+e;                         // euer → eure, euren
@@ -388,7 +388,7 @@ const PO={
   const s=n.s.replace(`**${s0?cap(n.p):n.p}**`,'**___**');
   return mc({label:'Ersetze das Nomen durch ein Personalpronomen',html:`<p>${md(n.s)}</p><p>→ ${md(s)}</p>`,options:opts4(pr,ALLE_PP),correct:pr,sol:n.satz.replace('{X}',s0?cap(pr):pr)})},
  deklinieren(){const p=R(0,7),k=R(1,2),[t,pl]=k===1?pick([['Der Roboter sieht ___.'],['Ben begrüßt ___.']]):pick([['Der Roboter hilft ___.'],['Ben antwortet ___.']]),c=PP[p][k];
-  return mc({label:`Welche Form von „${PP[p][0].split(' ')[0]}“ passt?`,prompt:`${t.replace('___','**___**')} (${PP[p][0]})`,options:opts4(c,PP.flatMap(x=>x.slice(1))),correct:c,sol:`${t.replace('___',c)} (${k===1?'wen? Akkusativ':'wem? Dativ'})`})},
+  return mc({label:`In der Klammer steht das Pronomen im Nominativ (wer?). Welche Form von „${PP[p][0].split(' ')[0]}“ passt?`,prompt:`${t.replace('___','**___**')} (${PP[p][0]})`,options:opts4(c,PP.flatMap(x=>x.slice(1))),correct:c,sol:`${t.replace('___',c)} (${k===1?'wen? Akkusativ':'wem? Dativ'})`})},
  possessiv(){const g=possSatz(),{c,satz,b,st,e}=g;
   const f=[...['','e','en','er','es'].map(z=>pos(st,z)),...BESITZ.map(y=>pos(y[1],e))].filter(z=>z!==c);
   return mc({label:'Welches Possessivpronomen passt?',prompt:`${satz.replace('___','**___**')} (${b})`,options:opts4(c,f),correct:c,sol:`${satz.replace('___',c)}${st==='euer'&&e?' (euer → eure, euren)':''}`})},
