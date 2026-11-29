@@ -1,0 +1,21 @@
+deutsch-5/wortarten/index.html
+  s_54261e8a499c43::t_ac3a5cd5b92652 49-50,102-104,181,189,351,363,371,373,390-391,411
+tests/deutsch5.js
+  s_54261e8a499c43::t_a7c0935d9dc8d0 111,113,136-142,157
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "53068fe03d4178cbb7d0fd0683bfce7637f52cf8",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
