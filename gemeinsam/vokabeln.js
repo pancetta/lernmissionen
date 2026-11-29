@@ -36,6 +36,7 @@ function unpackRound(r){
 function saveRound(){save.round=packRound();persist()}
 
 const key=e=>e[1];
+const luecken=t=>t.split('').map(c=>c===' '?'  ':/[\p{L}\p{N}]/u.test(c)?'_':c).join(' ');
 
 const canBuild=e=>NOTYPE.includes(e[0])&&toks(enShow(e)).filter(t=>/\w/.test(t)).length>=3;
 function distractors(e,label){ // bis zu 3 andere Antworten, zuerst von derselben Insel
@@ -133,7 +134,7 @@ function pickKind(e,quick){
 }
 function makeQ(e,forceMC,quick,wie){ // wie: feste Frageart und Richtung (beim Lernen neuer Wörter)
   const kind=wie?wie.kind:forceMC?'mc':pickKind(e,quick);
-  const q={e,kind,type:kind==='type',redo:!!forceMC,dir:wie&&wie.dir||(kind==='type'||kind==='listen'?'de2en':(Math.random()<.5?'en2de':'de2en'))};
+  const q={e,kind,type:kind==='type',redo:!!forceMC,dir:wie&&wie.dir||(kind==='type'||kind==='listen'||kind==='build'?'de2en':(Math.random()<.5?'en2de':'de2en'))};
   if(kind==='mc'||kind==='listen'){
     const label=x=>q.dir==='en2de'?deShow(x):enShow(x);
     q.correct=label(e);q.options=shuffle([q.correct].concat(distractors(e,label)));
@@ -164,7 +165,7 @@ function show(){
   if(kind==='listen')prompt=`<button class="btn" id="hear" type="button">🔊 Anhören</button> <button class="btn ghost small" id="slow" type="button">🐢 langsam</button>`;
   if(kind==='type'){
     const target=enShow(e);
-    body=`<div class="slots" id="slots" aria-hidden="true">${target.split('').map(c=>c===' '?'  ':'_').join(' ')}</div>
+    body=`<div class="slots" id="slots" aria-hidden="true">${luecken(target)}</div>
     <form class="typebox" id="tf" autocomplete="off"><input type="text" id="ti" aria-label="${SPRACHE.wort}" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${SPRACHE.platzhalter}"><button class="btn" type="submit">Prüfen</button></form>${SPRACHE.sonder?`<div class="sonder" role="group" aria-label="Sonderzeichen">${[...SPRACHE.sonder].map(c=>`<button class="btn ghost small" type="button" data-z="${c}">${c}</button>`).join('')}</div>`:''}
     <p style="margin:12px 0 0"><button class="btn ghost small" id="hint" type="button">Tipp: erster Buchstabe</button></p>`;
   }else if(kind==='build'){
@@ -182,7 +183,7 @@ function show(){
   if(kind==='type'){
     $('#ti').focus();
     $('#tf').onsubmit=ev=>{ev.preventDefault();if(G.answered)return;answer(null,$('#ti').value)};
-    $('#hint').onclick=()=>{G.hint=true;const t=enShow(e),v=((SPRACHE.artikel&&t.match(SPRACHE.artikel))||[''])[0].length+1;$('#slots').textContent=t.slice(0,v).split('').join(' ')+' '+t.slice(v).split('').map(c=>c===' '?'  ':'_').join(' ');$('#hint').disabled=true;$('#ti').focus()};
+    $('#hint').onclick=()=>{G.hint=true;const t=enShow(e),v=((SPRACHE.artikel&&t.match(SPRACHE.artikel))||t.match(/^(to |a |[¿¡])/)||[''])[0].length+1;$('#slots').textContent=t.slice(0,v).split('').join(' ')+' '+luecken(t.slice(v));$('#hint').disabled=true;$('#ti').focus()};
     document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const i=$('#ti'),p=i.selectionStart??i.value.length;i.value=i.value.slice(0,p)+b.dataset.z+i.value.slice(i.selectionEnd??p);i.focus();i.setSelectionRange(p+1,p+1)}); // Sonderzeichen an der Schreibstelle einfügen
   }else if(kind==='build'){
     // Antippen schiebt ein Wort in den Satz, nochmal antippen schiebt es zurück
@@ -198,7 +199,7 @@ function answer(i,text){
   const q=G.queue[0],e=q.e,kind=kindOf(q);let ok,caseOnly=false,akzent=false,artikel=false;
   if(kind==='type'){
     const n=x=>norm(x).replace(/^[¿¡]+/,''),t=n(text||'');if(!t){$('#ti').focus();return}
-    const roh=e[1].split('|').map(n),alts=SPRACHE.artikel?roh.concat(roh.map(a=>a.replace(SPRACHE.artikel,''))):roh; // Nomen auch ohne Artikel
+    const roh=e[1].split('|').concat(e[3]?e[3].split('|'):[]).flatMap(a=>{const b=n(a);return /[.!?]$/.test(a)?[b,b[0].toLowerCase()+b.slice(1)]:[b]}),alts=SPRACHE.artikel?roh.concat(roh.map(a=>a.replace(SPRACHE.artikel,''))):roh; // Nomen auch ohne Artikel
     ok=alts.includes(t); // Groß- und Kleinschreibung zählt, Akzente auch
     const ohneA=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u0303\u0308]/g,'');
     caseOnly=!ok&&alts.some(a=>a.toLowerCase()===t.toLowerCase());
@@ -288,7 +289,7 @@ function blitzEnd(){
 
 /* ---------- Spiele: Stimmt's?-Duell, Schatztruhe ---------- */
 // Stimmt's? (gemeinsames Sortier-Spiel): Passt die deutsche Bedeutung zum englischen Wort?
-const deTeile=d=>d.toLowerCase().split(/\s*[\/,;]\s*/).map(x=>x.trim()).filter(Boolean);
+const deTeile=d=>d.toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/,/g,' ')).split(/\s*[\/,;]\s*/).map(x=>x.trim()).filter(Boolean);
 const gleichesEn=(a,b)=>a[1].split('|').some(x=>b[1].split('|').includes(x));
 const passt=(e,d)=>W.some(x=>gleichesEn(x,e)&&deTeile(deShow(x)).some(t=>deTeile(d).includes(t))); // auch über ein zweites Wort mit gleicher Schreibweise
 const DUELL={key:'duell',title:'Stimmt’s?',intro:'Passt die Bedeutung? Entscheide, bevor die Zeit abläuft.',bins:['Stimmt','Stimmt nicht'],t:[7000,300,3000],endText:'Wortpaare richtig erkannt',
@@ -391,7 +392,7 @@ function ichKann(){ // „Ich kann …“: 😀 ab zwei Sternen, 😐 bei einem 
 /* ---------- Lese-Hafen: kurze Texte nur mit bekannten Wörtern (Wortcheck im Test); Antippen zeigt die Bedeutung ---------- */
 const {GRUND,TEXTE}=LESETEXTE,ART={'Geschichte':'📖','Witz':'😂','Fun Fact':'💡','Hintergrund':'🌍'};
 const wtok=t=>t.toLowerCase().replace(/[‘’]/g,"'").match(/\p{L}[\p{L}'-]*\p{L}|\p{L}/gu)||[];
-const ALT=W.map(e=>[e,e[1].split('|').map(a=>a.toLowerCase().replace(/[‘’]/g,"'").replace(/^to /,'').replace(/ ?(\.\.\.|…)$/,'').replace(/[.?!]+$/,'')).flatMap(a=>SPRACHE.artikel?[a,a.replace(SPRACHE.artikel,'')]:[a])]); // Nomen auch ohne Artikel (perro → el perro)
+const ALT=W.map(e=>[e,e[1].split('|').map(a=>a.toLowerCase().replace(/[‘’]/g,"'").replace(/^[¿¡]+/,'').replace(/^to /,'').replace(/ ?(\.\.\.|…)$/,'').replace(/[.?!]+$/,'')).flatMap(a=>SPRACHE.artikel?[a,a.replace(SPRACHE.artikel,'')]:[a])]); // Nomen auch ohne Artikel (perro → el perro)
 function bedeutung(ws,i){ // längste Wendung aus der Wortliste mit dem angetippten Wort (throws → throw, Tim's → Tim); sonst Grundwort; sonst ein Beispiel
   for(let len=4;len>=1;len--)for(let s=Math.max(0,i-len+1);s<=i&&s+len<=ws.length;s++){const b=ws.slice(s,s+len),l=b[len-1];
     for(const v of [l,l.replace(/'s$/,''),l.replace(/es$/,''),l.replace(/s$/,'')]){const ph=b.slice(0,-1).concat(v).join(' '),h=ALT.find(([e,a])=>a.includes(ph));if(h)return {von:s,bis:s+len-1,en:enShow(h[0]),de:deShow(h[0])}}}

@@ -8,7 +8,7 @@ const W = [
  ['hola','¡Buenos días!','Guten Morgen!'],['hola','¡Buenas tardes!','Guten Tag! (am Nachmittag)'],['hola','¡Buenas noches!','Guten Abend! / Gute Nacht!'],
  ['hola','¿Qué tal?','Wie geht’s?'],['hola','Muy bien, gracias.','Sehr gut, danke.'],['hola','¿Cómo te llamas?','Wie heißt du?'],['hola','Me llamo …','Ich heiße …'],
  ['hola','¿Cuántos años tienes?','Wie alt bist du?'],['hola','Tengo ocho años.','Ich bin acht Jahre alt.'],['hola','¿De dónde eres?','Woher kommst du?'],
- ['hola','Soy de Alemania.','Ich komme aus Deutschland.'],['hola','Gracias.','Danke.'],['hola','Por favor.','Bitte.'],['hola','De nada.','Gern geschehen.'],['hola','Perdón.','Entschuldigung.'],
+ ['hola','Soy de Alemania.','Ich komme aus Deutschland.'],['hola','Gracias.','Danke.'],['hola','Por favor.','Bitte. (wenn man um etwas bittet)'],['hola','De nada.','Gern geschehen.'],['hola','Perdón.','Entschuldigung.'],
 
  ['numeros','cero','null'],['numeros','uno','eins'],['numeros','dos','zwei'],['numeros','tres','drei'],['numeros','cuatro','vier'],['numeros','cinco','fünf'],
  ['numeros','seis','sechs'],['numeros','siete','sieben'],['numeros','ocho','acht'],['numeros','nueve','neun'],['numeros','diez','zehn'],['numeros','once','elf'],
@@ -21,16 +21,16 @@ const W = [
  ['familia','la familia','Familie'],['familia','la madre','Mutter'],['familia','el padre','Vater'],['familia','la mamá','Mama'],['familia','el papá','Papa'],
  ['familia','el hermano','Bruder'],['familia','la hermana','Schwester'],['familia','el abuelo','Opa / Großvater'],['familia','la abuela','Oma / Großmutter'],
  ['familia','el tío','Onkel'],['familia','la tía','Tante'],['familia','el bebé','Baby'],['familia','el amigo','Freund'],['familia','la amiga','Freundin'],
- ['familia','el niño','Junge'],['familia','la niña','Mädchen'],
+ ['familia','el niño','Junge / Kind'],['familia','la niña','Mädchen'],
 
  ['animales','el animal','Tier'],['animales','el perro','Hund'],['animales','el gato','Katze'],['animales','el pájaro','Vogel'],['animales','el pez','Fisch'],
  ['animales','el caballo','Pferd'],['animales','el conejo','Kaninchen'],['animales','el ratón','Maus'],['animales','la vaca','Kuh'],['animales','el cerdo','Schwein'],
  ['animales','la oveja','Schaf'],['animales','el pato','Ente'],['animales','el león','Löwe'],['animales','el elefante','Elefant'],['animales','el oso','Bär'],
  ['animales','el mono','Affe'],['animales','la jirafa','Giraffe'],['animales','la serpiente','Schlange'],['animales','la tortuga','Schildkröte'],['animales','la rana','Frosch'],
 
- ['escuela','el colegio','Schule'],['escuela','la clase','Klasse / Unterricht'],['escuela','el profesor','Lehrer'],['escuela','la profesora','Lehrerin'],
+ ['escuela','el colegio','Schule','la escuela'],['escuela','la clase','Klasse / Unterricht'],['escuela','el profesor','Lehrer','el maestro'],['escuela','la profesora','Lehrerin'],
  ['escuela','el alumno','Schüler'],['escuela','la alumna','Schülerin'],['escuela','el libro','Buch'],['escuela','el cuaderno','Heft'],['escuela','el lápiz','Bleistift'],
- ['escuela','el bolígrafo','Kuli'],['escuela','la goma','Radiergummi'],['escuela','la regla','Lineal'],['escuela','la mochila','Schulranzen / Rucksack'],
+ ['escuela','el bolígrafo','Kuli','el boli'],['escuela','la goma','Radiergummi'],['escuela','la regla','Lineal'],['escuela','la mochila','Schulranzen / Rucksack'],
  ['escuela','las tijeras','Schere'],['escuela','el estuche','Federmäppchen'],['escuela','la mesa','Tisch'],['escuela','la silla','Stuhl'],['escuela','la pizarra','Tafel'],
  ['escuela','la puerta','Tür'],['escuela','la ventana','Fenster'],
 
@@ -43,7 +43,7 @@ const W = [
  ['cuerpo','la boca','Mund'],['cuerpo','la oreja','Ohr'],['cuerpo','el diente','Zahn'],['cuerpo','la mano','Hand'],['cuerpo','el brazo','Arm'],
  ['cuerpo','la pierna','Bein'],['cuerpo','el pie','Fuß'],['cuerpo','el dedo','Finger'],['cuerpo','la espalda','Rücken'],
 
- ['ropa','la ropa','Kleidung'],['ropa','la camiseta','T-Shirt'],['ropa','los pantalones','Hose'],['ropa','la falda','Rock'],['ropa','el vestido','Kleid'],
+ ['ropa','la ropa','Kleidung'],['ropa','la camiseta','T-Shirt'],['ropa','los pantalones','Hose','el pantalón'],['ropa','la falda','Rock'],['ropa','el vestido','Kleid'],
  ['ropa','los zapatos','Schuhe'],['ropa','el jersey','Pullover'],['ropa','la chaqueta','Jacke'],['ropa','el gorro','Mütze'],['ropa','la gorra','Kappe / Schirmmütze'],
  ['ropa','los calcetines','Socken'],
 
@@ -51,8 +51,8 @@ const W = [
  ['tiempo','sábado','Samstag'],['tiempo','domingo','Sonntag'],['tiempo','hoy','heute'],['tiempo','mañana','morgen'],['tiempo','el día','Tag'],['tiempo','la semana','Woche'],
  ['tiempo','Hace sol.','Die Sonne scheint.'],['tiempo','Hace calor.','Es ist heiß.'],['tiempo','Hace frío.','Es ist kalt.'],['tiempo','Llueve.','Es regnet.'],['tiempo','Nieva.','Es schneit.'],
 
- ['casa','la casa','Haus'],['casa','la cocina','Küche'],['casa','el baño','Bad / Badezimmer'],['casa','el dormitorio','Schlafzimmer'],['casa','el salón','Wohnzimmer'],
- ['casa','el jardín','Garten'],['casa','la cama','Bett'],['casa','el sofá','Sofa'],['casa','la televisión','Fernseher'],['casa','el ordenador','Computer'],['casa','la lámpara','Lampe'],
+ ['casa','la casa','Haus'],['casa','la cocina','Küche'],['casa','el baño','Bad / Badezimmer'],['casa','el dormitorio','Schlafzimmer','la habitación'],['casa','el salón','Wohnzimmer'],
+ ['casa','el jardín','Garten'],['casa','la cama','Bett'],['casa','el sofá','Sofa'],['casa','la televisión','Fernseher','el televisor|la tele'],['casa','el ordenador','Computer'],['casa','la lámpara','Lampe'],
 
  ['verbos','ser','sein (wer oder was jemand ist)'],['verbos','estar','sein (wo oder wie jemand ist)'],['verbos','tener','haben'],['verbos','jugar','spielen'],
  ['verbos','comer','essen'],['verbos','beber','trinken'],['verbos','leer','lesen'],['verbos','escribir','schreiben'],['verbos','hablar','sprechen'],
@@ -93,7 +93,7 @@ const NOTYPE=['hola','frases']; // Satz-Inseln: nicht zum Tippen, dafür Satzbau
 // Bedeutungsnahe Wörter (spanisch, wie angezeigt): nie gegeneinander als falsche Antwort
 const NAH=[['la madre','la mamá'],['el padre','el papá'],['ser','estar'],['grande','alto'],['pequeño','bajo'],['naranja','la naranja'],['el gorro','la gorra'],
  ['¡Buenos días!','¡Buenas tardes!','¡Buenas noches!'],['¡Adiós!','¡Hasta luego!'],['el niño','el hermano'],['la niña','la hermana'],['bonito','simpático'],['contento','divertido'],
- ['la comida','el desayuno','la cena'],['el pájaro','el pato'],['la clase','el colegio'],['mucho','muy'],['correr','ir'],['mirar','escuchar'],
+ ['la comida','el desayuno','la cena'],['la comida','comer'],['Por favor.','De nada.'],['el pájaro','el pato'],['la clase','el colegio'],['mucho','muy'],['correr','ir'],['mirar','escuchar'],
  ...['el perro','el gato','el pájaro','el pez','el caballo','el conejo','el ratón','la vaca','el cerdo','la oveja','el pato','el león','el elefante','el oso','el mono','la jirafa','la serpiente','la tortuga','la rana'].map(x=>['el animal',x]),
  ...['la manzana','el plátano','la naranja'].map(x=>['la fruta',x]),
  ...['el pan','la leche','el agua','el zumo','la manzana','el plátano','la naranja','la fruta','el queso','el huevo','el pollo','la sopa','la pizza','el helado','el chocolate','el bocadillo'].map(x=>['la comida',x]), // la comida heißt auch „Essen“
@@ -102,6 +102,8 @@ const NAH=[['la madre','la mamá'],['el padre','el papá'],['ser','estar'],['gra
  ...['rojo','azul','amarillo','verde','negro','blanco','naranja','rosa','morado','marrón','gris'].map(x=>['el color',x])];
 // Lieferungen (Units): ab welchem Wort neue Vokabeln dazukamen. Neue Unit = Wörter hinten an W anhängen und hier eine Zeile ergänzen.
 const LIEFERUNGEN=[{name:'Start',ab:'¡Hola!'}];
+// Wochentage auch mit Artikel (el lunes), Farben und Adjektive auf -o auch weiblich (roja)
+W.forEach(e=>{const x=e[0]==='tiempo'&&/^[a-zé]+es$|^sábado$|^domingo$/.test(e[1])?'el '+e[1]:['colores','como'].includes(e[0])&&/^[a-zñáéíóú]+o$/.test(e[1])?e[1].slice(0,-1)+'a':'';if(x)e[3]=e[3]?e[3]+'|'+x:x});
 return {W,TOPICS,NOTYPE,NAH,LIEFERUNGEN};
 })();
 const enShow=e=>e[1].split('|')[0]; // zeigt das Wort der Fremdsprache (Name wie bei Englisch)

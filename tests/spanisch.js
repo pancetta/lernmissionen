@@ -9,6 +9,13 @@ A('Tippen: „el lápiz“ und „lápiz“ (ohne Artikel) sind richtig',tippe(l
 {const r=tippe(lapiz,'la lápiz');A('Tippen: falscher Artikel falsch mit Hinweis auf den Artikel',!r.ok&&/Artikel/.test(r.fb))}
 {const r=tippe(lunes,'Lunes');A('Tippen: Wochentage klein, „Lunes“ mit Hinweis auf Groß- und Kleinschreibung',!r.ok&&/Groß- und Kleinschreibung/.test(r.fb))}
 A('Tippen: „qué“ für „¿qué?“ ist richtig (¿ und ? zählen nicht)',tippe(que,'qué').ok&&tippe(que,'¿qué?').ok);
+{const f=x=>W.find(e=>e[1]===x);
+ A('Tippen: auch „el lunes“, „hace sol“, „roja“, „la escuela“, zerlegter Akzent; falsche Formen weiter falsch',tippe(lunes,'el lunes').ok&&tippe(f('Hace sol.'),'hace sol').ok&&tippe(f('Hace sol.'),'Hace sol.').ok&&tippe(f('rojo'),'roja').ok&&tippe(f('pequeño'),'pequeña').ok
+  &&tippe(f('el colegio'),'la escuela').ok&&tippe(lapiz,'el lápiz').ok&&!tippe(f('rojo'),'roje').ok&&!tippe(f('azul'),'azula').ok&&!tippe(lunes,'la lunes').ok);
+ tippe(que,'x');A('Lückenstriche zeigen ¿ und ? (nur Buchstaben sind Striche)',/^¿ _ _ _ \?$/.test($('#slots').textContent.trim()));
+ $('#hint')||tippe(que,'');start('mini');const q=makeQ(que);q.kind='type';q.type=true;q.dir='de2en';G.queue=[q];G.total=1;show();$('#hint').click();A('Tipp bei ¿qué? zeigt das q',/^¿ q /.test($('#slots').textContent));
+ A('Lese-Hafen: „qué“ und „dónde“ finden ¿qué? und ¿dónde?',ALT.some(([e,a])=>e===que&&a.includes('qué'))&&ALT.some(([e,a])=>e===f('¿dónde?')&&a.includes('dónde')));
+ A('„Por favor.“ und „De nada.“, „la comida“ und „comer“ nie zusammen',nah(f('Por favor.'),f('De nada.'))&&nah(f('la comida'),f('comer')))}
 {start('escuela');const q=makeQ(lapiz);q.kind='type';q.type=true;q.dir='de2en';G.queue=[q];G.total=1;show();const i=$('#ti');i.value='el lpiz';i.setSelectionRange(4,4);
  $('[data-z="á"]').click();A('Sonderzeichen-Taste setzt á an der Schreibstelle ein',i.value==='el lápiz'&&$$('[data-z]').length===SPRACHE.sonder.length);
  $('#hint').click();A('Tipp zeigt Artikel und ersten Buchstaben des Nomens',/^e l\s+l /.test($('#slots').textContent.replace(/ /g,' ')))}

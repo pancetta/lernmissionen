@@ -13,7 +13,7 @@ const OOPS=['Fast!','Nicht schlimm.','Merk dir das gut.','Beim nächsten Mal kla
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const norm=t=>t.replace(/[‘’´`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+const norm=t=>t.normalize('NFC').replace(/[‘’´`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const LAST=RANKS.length-1;
 function level(xp=save.xp){if(xp>=RANKS[LAST][0])return LAST+Math.floor((xp-RANKS[LAST][0])/LEGEND);let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});return i}

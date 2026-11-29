@@ -37,8 +37,15 @@ A('kleine Insel (8 Wörter): fehlerfrei = 3 Sterne',perfect('zeit',W.filter(e=>e
 // Bedeutungsnahe Wörter (NAH) erscheinen nie gegeneinander als falsche Antwort
 {let ok=true;for(const e of W.filter(e=>NAH.some(g=>g.includes(enShow(e)))))for(let k=0;k<30;k++){const q=makeQ(e,true),part=W.filter(x=>x!==e&&NAH.some(g=>g.includes(enShow(x))&&g.includes(enShow(e))));
   if(part.some(x=>q.options.includes(deShow(x))||q.options.includes(enShow(x)))){ok=false;P(`NAH: ${enShow(e)} mit ${q.options}`)}}A('bedeutungsnahe Wörter (mum/Mutter …) nie als falsche Antwort',ok)}
+{const f=x=>W.find(e=>e[1]===x||e[1].split('|')[0]===x),tip=(e,t)=>{start(e[0]);const q=makeQ(e);q.kind='type';q.type=true;q.dir='de2en';G.queue=[q];G.total=1;show();$('#ti').value=t;$('#tf').requestSubmit();return G.first===1};
+ A('Tippen: weitere richtige Antworten (her first day, city, school uniform, bye), falsche weiter falsch',tip(f('their first day'),'her first day')&&tip(f('their first day'),'their first day')&&tip(f('town'),'city')&&tip(f('uniform'),'school uniform')&&tip(f('Bye.'),'bye')&&!tip(f('town'),'village')&&!tip(f('their first day'),'his first day'));
+ start('verben');const q=makeQ(f('to see'));q.kind='type';q.type=true;q.dir='de2en';G.queue=[q];G.total=1;show();$('#hint').click();A('Tipp bei Verben zeigt „to“ und den ersten Buchstaben',/^t o\s+s /.test($('#slots').textContent.replace(/ /g,' ')));
+ const o=W.find(e=>/'/.test(enShow(e)));start(o[0]);const q2=makeQ(o);q2.kind='type';q2.type=true;q2.dir='de2en';G.queue=[q2];G.total=1;show();A('Lückenstriche zeigen den Apostroph',$('#slots').textContent.includes("'"));
+ let bd=true;for(const e of W.filter(canBuild))for(let i=0;i<5;i++){const q=makeQ(e,false,false,{kind:'build'});if(q.dir!=='de2en')bd=false}A('Satzbau immer mit deutschem Hinweis (nicht zum Abschreiben)',bd);
+ A('Stimmt’s?: „first = zweite(r, s)“ stimmt nicht, „first = erste(r, s)“ stimmt',!passt(f('first'),deShow(f('second')))&&passt(f('first'),deShow(f('first'))));
+ A('Gleiche deutsche Bedeutung nie zusammen (nice/friendly, There are/There’s …)',[['nice','friendly'],['Bye.','See you.'],['There are ...',"There's ..."],['town','place']].every(([a,b])=>nah(f(a),f(b))))}
 // Stimmt's?: jedes Paar unabhängig nachprüfen
-const teile=d=>d.toLowerCase().split('/').flatMap(x=>x.split(',')).map(x=>x.trim()).filter(Boolean);
+const teile=d=>d.toLowerCase().replace(/\([^)]*\)/g,m=>m.replace(/,/g,' ')).split('/').flatMap(x=>x.split(',')).map(x=>x.trim()).filter(Boolean);
 {let ok=true,ja=0;for(let i=0;i<500;i++){const it=DUELL.next();box.innerHTML=it.html;const [en,de]=box.textContent.split(' = '),es=W.filter(x=>x[1].split('|').includes(en));
   const wahr=es.some(x=>teile(x[2]).some(t=>teile(de).includes(t)));if(wahr)ja++;
   const von=W.find(x=>deShow(x)===de);if(!es.length||(wahr?'Stimmt':'Stimmt nicht')!==it.bin||!wahr&&von&&es.some(x=>nah(x,von))){ok=false;P(`Stimmt's: ${en} = ${de} → ${it.bin}`)}}

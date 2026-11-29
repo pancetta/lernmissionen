@@ -1,6 +1,7 @@
 /* Wortschatz Englisch Klasse 5: gemeinsame Grundlage aller Englisch-5-Missionen (Vokabel-Inseln, Pronomen-Inseln, ...).
    Neue Wörter NUR HINTEN an W anhängen, denn gespeicherte Runden merken sich Positionen.
-   Form: [Insel, Englisch (Alternativen mit |), Deutsch (Alternativen mit /)]. Eine neue Insel zusätzlich in TOPICS eintragen. */
+   Form: [Insel, Englisch (Alternativen mit |), Deutsch (Alternativen mit /), optional: weitere richtige Antworten beim Tippen (mit |)].
+   Das Englische ist der Schlüssel des Lernstands, deshalb neue Alternativen ins 4. Feld. Eine neue Insel zusätzlich in TOPICS eintragen. */
 const WORTSCHATZ=(()=>{
 const W = [
  ['zahlen','one','eins'],['zahlen','two','zwei'],['zahlen','three','drei'],['zahlen','four','vier'],['zahlen','five','fünf'],
@@ -13,18 +14,18 @@ const W = [
  ['zeit','Friday','Freitag'],['zeit','Saturday','Samstag'],['zeit','Sunday','Sonntag'],['zeit','every day','jeden Tag'],
  ['zeit','on Monday','am Montag'],['zeit','time','Zeit / Uhrzeit'],['zeit','minute','Minute'],
  ['zeit',"at 1 o'clock|at one o'clock",'um ein Uhr / um 13 Uhr'],['zeit','appointment','Termin / Verabredung'],
- ['zeit','now','jetzt / nun'],['zeit','before school|before lessons','vor der Schule / vor dem Unterricht'],
+ ['zeit','now','jetzt / nun'],['zeit','before school|before lessons','vor der Schule / vor dem Unterricht','before class'],
  ['zeit','the first day','der erste Tag'],
 
  ['farben','red','rot'],['farben','yellow','gelb'],['farben','blue','blau'],['farben','green','grün'],['farben','brown','braun'],
  ['farben','orange','orange'],['farben','grey','grau'],['farben','pink','rosa / pink'],['farben','purple','lila / violett'],
- ['farben','white','weiß'],['farben','black','schwarz'],['farben','navy','marineblau / Marine'],['farben','dark','dunkel'],
- ['farben','colour','Farbe'],['farben','uniform','Schuluniform / Uniform'],['farben','shoe','Schuh'],
+ ['farben','white','weiß'],['farben','black','schwarz'],['farben','navy','marineblau / Marine','navy blue'],['farben','dark','dunkel'],
+ ['farben','colour','Farbe'],['farben','uniform','Schuluniform / Uniform','school uniform'],['farben','shoe','Schuh'],
  ['farben','trainer','Sportschuh / Turnschuh'],['farben','to wear|wear','tragen (Kleidung)'],
 
- ['beschreiben','big','groß'],['beschreiben','long','lang'],['beschreiben','short','kurz'],['beschreiben','new','neu'],
+ ['beschreiben','big','groß','large'],['beschreiben','long','lang'],['beschreiben','short','kurz'],['beschreiben','new','neu'],
  ['beschreiben','different','anders / verschieden'],['beschreiben','British','britisch'],['beschreiben','nice','schön / nett'],
- ['beschreiben','great','toll / großartig'],['beschreiben','good','gut'],['beschreiben','strange','komisch / merkwürdig'],
+ ['beschreiben','great','toll / großartig'],['beschreiben','good','gut'],['beschreiben','strange','komisch / merkwürdig','funny'],
  ['beschreiben','silly','albern / doof'],['beschreiben','sad','traurig'],['beschreiben','friendly','freundlich'],
 
  ['tiere','zoo','Zoo'],['tiere','animal','Tier'],['tiere','pet','Haustier'],['tiere','seal','Robbe / Seehund'],['tiere','bear','Bär'],
@@ -41,19 +42,19 @@ const W = [
  ['klasse','rubber','Radiergummi'],['klasse','sharpener','Spitzer / Anspitzer'],
 
  ['schule','school','Schule'],['schule','at school','in der Schule'],['schule','class','Klasse (Schulklasse)'],
- ['schule','lesson','Unterrichtsstunde / Stunde'],['schule','teacher','Lehrer / Lehrerin'],['schule','student','Schüler / Schülerin'],
+ ['schule','lesson','Unterrichtsstunde / Stunde'],['schule','teacher','Lehrer / Lehrerin'],['schule','student','Schüler / Schülerin','pupil'],
  ['schule','classmate','Mitschüler / Mitschülerin'],['schule','English','Englisch'],['schule','library','Bücherei / Bibliothek'],
  ['schule','language','Sprache'],['schule','sentence','Satz'],['schule','speaker','Sprecher / Sprecherin'],
  ['schule','profile','Steckbrief / Profil'],['schule','form of|form','Form (von)'],['schule','rhyme','Reim'],['schule','game','Spiel'],
  ['schule','tip','Tipp'],
 
- ['leute','boy','Junge'],['leute','girl','Mädchen'],['leute','kid','Kind'],['leute','people','Menschen / Leute'],['leute','mum','Mama'],
+ ['leute','boy','Junge'],['leute','girl','Mädchen'],['leute','kid','Kind','child'],['leute','people','Menschen / Leute'],['leute','mum','Mama'],
  ['leute','mother','Mutter'],['leute','dad','Papa'],['leute','father','Vater'],['leute','brother','Bruder'],['leute','sister','Schwester'],
  ['leute','flat','Wohnung'],['leute','home','Zuhause'],['leute','at home','zu Hause / daheim'],
  ['leute','to go home|go home','nach Hause gehen'],['leute','to come home|come home','nach Hause kommen'],
- ['leute','hometown','Heimatstadt'],
+ ['leute','hometown','Heimatstadt','home town'],
 
- ['stadt','town','Stadt'],['stadt','sea','Meer'],['stadt','river','Fluss'],['stadt','harbour','Hafen'],['stadt','boat','Boot'],
+ ['stadt','town','Stadt','city'],['stadt','sea','Meer'],['stadt','river','Fluss'],['stadt','harbour','Hafen'],['stadt','boat','Boot'],
  ['stadt','castle','Burg / Schloss'],['stadt','tower','Turm'],['stadt','swimming pool|pool','Schwimmbad'],['stadt','big wheel','Riesenrad'],
  ['stadt','map','Karte / Stadtplan'],['stadt','card','Karte (zum Beispiel Postkarte)'],['stadt','picture','Bild'],['stadt','photo','Foto'],
  ['stadt','place','Ort / Platz'],['stadt','here','hier'],['stadt','there','dort / dorthin'],['stadt','near','nahe bei / in der Nähe von'],
@@ -62,16 +63,16 @@ const W = [
  ['verben','to see|see','sehen'],['verben','to go|go','gehen / fahren'],['verben','to look at|look at','anschauen / ansehen'],
  ['verben','can','können'],['verben','to think|think','denken / glauben'],['verben','to say|say','sagen'],['verben','to show|show','zeigen'],
  ['verben','to come|come','kommen'],['verben','to put|put','legen / stellen / hintun'],
- ['verben','to talk to|talk to|to talk|talk','sprechen mit / reden mit'],['verben','to open|open','öffnen / aufmachen'],
+ ['verben','to talk to|talk to|to talk|talk','sprechen mit / reden mit','to speak to|speak to'],['verben','to open|open','öffnen / aufmachen'],
  ['verben','to touch|touch','anfassen / berühren'],['verben','to give|give','geben'],['verben','to know|know','wissen / kennen'],
  ['verben','to wait for|wait for|to wait|wait','warten (auf)'],['verben','to hurry up|hurry up','sich beeilen'],
- ['verben','to forget|forget','vergessen'],['verben','to have|have','haben'],['verben','to speak|speak','sprechen'],
+ ['verben','to forget|forget','vergessen'],['verben','to have|have','haben'],['verben','to speak|speak','sprechen','to talk|talk'],
 
- ['kleine','too','auch'],['kleine','of','von'],['kleine','for','für'],['kleine','what?|what','was?'],['kleine','who?|who','wer?'],
+ ['kleine','too','auch','also'],['kleine','of','von','from'],['kleine','for','für'],['kleine','what?|what','was?'],['kleine','who?|who','wer?'],
  ['kleine','where?|where','wo? / wohin?'],['kleine','your','dein / deine / euer / eure'],['kleine','our','unser / unsere'],
  ['kleine','me','mich / mir'],['kleine','or','oder'],['kleine','but','aber'],['kleine','with','mit'],['kleine','without','ohne'],
- ['kleine','please','bitte'],['kleine','when','wenn'],['kleine','thing','Ding / Sache'],['kleine','his mum','seine Mama'],
- ['kleine','her best friend','ihre beste Freundin / ihr bester Freund'],['kleine','their first day','ihr erster Tag'],
+ ['kleine','please','bitte'],['kleine','when','wenn','if'],['kleine','thing','Ding / Sache'],['kleine','his mum','seine Mama'],
+ ['kleine','her best friend','ihre beste Freundin / ihr bester Freund','their best friend'],['kleine','their first day','ihr erster Tag','her first day'],
 
  ['hallo','Hello.','Hallo.'],['hallo','My name is ...','Ich heiße ...'],['hallo',"I'm from Germany.",'Ich komme aus Deutschland.'],
  ['hallo',"I'm ten years old.",'Ich bin zehn Jahre alt.'],['hallo',"What's your name?",'Wie heißt du?'],
@@ -100,9 +101,9 @@ const W = [
  ['zahlen','a hundred|one hundred','hundert / einhundert'],['zahlen','zero','Null'],['zahlen','o|oh','Null (in Telefonnummern)'],['zahlen','double','Doppel-'],['zahlen','telephone|phone','Telefon'],
  ['monate','birthday','Geburtstag'],['monate','September','September'],
  ['tag','subject|school subject','Schulfach'],['tag','art','Kunst'],['tag','design and technology','Design und Technik'],['tag','French','Französisch'],
- ['tag','geography','Geografie'],['tag','history','Geschichte (Schulfach)'],['tag','ICT','Informations- und Kommunikationstechnologie'],['tag','maths|mathematics','Mathematik'],
- ['tag','music','Musik'],['tag','PE','Sportunterricht / Turnen'],['tag','religion','Religion'],['tag','science','Naturwissenschaft'],
- ['tag','timetable','Stundenplan'],['tag','hour','Stunde'],['tag','lunch','Mittagessen'],['tag','break','Pause'],
+ ['tag','geography','Geografie'],['tag','history','Geschichte (Schulfach)'],['tag','ICT','Informations- und Kommunikationstechnologie','computing'],['tag','maths|mathematics','Mathematik'],
+ ['tag','music','Musik'],['tag','PE','Sportunterricht / Turnen','P.E.'],['tag','religion','Religion','RE|R.E.'],['tag','science','Naturwissenschaft'],
+ ['tag','timetable','Stundenplan'],['tag','hour','Stunde (60 Minuten)'],['tag','lunch','Mittagessen'],['tag','break','Pause'],
  ['tag','quarter past ten|a quarter past ten','Viertel nach zehn'],['tag','half past ten','halb elf'],['tag','quarter to eleven|a quarter to eleven','Viertel vor elf'],
  ['klasse','ball','Ball'],['klasse','football','Fußball'],
  ['schule','question','Frage'],['schule','answer','Antwort'],['schule','word','Wort'],['schule','letter','Buchstabe'],
@@ -110,7 +111,7 @@ const W = [
  ['schule','Miss Bell','Frau Bell (Anrede für Lehrerinnen)'],['schule','Mr Brown','Herr Brown'],['schule','Mrs Brown','Frau Brown'],
  ['stadt','street','Straße'],
  ['verben','to help|help','helfen'],['verben','to come in|come in','hereinkommen'],['verben','to start|start|to begin|begin','anfangen / beginnen'],['verben','to throw|throw','werfen'],
- ['verben','to ask|ask','fragen'],['verben','to catch|catch','fangen'],['verben','to answer|answer','antworten / beantworten'],['verben','to do|do','machen / tun'],
+ ['verben','to ask|ask','fragen'],['verben','to catch|catch','fangen'],['verben','to answer|answer','antworten / beantworten'],['verben','to do|do','machen / tun','to make|make'],
  ['verben','to live|live','leben / wohnen'],['verben','to learn|learn','lernen'],
  ['kleine','help','Hilfe'],['kleine','so','also / deshalb / daher'],['kleine','then','dann'],['kleine','again','wieder / noch einmal'],['kleine','only','nur / bloß'],['kleine','when?','wann?'],
  ['hallo','Good morning.','Guten Morgen.'],['hallo','about yourself','über dich selbst'],
@@ -127,7 +128,7 @@ const W = [
  ['monate','date','Datum'],['stadt','hill','Hügel'],['verben','to write|write','schreiben'],
  ['verben','to find|find','finden'],['verben','to count|count|to count to|count to','zählen (bis)'],
  ['saetze','Are there any ...?','Gibt es (irgendwelche) ...?'],['saetze','Are there any English students at your school?','Gibt es englische Schüler an deiner Schule?'],
- ['verben','to spell|spell','buchstabieren'],['verben','to work|work','arbeiten'],['verben','to read|read','lesen'],['verben','to watch|watch','sich etwas anschauen / beobachten']
+ ['verben','to spell|spell','buchstabieren'],['verben','to work|work','arbeiten'],['verben','to read|read','lesen'],['verben','to watch|watch','sich etwas anschauen / beobachten','to look at|look at']
 ];
 const TOPICS = [
  {id:'zahlen',name:'Zahlen-Insel',map:'Zahlen',sub:'one bis a hundred, first bis fifth, Telefonnummern',can:'Ich kann bis hundert zählen, Ordnungszahlen und Telefonnummern sagen.'},
@@ -153,6 +154,7 @@ const NAH=[['mum','mother'],['dad','father'],['pen','pencil'],['glue','glue stic
  ['pet','animal'],['Monday','on Monday'],['book','exercise book','library'],['town','hometown'],['to think','to know'],['to put','to give'],['clock','watch','time'],['to go','to come','to come in','to go home','to come home'],
  ['rabbit','guinea pig','rat'],['when','when?'],['help','to help'],['answer','to answer'],['zero','o'],['so','So?'],['hour','lesson'],['Miss Bell','Mrs Brown'],
  ['English','in English'],['ball','football'],['lunch','break'],
+ ['nice','friendly'],['Bye.','See you.'],['There are ...',"There's ..."],['about me/you/...','about yourself'],['town','place'], // gleiche oder fast gleiche deutsche Bedeutung
  ...['art','design and technology','French','geography','history','ICT','maths','music','PE','religion','science'].map(f=>['subject',f])]; // jedes Fach ist ein Schulfach
 // Lieferungen (Units): ab welchem Wort (Englisch genau wie in W) neue Vokabeln dazukamen.
 // Neue Unit = Wörter hinten an W anhängen und hier eine Zeile ergänzen. Die letzte Zeile gilt bis zur nächsten Unit als „neu“.

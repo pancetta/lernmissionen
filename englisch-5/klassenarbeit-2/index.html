@@ -149,7 +149,7 @@ const WO={
  zahllesen(){const n=zahlZufall();return {kind:'num',label:'Welche Zahl ist das?',prompt:`**${num(n)}**`,ans:n,sol:`${num(n)} = ${n}`,say:num(n)}},
  fach(){const [de,en]=pick(FAECHER),a=en.split('|');
   return {kind:'type',label:'Wie heißt das Schulfach auf Englisch?',prompt:`**${de}**`,accept:a,sol:`${de} = ${a[0]}${/^[A-Z][a-z]/.test(a[0])?' (Sprachen schreibt man groß)':''}`,say:a[0]}},
- wort(){const e=Math.random()<.5?pick(TIPP.filter(x=>W.indexOf(x)>=NEU)):pick(TIPP),a=e[1].split('|');
+ wort(){const e=Math.random()<.5?pick(TIPP.filter(x=>W.indexOf(x)>=NEU)):pick(TIPP),a=e[1].split('|').concat(e[3]?e[3].split('|'):[]);
   return {kind:'type',label:'Schreibe das englische Wort',prompt:`**${deShow(e)}**`,accept:a,sol:`${deShow(e)} = ${enShow(e)}`,say:enShow(e)}},
  luecke(){const [s,c,f,de]=pick(LUECKE),voll=s.replace('___',c);
   return mc({label:'Welches Wort passt?',prompt:s.replace('___','**___**'),options:opts4(c,f),correct:c,sol:`${voll} (${de})`,say:voll})}
