@@ -21,11 +21,11 @@ each('nomen','alle',q=>alle(q,w=>NOMEN.some(n=>UP(n[0])===w),2)||'Nomen antippen
 each('nomen','artikel',(q,t)=>noun(word(t).replace('? ',''))[1]===q.correct||'Artikel');
 each('nomen','unbestimmt',(q,t)=>(noun(word(t).replace('? ',''))[1]==='die'?'eine':'ein')===q.correct||'ein/eine');
 each('nomen','welcherArt',(q,t)=>(/^„(der|die|das)“$/.test(t)?'bestimmter Artikel':'unbestimmter Artikel')===q.correct||'bestimmt/unbestimmt');
-each('nomen','mehrzahl',(q,t)=>{const n=noun(word(t).split(' ')[1]);return n[2].split('|').every(p=>q.accept.includes(p))&&q.accept.length===n[2].split('|').length||'Mehrzahl'});
+each('nomen','mehrzahl',(q,t)=>{const n=noun(word(t).split(' ')[1]);const pl=n[2].split('|');return pl.every(p=>q.accept.includes(p)&&q.accept.includes('die '+p))&&q.accept.length===2*pl.length||'Mehrzahl (auch mit „die“)'});
 each('nomen','einzahl',q=>{const plurals=new Set(NOMEN.flatMap(n=>n[2].split('|'))),sing=new Set(NOMEN.map(n=>n[0]));return q.options.filter(o=>plurals.has(o)).length===1&&plurals.has(q.correct)&&!sing.has(q.correct)||'nicht genau eine Mehrzahl'});
 each('nomen','gruppe',(q,t)=>noun(word(t).split(' ')[1])[3]===q.correct||'Gruppe');
 each('zusammen','bilden',(q,t)=>{const m=t.match(/(\S+) (\S+) \+ (\S+) (\S+) =/),ok=q.options.filter(o=>ZUS.some(z=>z[0]===m[2]&&z[2]===m[4]&&z[4]===o));return ok.length===1&&ok[0]===q.correct||'Wort bilden'});
-each('zusammen','schreiben',(q,t)=>{const m=t.match(/(\S+) (\S+) \+ (\S+) (\S+) = (\S+) \?/);return q.accept.length===1&&q.accept[0]===m[2]+m[4].toLowerCase()&&m[5]===ZUS.find(z=>z[4]===q.accept[0])[3]||'Wort schreiben'});
+each('zusammen','schreiben',(q,t)=>{const m=t.match(/(\S+) (\S+) \+ (\S+) (\S+) = (\S+) \?/);const w=m[2]+m[4].toLowerCase();return q.accept.length===2&&q.accept[0]===w&&q.accept[1]===m[5]+' '+w&&m[5]===ZUS.find(z=>z[4]===w)[3]||'Wort schreiben (auch mit Artikel)'});
 each('zusammen','artikel',q=>{box.innerHTML=q.html;const w=box.querySelector('.big').textContent.replace('? ','').trim();return ZUS.find(z=>z[4]===w)[3]===q.correct||'Artikel'});
 each('zusammen','zerlegen',(q,t)=>{const z=ZUS.find(z=>z[4]===t.match(/^\S+ (\S+) =/)[1]),need=t.includes('= ?')?`${z[1]} ${z[0]}`:`${z[3]} ${z[2]}`;return need===q.correct||'zerlegen'});
 each('zusammen','finden',q=>alle(q,w=>ZUS.some(z=>z[4]===w),2)||'zusammengesetzte Nomen antippen');
@@ -59,7 +59,7 @@ each('ie','einsetzen',(q,t)=>{const w=fill(t,q.correct),x=IEX(w);return !!x&&x[2
 each('ie','offen',(q,t)=>{const x=IE.find(x=>x[0]===t);return (ieOpen(x)?'offen':'geschlossen')===q.correct||'offen/geschlossen'});
 each('ie','tabelle',q=>q.options.filter(o=>ieOpen(IE.find(x=>x[0]===o))).length===1&&ieOpen(IE.find(x=>x[0]===q.correct))||'nicht genau eine offene Silbe');
 each('ie','lang',(q,t)=>(IEX(word(t))[2]==='i'?'kurz':'lang')===q.correct||'lang/kurz');
-each('ie','schreiben',(q,t)=>{const x=IE.find(x=>x[1]&&t.startsWith(x[1]));return !!x&&q.accept.length===1&&q.accept[0]===ieWord(x)||'Wort zum Bild'});
+each('ie','schreiben',(q,t)=>{const x=IE.find(x=>x[1]&&t.startsWith(x[1]));const art={Biene:'die',Ziege:'die',Stiefel:'der',Zwiebel:'die',Spinne:'die',Pinsel:'der',Brille:'die'}[x&&ieWord(x)];return !!art&&q.accept.length===2&&q.accept[0]===ieWord(x)&&q.accept[1]===art+' '+ieWord(x)||'Wort zum Bild (auch mit Artikel, nur Bilder, die jedes Gerät zeigt)'});
 each('ie','merk',q=>{const merk=o=>IE_MERK1.includes(o)||(IEX(o)||[])[2]==='merk';return q.options.filter(merk).length===1&&merk(q.correct)||'Merkwort'});
 {let ok=true;for(let i=0;i<N;i++){const q=gen('ie','hoeren'),x=IEX(q.say);if(!x||(x[2]==='i'?'kurz':'lang')!==q.correct)ok=false}A('Hören: lang/kurz passt zum vorgelesenen Wort',ok)}
 {let ok=true;for(const s of ['lang','hoeren','offen'])for(let i=0;i<N;i++){const q=gen('ie',s);if(/Merkwort/.test(q.sol))ok=false}A('Merkwörter (Igel, Tiger …) nur in der Merkwort-Aufgabe, nicht bei lang/kurz oder offen/geschlossen',ok)}

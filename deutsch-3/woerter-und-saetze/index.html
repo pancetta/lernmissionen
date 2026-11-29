@@ -78,12 +78,12 @@ const UMLAUT=[['🐻','Bär'],['🧀','Käse'],['🥕','Möhre'],['👑','König
 const ZWIE=[['🪣','Eimer'],['🐭','Maus'],['🌽','Mais'],['🪜','Leiter'],['🏠','Haus'],['🦉','Eule'],['🔥','Feuer'],['👗','Kleid'],['🌳','Baum'],['🚗','Auto'],['🧼','Seife'],['🦈','Hai'],['👍','Daumen'],['🍂','Laub'],['🏘️','Häuser']];
 const ZWIELAUTE=['ai','au','äu','ei','eu'];
 // Silben: Wörter mit Trennstrichen
-const SILBEN=['Hund','Kat-ze','Ba-na-ne','Schu-le','Te-le-fon','Scho-ko-la-de','Kro-ko-dil','Ap-fel','E-le-fant','Gi-raf-fe','Fahr-rad','Re-gen-schirm','Ge-burts-tag','Ku-gel-schrei-ber','Was-ser','Blu-me','Fuß-ball','Spiel-platz','Son-ne','Ta-schen-lam-pe','Pau-se','Hams-ter','Ma-ri-en-kä-fer','Schmet-ter-ling','Ei','Brot','Pau-sen-hof','Klas-sen-zim-mer','Turn-hal-le','Schul-ta-sche','Was-ser-fla-sche'];
+const SILBEN=['Hund','Kat-ze','Ba-na-ne','Schu-le','Te-le-fon','Scho-ko-la-de','Kro-ko-dil','Ap-fel','E-le-fant','Gi-raf-fe','Fahr-rad','Re-gen-schirm','Ge-burts-tag','Ku-gel-schrei-ber','Was-ser','Blu-me','Fuß-ball','Spiel-platz','Son-ne','Ta-schen-lam-pe','Pau-se','Hams-ter','Ka-rot-te','Schmet-ter-ling','Ei','Brot','Pau-sen-hof','Klas-sen-zim-mer','Turn-hal-le','Schul-ta-sche','Was-ser-fla-sche'];
 // ie oder i nach der Silbenmethode: [Wort in Silben, Emoji, Art]
 // 'ie': 1. Silbe offen (endet mit Selbstlaut), i lang  ·  'i': 1. Silbe geschlossen (endet mit Mitlaut), i kurz
 // 'merk': i lang in offener Silbe, aber ohne e (Merkwort). Nur zweisilbige Wörter, damit die Silbenregel sichtbar ist.
 const IE=[['Bie-ne','🐝','ie'],['Zie-ge','🐐','ie'],['Wie-se','','ie'],['Spie-gel','🪞','ie'],['Rie-se','','ie'],['Stie-fel','👢','ie'],['Flie-ge','🪰','ie'],
- ['Zwie-bel','🧅','ie'],['Brie-fe','','ie'],['Tie-re','','ie'],['Lie-der','','ie'],['sie-ben','','ie'],['flie-gen','','ie'],['spie-len','','ie'],['lie-gen','','ie'],
+ ['Zwie-bel','🧅','ie'],['Brie-fe','','ie'],['Tie-re','','ie'],['Lie-der','🎵','ie'],['sie-ben','','ie'],['flie-gen','','ie'],['spie-len','','ie'],['lie-gen','','ie'],
  ['rie-chen','','ie'],['lie-ben','','ie'],['schie-ben','','ie'],
  ['Kis-te','📦','i'],['Lis-te','','i'],['Hil-fe','','i'],['Stif-te','','i'],['Spin-ne','🕷️','i'],['Pin-sel','🖌️','i'],['Bril-le','👓','i'],['Kir-sche','','i'],
  ['Him-mel','','i'],['Zim-mer','','i'],['Kin-der','','i'],['Bil-der','','i'],['Win-ter','','i'],['Mit-te','','i'],['Bir-ne','','i'],['Kis-sen','','i'],
@@ -113,7 +113,7 @@ const NO={
  unbestimmt(){const n=pick(NOMEN);return mc({label:'Welcher unbestimmte Artikel passt?',html:`<p class="big">${emo(n[4])}${GAP} ${n[0]}</p>`,options:['ein','eine'],correct:ein(n[1]),sol:`${ein(n[1])} ${n[0]} (${n[1]} ${n[0]})`,say:`${ein(n[1])} ${n[0]}`})},
  welcherArt(){const a=pick(['der','die','das','ein','eine']),b=['der','die','das'].includes(a);
   return mc({label:'Bestimmt oder unbestimmt?',html:`<p class="big">„${a}“</p><p>Ist dieser Artikel bestimmt oder unbestimmt?</p>`,options:['bestimmter Artikel','unbestimmter Artikel'],correct:b?'bestimmter Artikel':'unbestimmter Artikel',sol:'der, die, das sind bestimmte Artikel. ein, eine sind unbestimmte Artikel.'})},
- mehrzahl(){const n=pick(NOMEN.filter(n=>n[2]!==n[0])),pl=n[2].split('|');return {kind:'type',label:'Schreibe die Mehrzahl',html:`<p class="big">${emo(n[4])}${n[1]} ${n[0]} → die ${GAP}</p>`,accept:pl,correct:pl[0],sol:`${n[1]} ${n[0]} – die ${pl[0]}`,say:`die ${pl[0]}`}},
+ mehrzahl(){const n=pick(NOMEN.filter(n=>n[2]!==n[0])),pl=n[2].split('|');return {kind:'type',label:'Schreibe die Mehrzahl',html:`<p class="big">${emo(n[4])}${n[1]} ${n[0]} → die ${GAP}</p>`,accept:pl.concat(pl.map(p=>'die '+p)),correct:pl[0],sol:`${n[1]} ${n[0]} – die ${pl[0]}`,say:`die ${pl[0]}`}},
  einzahl(){const n=pick(NOMEN.filter(n=>n[2]!==n[0])),pl=n[2].split('|')[0]; // andere Antworten: Einzahl-Wörter, die nicht auch Mehrzahl sein können
   return mc({label:'Einzahl oder Mehrzahl?',html:`<p>Welches Wort steht in der <b>Mehrzahl</b>?</p>`,options:shuffle([pl].concat(shuffle(NOMEN.filter(x=>x!==n&&x[2]!==x[0])).slice(0,3).map(x=>x[0]))),correct:pl,sol:`„die ${pl}“ ist die Mehrzahl. Die Einzahl heißt „${n[1]} ${n[0]}“.`})},
  gruppe(){const n=pick(NOMEN);return mc({label:'Wozu gehört das Nomen?',html:`<p class="big">${emo(n[4])}${n[1]} ${n[0]}</p>`,options:['Mensch','Tier','Pflanze','Ding'],correct:n[3],sol:`${n[1]} ${n[0]}: ${n[3]}`,say:`${n[1]} ${n[0]}`})}
@@ -125,7 +125,7 @@ const ZU={
  bilden(){const z=pick(ZUS),near=ZUS.filter(x=>x!==z&&(x[0]===z[0]||x[2]===z[2])),o=uniqStr(shuffle(near).concat(shuffle(ZUS.filter(x=>x!==z))).map(x=>x[4])).filter(w=>w!==z[4]).slice(0,3);
   return mc({label:'Welches Wort entsteht?',html:`<p class="big">${z[1]} ${z[0]} + ${z[3]} ${z[2]} = ?</p>`,options:shuffle([z[4]].concat(o)),correct:z[4],sol:`${z[1]} ${z[0]} + ${z[3]} ${z[2]} = ${z[3]} ${z[4]}`,say:`${z[3]} ${z[4]}`})},
  schreiben(){const z=pick(ZUS.filter(z=>z[4]===z[0]+z[2].toLowerCase()));
-  return {kind:'type',label:'Schreibe das zusammengesetzte Nomen',html:`<p class="big">${z[1]} ${z[0]} + ${z[3]} ${z[2]} = ${z[3]} ${GAP}</p>`,accept:[z[4]],correct:z[4],sol:`${z[3]} ${z[4]}`,say:`${z[3]} ${z[4]}`}},
+  return {kind:'type',label:'Schreibe das zusammengesetzte Nomen',html:`<p class="big">${z[1]} ${z[0]} + ${z[3]} ${z[2]} = ${z[3]} ${GAP}</p>`,accept:[z[4],`${z[3]} ${z[4]}`],correct:z[4],sol:`${z[3]} ${z[4]}`,say:`${z[3]} ${z[4]}`}},
  artikel(){const z=pick(ZUS);
   return mc({label:'Welcher Artikel passt?',html:`<p class="big">${GAP} ${z[4]}</p><p class="tip">Tipp: Der Artikel richtet sich nach dem letzten Wort.</p>`,options:['der','die','das'],correct:z[3],sol:`${z[3]} ${z[4]}, denn es heißt ${z[3]} ${z[2]}.`,say:`${z[3]} ${z[4]}`})},
  zerlegen(){const z=pick(ZUS),first=Math.random()<.5,[a,w]=first?[z[1],z[0]]:[z[3],z[2]],ans=`${a} ${w}`; // mit Artikel: ein falscher Artikel am richtigen Wort ist auch falsch
@@ -174,7 +174,7 @@ const AB={
  raetsel(){const w=pick(['HUND','HAUS','BALL','OMA','OPA','MAUS','BAUM','NEST','HUT','BUS','ROSE','KUH','EULE','SONNE','MOND']),nums=[...w].map(c=>ABC.indexOf(c)+1);
   return {kind:'type',label:'Abc-Rätsel: Welches Wort ist es?',html:`<p class="tip">A = 1, B = 2, C = 3 … Z = 26</p><p class="abcrow">${[...ABC].map((c,i)=>`<span><b>${c}</b>${i+1}</span>`).join('')}</p><p class="big">${nums.join(' – ')}</p>`,
     accept:[w,cap(w.toLowerCase())],correct:w,sol:`${nums.join(' – ')} = ${w}`}},
- anzahl(){return mc({label:'Abc',html:'<p class="big">Wie viele Buchstaben hat das Abc?</p>',options:['24','26','28','30'],correct:'26',sol:'Das Abc hat 26 Buchstaben.'})}
+ anzahl(){return mc({label:'Abc',html:'<p class="big">Wie viele Buchstaben hat das Abc ohne ä, ö, ü und ß?</p>',options:['24','26','28','30'],correct:'26',sol:'Das Abc hat 26 Buchstaben.'})}
 };
 
 /* ---------- Laute-Insel ---------- */
@@ -210,8 +210,8 @@ const IE_={
  lang(){const x=pick(IEW),w=ieWord(x);return mc({label:'Wird das i lang oder kurz gesprochen?',html:`<p class="big">${emo(x[1])}${w}</p>`,options:['lang','kurz'],correct:x[2]==='i'?'kurz':'lang',sol:ieWhy(x),say:w})},
  hoeren(){const x=pick(IEW),w=ieWord(x);return {kind:'listen',label:'Hör genau hin: Ist das i lang oder kurz?',options:['lang','kurz'],correct:x[2]==='i'?'kurz':'lang',sol:ieWhy(x),say:w}},
  schreiben(){ // nur Bilder mit eindeutigem Namen
-  const x=pick(IE.filter(x=>['Bie-ne','Zie-ge','Spie-gel','Stie-fel','Flie-ge','Zwie-bel','Spin-ne','Pin-sel','Bril-le'].includes(x[0]))),w=ieWord(x);
-  return {kind:'type',label:'Schreibe das Wort richtig',html:`<p class="big">${emo(x[1])}</p><p class="tip">Nomen schreibt man groß. Sprich in Silben: ie oder i?</p>`,accept:[w],correct:w,sol:ieWhy(x),say:w}},
+  const x=pick(IE_BILD),w=ieWord(x);
+  return {kind:'type',label:'Schreibe das Wort richtig',html:`<p class="big">${emo(x[1])}</p><p class="tip">Nomen schreibt man groß. Sprich in Silben: ie oder i?</p>`,accept:[w,`${IE_ART[x[0]]} ${w}`],correct:w,sol:ieWhy(x),say:w}},
  merk(){const m=Math.random()<.7?ieWord(pick(IE.filter(x=>x[2]==='merk'))):pick(IE_MERK1),o=shuffle(IEW).slice(0,3).map(ieWord);
   return mc({label:'Welches Wort ist ein Merkwort?',html:'<p>Bei Merkwörtern hört man ein langes i, schreibt aber kein e.</p>',options:shuffle([m].concat(o)),correct:m,sol:`${m} ist ein Merkwort: langes i ohne e.`,say:m})}
 };
@@ -244,12 +244,13 @@ const MEMO_ART={mix:'Bunt gemischt',silben:'Silben-Memory',hoeren:'Hör-Memory'}
 const memoKey=(art,n)=>art==='mix'&&n===6?'memo':`memo_${art}${n}`; // „memo“: bisheriger Rekord
 // Gruppe = Grundwort bzw. Oberbegriff: 🚪 passt zu „die Tür“ und zu „Haustür“, 🌷 zu „die Tulpe“ und zu „die Blume“
 const OBER={Rose:'Blume',Tulpe:'Blume',Sonnenblume:'Blume',Tanne:'Baum',Ente:'Vogel',Junge:'Kind',Mädchen:'Kind',Baby:'Kind'},oberOf=w=>OBER[w]||w; // ein Paar je Gruppe
-const IE_BILD=IE.filter(x=>['Bie-ne','Zie-ge','Spie-gel','Stie-fel','Flie-ge','Zwie-bel','Spin-ne','Pin-sel','Bril-le'].includes(x[0])); // eindeutige Bilder
+const IE_ART={'Bie-ne':'die','Zie-ge':'die','Stie-fel':'der','Zwie-bel':'die','Spin-ne':'die','Pin-sel':'der','Bril-le':'die'};
+const IE_BILD=IE.filter(x=>x[0] in IE_ART); // eindeutige Bilder, die auch ältere Geräte zeigen (ohne 🪞 🪰)
 function memoPairs(art,n){
   const c=[],used=new Set(),add=p=>{const ks=[p.a,p.b,p.sa,p.k].filter(x=>x&&x!=='🔊');if(ks.some(x=>used.has(x)))return;c.push(p);ks.forEach(x=>used.add(x))}; // k: Grundwort, damit kein Bild zu zwei Karten passt
   const pools={mix:[()=>{const n=pick(NOMEN.filter(n=>n[2]!==n[0]));return {a:`${n[1]} ${n[0]}`,b:`die ${n[2].split('|')[0]}`,k:oberOf(n[0])}},()=>{const z=pick(ZUS);return {a:`${z[0]} + ${z[2]}`,b:z[4],k:oberOf(z[2])}},
      ()=>{const n=pick(NOMEN.filter(n=>n[4]));return {a:n[4],b:`${n[1]} ${n[0]}`,k:oberOf(n[0])}},()=>{const x=pick(IE_BILD);return {a:ieWord(x),b:x[1],k:oberOf(ieWord(x))}}],
-   silben:[()=>{const w=pick(SILBEN.filter(w=>w.split('-').length>=3)),i=w.indexOf('-');return {a:w.slice(0,i+1),b:w.slice(i),sa:w.replace(/-/g,''),la:w,k:'2. Silbe '+w.split('-')[1]}}],
+   silben:[()=>{const w=pick(SILBEN.filter(w=>w.split('-').length>=3&&w!=='Turn-hal-le')),i=w.indexOf('-');return {a:w.slice(0,i+1),b:w.slice(i),sa:w.replace(/-/g,''),la:w,k:'2. Silbe '+w.split('-')[1]}}],
    hoeren:[()=>{const n=pick(NOMEN.filter(n=>n[4]));return {a:'🔊',b:n[4],sa:`${n[1]} ${n[0]}`,fa:`${n[1]} ${n[0]}`,la:`${n[1]} ${n[0]} = ${n[4]}`,k:oberOf(n[0])}}]}[art];
   for(let t=0;t<500&&c.length<n;t++)add(pick(pools)());
   return c;
