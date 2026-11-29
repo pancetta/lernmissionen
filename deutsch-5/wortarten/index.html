@@ -48,6 +48,9 @@ const KASUS=['Nominativ','Genitiv','Dativ','Akkusativ'],FRAGE=['wer oder was?','
 const GENUS={m:'maskulinum',f:'femininum',n:'neutrum'};
 const DEF={m:['der','des','dem','den'],f:['die','der','der','die'],n:['das','des','dem','das'],p:['die','der','den','die']};
 const INDEF={m:['ein','eines','einem','einen'],f:['eine','einer','einer','eine'],n:['ein','eines','einem','ein']};
+// andere Begleiter im selben Kasus sind auch richtig („Mia sieht ihren Bruder“)
+const EIN_END={m:['','es','em','en'],f:['e','er','er','e'],n:['','es','em',''],p:['e','er','en','e']},DIES_END={der:'er',des:'es',dem:'em',den:'en',die:'e',das:'es'};
+const begleiter=(g,k)=>[...['ein','kein','mein','dein','sein','ihr','unser','euer'].filter(w=>g!=='p'||w!=='ein').map(w=>(w==='euer'&&EIN_END[g][k]?'eur':w)+EIN_END[g][k]),'dies'+DIES_END[DEF[g][k]]];
 // [Genus, Nominativ Singular, Genitiv Singular, Nominativ Plural, Art, n-Deklination]
 // Art: w = Lebewesen, d = Ding, o = Ort, b = Text zum Lesen, x = nur für Plural und Genus
 const NOMEN=[['m','Roboter','Roboters','Roboter','w'],['m','Tisch','Tisches','Tische','d'],['m','Kristall','Kristalls','Kristalle','d'],['m','Knopf','Knopfes','Knöpfe','d'],
@@ -95,7 +98,7 @@ const KA={
  artikel(){const n=nomenSatz([1,2,3],{def:1,ohneAdj:1,eindeutig:1}),a=n.p.split(' ')[0],s=n.s.replace(`**${n.p}**`,`**___** ${n.p.split(' ').slice(1).join(' ')}`);
   return mc({label:'Welcher Artikel passt in die Lücke?',prompt:s,options:opts4(a,['der','die','das','des','dem','den']),correct:a,sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})`})},
  typen(){let n;do n=nomenSatz([1,2,3],{def:1,ohneAdj:1});while(n.x[1]===n.x[3]||(n.k===3&&(n.pl||n.x[0]!=='m'))); // nur Fälle, in denen sich gegenüber dem Nominativ etwas ändert; „(Mädchen)“ wäre Singular oder Plural
-  return {kind:'type',label:'Setze Artikel und Nomen im richtigen Kasus ein – Beispiel: Ben hilft ___ (Hund) → dem Hund',prompt:n.s.replace(`**${n.p}**`,`**___** (${n.pl?n.x[3]:n.x[1]})`),accept:[n.p],sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen hier ein -s: '+n.x[2]:''}`}},
+  return {kind:'type',label:'Setze Artikel und Nomen im richtigen Kasus ein – Beispiel: Ben hilft ___ (Hund) → dem Hund',prompt:n.s.replace(`**${n.p}**`,`**___** (${n.pl?n.x[3]:n.x[1]})`),accept:[n.p,...begleiter(n.pl?'p':n.x[0],n.k).map(w=>w+n.p.slice(n.p.indexOf(' ')))],sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen hier ein -s: '+n.x[2]:''}`}},
  paar(){const n=nomenSatz(),c=`${FRAGE[n.k]} → ${KASUS[n.k]}`,a=(n.k+R(1,3))%4;
   return mc({label:'Welche Kasusfrage und welcher Kasus passen zum fetten Nomen?',prompt:n.s,options:shuffle([c,`${FRAGE[a]} → ${KASUS[n.k]}`,`${FRAGE[n.k]} → ${KASUS[a]}`,`${FRAGE[a]} → ${KASUS[a]}`]),correct:c,sol:`${c}: ${n.p}`})},
  pronomen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),pr=P3[n.pl?'p':n.x[0]][[0,null,2,1][n.k]],s0=n.satz.startsWith('{X}'),s=n.satz.replace('{X}',`**${s0?cap(pr):pr}**`);

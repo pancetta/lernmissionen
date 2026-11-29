@@ -131,6 +131,9 @@ each('praep','kasus',q=>q.correct===KAS[praepKasus(q.prompt)]&&nomenAus(fett(q.p
 // Ergänzungen aus Buch und Arbeitsheft
 each('kasus','typen',q=>{const k=kasusAus(q.prompt),base=q.prompt.match(/\((\S+)\)/)[1],n=nomenAus(q.accept[0]),pl=base===n.x[3],nom=pl?'die '+n.x[3]:ART_D[n.x[0]][0]+' '+n.x[1];
   return n.out.some(([kk,p])=>kk===k&&p===pl)&&[n.x[1],n.x[3]].includes(base)&&n.x[1]!==n.x[3]&&!/^(der|die|das) /.test(base)&&q.accept[0]!==nom||'Nomen im Kasus (Klammer ohne Artikel, Lösung anders als der Nominativ)'});
+A('Kasus eintragen: auch andere Begleiter im richtigen Kasus (ihren Bruder, eurer Tante, diesen Kindern), keine falschen',
+  (()=>{const B=(g,k)=>begleiter(g,k);return B('m',3).includes('ihren')&&!B('m',3).includes('ihrem')&&B('f',2).includes('eurer')&&B('n',1).includes('unseres')&&B('p',2).includes('diesen')&&!B('p',3).some(w=>/^ein/.test(w))&&B('n',3).includes('dein')&&B('m',2).includes('keinem')})());
+each('kasus','typen',q=>{const rest=q.accept[0].split(' ').slice(1).join(' ');return q.accept.slice(1).every(a=>a.endsWith(' '+rest))&&new Set(q.accept).size===q.accept.length||'Begleiter mit demselben Nomen'});
 each('kasus','paar',q=>q.correct===`${['wer oder was?','wessen?','wem?','wen oder was?'][kasusAus(q.prompt)]} → ${KAS[kasusAus(q.prompt)]}`||'Frage und Kasus');
 each('kasus','pronomen',q=>{const k=kasusAus(q.prompt),p=fett(q.prompt).toLowerCase();return q.correct===KAS[k]&&[['er','sie','es'],[],['ihm','ihr','ihnen'],['ihn','sie','es']][k].includes(p)||'Kasus des Pronomens'});
 const KT={Gartenzaun:'der',Brotdose:'die',Fußball:'der',Spielzeug:'das',Kinderzimmer:'das',Zahnbürste:'die',Sonnenlicht:'das',Schulhof:'der',Weltraum:'der',Haustür:'die',Kopfkissen:'das'};
