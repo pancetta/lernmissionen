@@ -74,8 +74,9 @@ const restSol=({c,b,q,r})=>`${c} : ${b} = ${q} Rest ${r}, denn ${q} · ${b} = ${
 const RS={
  ganz(){const t=teilung();return Object.assign(num(`${t.c} : ${t.b} = ${BLOB} Rest ${t.r}`,t.q,restSol(t)),{label:'Welche Zahl fehlt?'})},
  restzahl(){const t=teilung();return Object.assign(num(`${t.c} : ${t.b} = ${t.q} Rest ${BLOB}`,t.r,restSol(t)),{label:'Wie groß ist der Rest?'})},
- tippen(){const t=teilung(),{q,r}=t,bsp=q===1&&r===1?'2 Rest 1':'1 Rest 1'; // das Beispiel zeigt nur die Schreibweise, nie die Lösung
-  return {kind:'type',label:'Teile mit Rest',html:`<p class="big">${t.c} : ${t.b} = ?</p><p class="tip">Schreibe zum Beispiel: ${bsp}</p>`,accept:[`${q} Rest ${r}`,`${q} rest ${r}`,`${q} R ${r}`,`${q} r ${r}`,`${q}R${r}`,`${q}r${r}`],correct:`${q} Rest ${r}`,sol:restSol(t)}},
+ tippen(){ // Rest mit jeder Schreibweise, mit oder ohne Leerzeichen
+  const t=teilung(),{q,r}=t,bsp=q===1&&r===1?'2 Rest 1':'1 Rest 1'; // das Beispiel zeigt nur die Schreibweise, nie die Lösung
+  return {kind:'type',label:'Teile mit Rest',html:`<p class="big">${t.c} : ${t.b} = ?</p><p class="tip">Schreibe zum Beispiel: ${bsp}</p>`,accept:['Rest','rest','REST','R','r'].flatMap(w=>[['',''],[' ',''],['',' '],[' ',' ']].map(([a,b])=>`${q}${a}${w}${b}${r}`)),correct:`${q} Rest ${r}`,sol:restSol(t)}},
  auswahl(){const {b,q,r,c}=teilung(),s=(x,y)=>`${x} Rest ${y}`,ok=s(q,r);
   const wr=[s(q+1,r),q>1?s(q-1,r):null,r+1<b?s(q,r+1):null,r>1?s(q,r-1):null].filter(Boolean);
   return mc({label:'Teile mit Rest',html:`<p class="big">${c} : ${b} = ?</p>`,options:opts4(ok,wr),correct:ok,sol:restSol({c,b,q,r})})},

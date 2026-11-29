@@ -9,7 +9,8 @@
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');            // **fett** im Fragetext
 const plain=t=>t.replace(/\*\*/g,'');
 const parseNum=t=>{t=t.replace(/[\s.  ']/g,'');return /^\d+$/.test(t)?+t:null};
-const parseMoney=t=>{t=t.replace(/€|\s| | /g,'').replace(',','.');return /^\d+$/.test(t)?+t*100:/^\d*\.\d{1,2}$/.test(t)?Math.round(parseFloat(t)*100):null};
+const parseMoney=t=>{t=t.replace(/\s| | /g,'').replace(/^(\d+)€(\d\d)$/,'$1,$2').replace(/€/g,'').replace(',','.'); // 3€50 = 3,50 €
+ return /^\d+$/.test(t)?+t*100:/^\d*\.\d{1,2}$/.test(t)?Math.round(parseFloat(t)*100):null};
 const qHtml=q=>q.html||md(q.prompt||'');
 const missedText=q=>q.sol.replace(/^Richtig heißt es: /,'');
 function mistList(list){return list.length?`<div class="mist"><h3>${typeof MISSED!=='undefined'?MISSED:'Diese Aufgaben üben wir weiter'}</h3><ul>${list.map(t=>`<li>${md(t)}</li>`).join('')}</ul></div>`:'<div class="mist"><h3>Keine Fehler. Wow!</h3></div>'}

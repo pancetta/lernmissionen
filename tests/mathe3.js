@@ -17,6 +17,7 @@ each('mal','reihe',q=>{box.innerHTML=q.html;const r=+box.textContent.match(/zur 
 each('geteilt','umkehr',q=>{const [c,b]=big(q.html).match(/\d+/g).map(Number);return q.options.filter(o=>calc(o)===c).length===1&&calc(q.correct)===c&&q.correct.endsWith(' '+b)||'Umkehraufgabe'});
 // Rest: c : b = q Rest r stimmt, wenn q · b + r = c und 0 < r < b
 const restOk=(c,b,q,r)=>q*b+r===c&&r>0&&r<b,zahlen=t=>t.match(/\d+/g).map(Number);
+each('rest','tippen',q=>['4 R2','4R 2','4 Rest2','4Rest 2','4 REST 2','4 Rest 2'].every(s=>q.accept.includes(s.replace('4',q.correct.split(' ')[0]).replace(/2$/,q.correct.split(' ')[2])))||'Rest mit und ohne Leerzeichen');
 each('rest','auswahl',q=>{const [c,b]=zahlen(big(q.html)),ok=o=>restOk(c,b,...zahlen(o));return q.options.filter(ok).length===1&&ok(q.correct)||'Rest'});
 each('rest','ganz',q=>restOk(...zahlen(big(q.html).replace('●',q.ans)))||'Rest-Lücke');
 each('rest','restzahl',q=>restOk(...zahlen(big(q.html).replace('●',q.ans)))||'Rest-Lücke');

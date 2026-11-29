@@ -236,7 +236,8 @@ const OR={
 const STECKBRIEF={'Würfel':[8,12,6],'Quader':[8,12,6],'Pyramide':[5,8,5],'Kugel':[0,0,1],'Zylinder':[0,2,3]}; // Ecken, Kanten, Flächen; ohne Kegel (Spitze als Ecke zählen Bücher verschieden)
 const KO={
  name(){const k=pick(KOERPER);return mc({label:'Wie heißt dieser Körper?',html:koerperSvg(k),options:opts4(k,paarFrei(k,KOERPER)),correct:k,sol:`Das ist ein${['Kugel','Pyramide'].includes(k)?'e':''} ${k}.`})},
- alltag(){const [d,k]=pick([['ein Ball','Kugel'],['eine Murmel','Kugel'],['eine Dose','Zylinder'],['eine Kerze','Zylinder'],['ein Spielwürfel','Würfel'],['ein Schuhkarton','Quader'],['ein Ziegelstein','Quader'],['eine Eistüte (ohne Eis)','Kegel'],['ein Partyhut','Kegel'],['eine Pyramide in Ägypten','Pyramide']]);
+ alltag(){const [d,k]=pick([ // nichts, dessen Name die Lösung verrät (Spielwürfel, Pyramide)
+['ein Ball','Kugel'],['eine Murmel','Kugel'],['eine Dose','Zylinder'],['eine Kerze','Zylinder'],['ein Schuhkarton','Quader'],['ein Ziegelstein','Quader'],['eine Eistüte (ohne Eis)','Kegel'],['ein Partyhut','Kegel']]);
   return mc({label:'Welche Form hat das?',html:`<p>Welche Form hat <b>${d}</b>?</p>`,options:opts4(k,paarFrei(k,KOERPER)),correct:k,sol:`${d[0].toUpperCase()+d.slice(1)}: ${k}`})},
  steckbrief(){const k=pick(Object.keys(STECKBRIEF)),i=R(0,2),w=['Ecken','Kanten','Flächen'][i];
   return num(koerperSvg(k)+`<p>Wie viele <b>${w}</b> hat ${['Kugel','Pyramide'].includes(k)?'eine':'ein'} ${k}?</p>`,STECKBRIEF[k][i],`${k}: ${stk(STECKBRIEF[k][0],'Ecke','Ecken')}, ${stk(STECKBRIEF[k][1],'Kante','Kanten')}, ${stk(STECKBRIEF[k][2],'Fläche','Flächen')}`,'Steckbrief')},

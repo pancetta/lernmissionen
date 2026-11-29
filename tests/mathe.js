@@ -40,7 +40,7 @@ each('gross','zahl2wort',(q,t)=>{const n=num(t);return parseWords(q.correct)===n
 each('gross','runden',(q,t)=>{const m=t.match(/Runde ([\d ]+) auf (\S+)\./),n=num(m[1]),p=PLACES.find(x=>x[0]===m[2])[1];return Math.floor((n+p/2)/p)*p===q.ans||'Runden'});
 each('gross','stelle',(q,t)=>{const m=t.match(/in ([\d ]+) an der (\S+?)stelle/),n=num(m[1]),p=PLACES.find(x=>x[0]===m[2])[1];return Math.floor(n/p)%10===q.ans||'Stelle'});
 each('gross','tafel',(q,t)=>{const s=t.split('? ')[1];let n=0;for(const part of s.split(', ')){const [v,...nm]=part.split(' '),name=nm.join(' '),p=name.startsWith('Million')?1e6:PLACES.find(x=>x[0]===name)[1];n+=+v*p}return n===q.ans||'Stellenwerttafel'});
-const REAL={'Wie viele Nullen hat eine Million?':'6','Wie viele Nullen hat eine Milliarde?':'9','Wie viele Nullen hat eine Billion?':'12','Wie viele Tausender ergeben eine Million?':'1000','Wie viele Millionen ergeben eine Milliarde?':'1000','Was kommt nach der Million?':'Milliarde'};
+const REAL={'Wie viele Nullen hat eine Million?':'6','Wie viele Nullen hat eine Milliarde?':'9','Wie viele Nullen hat eine Billion?':'12','Wie viele Tausender ergeben eine Million?':'1000','Wie viele Millionen ergeben eine Milliarde?':'1000','Welcher Zahlname kommt direkt nach der Million?':'Milliarde'};
 each('gross','fakten',(q,t)=>REAL[t]===q.correct||'Fakt');
 const calc=(a,op,b)=>({'+':a+b,'−':a-b,'·':a*b,':':a/b})[op];
 each('fach','worte',(q,t)=>{let m,r;
@@ -87,6 +87,7 @@ A('alle Aufgabenarten nachgerechnet: keine Fehler',(probs.n||0)===0);
 
 /* 3) Eingaben, Runden, Spiele, Blätter */
 A('Eingabe Zahl: 3 400 / 3.400 / 3400',parseNum('3 400')===3400&&parseNum('3.400')===3400&&parseNum('3400')===3400&&parseNum('3,4')===null&&parseNum('abc')===null);
+A('Eingabe Geld: 3€50 = 3,50 €',parseMoney('3€50')===350&&parseMoney('3 € 50')===350&&parseMoney('3€')===300);
 A('Eingabe Geld: 7,22 / 7,22 € / 7.22 / 7 / 0,5',parseMoney('7,22')===722&&parseMoney('7,22 €')===722&&parseMoney('7.22')===722&&parseMoney('7')===700&&parseMoney('0,5')===50&&parseMoney('7,225')===null);
 const runs={};for(const t of [...TOPICS.map(t=>t.id),'mix','check'])runs[t]=perfect(t).stars===3;
 A('fehlerfreie Runde = 3 Sterne (alle Inseln, Rundfahrt, Check)',Object.values(runs).every(Boolean));

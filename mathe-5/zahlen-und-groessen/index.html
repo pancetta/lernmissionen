@@ -65,7 +65,7 @@ const PLACES=[['Einer',1],['Zehner',10],['Hunderter',100],['Tausender',1e3],['Ze
 /* ---------- Grafiken ---------- */
 function chartSvg(d,opt={}){ // Säulen- oder Balkendiagramm; Werte liegen immer auf einer Gitterlinie
   const W=opt.w||320,H=opt.h||200,n=d.vals.length,top=d.max,horiz=d.horiz&&!opt.mini;
-  const lines=top/d.step,lab=horiz?Math.ceil(lines/6):lines>12?2:1,fs=opt.mini?9:11; // liegend ist weniger Platz für Zahlen
+  const lines=top/d.step,lab=horiz?Math.ceil(lines/6):lines>(opt.mini?6:12)?2:1,fs=opt.mini?9:11; // liegend ist weniger Platz für Zahlen
   let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.t)}" data-max="${top}">`;
   if(!horiz){
     const x0=opt.mini?24:40,y0=H-(opt.mini?16:28),y1=12,pw=W-x0-8,ph=y0-y1,bw=pw/n;
@@ -118,7 +118,7 @@ const D={
  strich(){const c=pick([['Kinder mit Brille',['Klasse 5a','Klasse 5b','Klasse 5c']],['Fahrzeuge an der Ampel',['Autos','Fahrräder','Lkw','Busse']],['Würfelwürfe',['Eins','Zwei','Drei','Sechs']]]),
    v=shuffle([...Array(23).keys()].map(i=>i+3)).slice(0,c[1].length),i=R(0,v.length-1);
   return {kind:'num',label:'Werte die Strichliste aus',html:`<p class="ctitle">${esc(c[0])}</p><table class="strich">${c[1].map((k,j)=>`<tr><td>${esc(k)}</td><td>${tallySvg(v[j])}</td></tr>`).join('')}</table><p>Wie oft wurde „${esc(c[1][i])}“ gezählt?</p>`,
-    ans:v[i],sol:`${v[i]} Mal (${Math.floor(v[i]/5)} Fünferbündel und ${v[i]%5} Striche)`}},
+    ans:v[i],sol:`${v[i]} Mal (${Math.floor(v[i]/5)} Fünferbündel und ${v[i]%5} ${v[i]%5===1?'Strich':'Striche'})`}},
  passt(){const d=chartData(4);d.horiz=false;const a=d.vals,sw=a.slice();const[i,j]=shuffle([0,1,2,3]).slice(0,2);[sw[i],sw[j]]=[sw[j],sw[i]];
   const off=a.slice(),k=R(0,3);off[k]=off[k]+(off[k]+d.step<=d.max?d.step:-d.step);
   const mk=v=>chartSvg(Object.assign({},d,{vals:v}),{mini:true,w:160,h:110});
@@ -169,7 +169,7 @@ const G_={
   const nm=(v,k)=>`${v} ${k===6?(v===1?'Million':'Millionen'):PLACES[k][0]}`;
   return {kind:'num',label:'Stellenwerttafel',html:`<p>Wie heißt die Zahl? <b>${parts.map(([v,k])=>nm(v,k)).join(', ')}</b></p>`,ans:n,sol:fmt(n)}},
  fakten(){const f=pick([['Wie viele Nullen hat eine Million?','6',['3','9','7']],['Wie viele Nullen hat eine Milliarde?','9',['6','12','10']],['Wie viele Nullen hat eine Billion?','12',['9','15','10']],
-   ['Wie viele Tausender ergeben eine Million?','1000',['100','10 000','10']],['Wie viele Millionen ergeben eine Milliarde?','1000',['100','10','10 000']],['Was kommt nach der Million?','Milliarde',['Billion','Tausend','Hunderttausend']]]);
+   ['Wie viele Tausender ergeben eine Million?','1000',['100','10 000','10']],['Wie viele Millionen ergeben eine Milliarde?','1000',['100','10','10 000']],['Welcher Zahlname kommt direkt nach der Million?','Milliarde',['Billion','Tausend','Hunderttausend']]]);
   return mc({label:'Große Zahlen',html:`<p>${esc(f[0])}</p>`,options:shuffle([f[1]].concat(f[2])),correct:f[1],sol:f[1]})}
 };
 
