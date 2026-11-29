@@ -104,7 +104,7 @@ const W = [
  ['tag','geography','Geografie'],['tag','history','Geschichte (Schulfach)'],['tag','ICT','Informations- und Kommunikationstechnologie','computing'],['tag','maths|mathematics','Mathematik'],
  ['tag','music','Musik'],['tag','PE','Sportunterricht / Turnen','P.E.'],['tag','religion','Religion','RE|R.E.'],['tag','science','Naturwissenschaft'],
  ['tag','timetable','Stundenplan'],['tag','hour','Stunde (60 Minuten)'],['tag','lunch','Mittagessen'],['tag','break','Pause'],
- ['tag','quarter past ten|a quarter past ten','Viertel nach zehn'],['tag','half past ten','halb elf'],['tag','quarter to eleven|a quarter to eleven','Viertel vor elf'],
+ ['tag','quarter past ten|a quarter past ten','Viertel nach zehn','ten fifteen'],['tag','half past ten','halb elf','ten thirty'],['tag','quarter to eleven|a quarter to eleven','Viertel vor elf','ten forty-five|ten forty five'],
  ['klasse','ball','Ball'],['klasse','football','Fußball'],
  ['schule','question','Frage'],['schule','answer','Antwort'],['schule','word','Wort'],['schule','letter','Buchstabe'],
  ['schule','in English','auf Englisch'],['schule','in German','auf Deutsch'],

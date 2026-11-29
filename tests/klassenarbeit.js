@@ -95,6 +95,9 @@ each('datum','folge',q=>{const i=MO.indexOf(fett(q.prompt));return q.correct===M
 // a-oder-an-Insel: der Klang des Wortes direkt danach (Sonderfälle: hour, ICT, uniform, PE)
 const artikel=w=>/^(hour|ICT)\b/.test(w)?'an':/^(uniform|PE)\b/.test(w)?'a':/^[aeiou]/i.test(w)?'an':'a';
 each('aan','luecke',q=>q.correct===artikel(q.prompt.replace('**___** ',''))||'a/an');
+each('aan','tippen',q=>!/(see|picture).*(hour|month|date|answer|lesson)|(hour|month|date|answer|lesson).*picture/.test(q.prompt)||'sinnvoller Satz');
+each('be','kurz',q=>!(/the cat/.test(q.prompt)&&q.options.some(o=>/\b(he|she)\b/.test(o)))||'Katze: he/she nicht als falsche Antwort');
+each('datum','schreiben',q=>q.accept.some(a=>/^On /.test(a))&&q.accept.some(a=>/^on \d+ [A-Z]/.test(a))||'auch On … und on 19 December');
 each('aan','tippen',q=>q.accept[0]===artikel(q.prompt.split('**___** ')[1])||'a/an im Satz');
 each('aan','fehler',q=>q.options.filter(o=>{const [a,...r]=o.split(' ');return a!==artikel(r.join(' '))}).join()===q.correct||'genau ein falscher');
 

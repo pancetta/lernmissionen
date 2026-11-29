@@ -45,10 +45,10 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 const NAMES={he:['Tom','Ben','Max','Leo'],she:['Lisa','Emma','Mia','Anna']};
 const PERSON={boy:'he',girl:'she',mum:'she',mother:'she',dad:'he',father:'he',brother:'he',sister:'she'};
 // Dinge und Tiere: alle Nomen der Wortliste (deutsches Wort großgeschrieben), außer Personen, Zeit und Zahlen.
-const SKIP=['home','kid','people','colour','hometown'];
+const SKIP=['home','kid','people','colour','hometown','tip','profile','rhyme','language','place','subject','class']; // keine greifbaren Dinge („Look at the tip!“); class: im britischen Englisch auch „they“
 const PHYS=['tiere','klasse','stadt','farben','leute']; // zum Ansehen und Anfassen: "is here", "is big"
 const isThing=e=>{const en=enShow(e);return /^[A-ZÄÖÜ]/.test(deShow(e))&&/^[a-z][a-z ]*$/.test(en)&&!/ of$/.test(en)
-  &&!['zeit','zahlen','monate'].includes(e[0])&&!PERSON[en]&&!SKIP.includes(en)&&!/(\S+) \/ \1in\b/.test(deShow(e))};
+  &&!['zeit','zahlen','monate','tag','kleine'].includes(e[0])&&!PERSON[en]&&!SKIP.includes(en)&&!/(\S+) \/ \1in\b/.test(deShow(e))};
 const THINGS=W.filter(isThing);
 const petLike=n=>!!(n.e&&(n.e[0]==='tiere'||enShow(n.e)==='boat')); // Tiere (und Boote) sind in der Schule "it", im Englischen aber auch he/she möglich
 
@@ -104,7 +104,7 @@ function qTrans(quick){
   if(Math.random()<.55){
     const p=pick(PR),correct=p.s;
     const q={kind:'mc',label:'Wie heißt das auf Englisch?',prompt:p.de,options:shuffle([correct].concat(shuffle(FORMS.filter(w=>w!==correct)).slice(0,3))),correct,accept:[correct],sol:`${p.de} = ${correct}`,say:correct,wk:correct};
-    if(!quick&&Math.random()<.4){q.kind='type';q.label='Schreibe das englische Pronomen'}
+    if(!quick&&Math.random()<.4){q.kind='type';q.label='Schreibe das englische Pronomen';if(correct!=='I')q.accept.push(correct[0].toUpperCase()+correct.slice(1))} // groß oder klein, nur I immer groß
     return q;
   }
   const w=pick(FORMS),correct=deOf(w);
@@ -122,7 +122,7 @@ function qGap(quick){
   const s=ctxSentence(ALL.concat(['I','you'])),correct=shown(s,s.w),i=intro(s.n);
   const q={kind:'mc',label:'Welches Pronomen passt zum fetten Wort?',prompt:`${i} ${s.t.replace('{}','___')}`,options:choices(s,true),correct,accept:[correct],
     sol:`${plain(i)} ${s.out}`,say:`${plain(i)} ${s.out}`,wk:s.w};
-  if(!quick&&Math.random()<.5){q.kind='type';q.label='Schreibe das Pronomen für das fette Wort'}
+  if(!quick&&!petLike(s.n)&&Math.random()<.5){q.kind='type';q.label='Schreibe das Pronomen für das fette Wort'} // beim Tier wäre he/she auch richtig
   return q;
 }
 function qWho(){

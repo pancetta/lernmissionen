@@ -44,3 +44,7 @@ start('wer');const p0=G.queue[0].prompt;saveRound();home();$('#rs').click();A('F
 let memoOk=true;for(let i=0;i<200;i++){const m=MEMO(),t=m.flatMap(p=>[p.a,p.b]);if(m.length!==6||new Set(t).size!==12||t.some(x=>OBJ.test(x))||m.some(p=>isAnimal(p.b)))memoOk=false}
 A('Memory-Paare: eindeutig, keine Objektformen, keine Tiere als Person',memoOk);
 done();
+
+A('Dinge sind greifbar (keine Uhrzeiten, Schulfächer, help, tip …)',!THINGS.some(e=>['tag','kleine'].includes(e[0])||['tip','place','subject','class','help','thing'].includes(enShow(e))));
+{let ok=true;for(let i=0;i<300;i++){const q=qGap(false);if(q.kind==='type'&&petLike({e:W.find(e=>q.prompt.includes('the '+enShow(e)+'**')&&e[0]==='tiere')})) ok=false;const t=qTrans(false);if(t.kind==='type'&&t.correct!=='I'&&t.accept.length!==2)ok=false}
+ A('Pronomen tippen: groß oder klein (außer I), Tiere nicht zum Tippen (he/she/it)',ok)}

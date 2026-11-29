@@ -99,10 +99,10 @@ function aussage(p){ // [Satz, stimmt]
   const anders=pick(FACH.filter(x=>x!==ist));
   if(typ==='fach')return [`On ${day}, the ${ORDW[i]} lesson is ${wahr?ist:anders}.`,wahr];
   if(typ==='fach2')return [`On ${day}, ${wahr?ist:anders} is in the ${ORDW[i]} lesson.`,wahr];
-  const falsch=t=>pick([t-15,t+15,t-60,t+60,t+30].filter(x=>x>=420));
+  const falsch=(t,start)=>pick((start?[t-15,t-60,t+60]:[t-15,t+15,t-60,t+60,t+30]).filter(x=>x>=420)); // start: 12:30 läge mitten in der Mittagspause
   if(typ==='start'){const t=wahr?p.z[i]:falsch(p.z[i]);return [`The ${ORDW[i]} lesson starts at ${uhr(...hm(t))}.`,wahr]}
   if(typ==='pause'){const t=wahr?p.pause:falsch(p.pause);return [`The break is at ${uhr(...hm(t))}.`,wahr]}
-  if(typ==='mittag'){const t=wahr?p.mittag:falsch(p.mittag);return [`The lunch break is at ${uhr(...hm(t))}.`,wahr]}
+  if(typ==='mittag'){const t=wahr?p.mittag:falsch(p.mittag,1);return [`The lunch break is at ${uhr(...hm(t))}.`,wahr]}
   const s=wahr?pick(FACH.filter(x=>!p.f[d].includes(x))):pick(p.f[d]);return [`There is no ${s} on ${day}.`,wahr];
 }
 const hoer=(o,text)=>canSpeak()?Object.assign({kind:'listen',label:o.label},o):mc(Object.assign(o,{label:o.labelLesen,html:o.html+`<p class="big">„${esc(text)}“</p>`}));
@@ -119,8 +119,8 @@ const HO={
 };
 
 /* ---------- Wörter-Insel: Zahlen, Schulfächer, Vokabeln ---------- */
-const FAECHER=[['Englisch','English'],['Deutsch','German'],['Französisch','French'],['Mathe','maths|mathematics'],['Kunst','art'],['Musik','music'],['Sport','PE'],
- ['Naturwissenschaften','science'],['Geschichte (Schulfach)','history'],['Erdkunde','geography'],['Informatik (Computer)','ICT'],['Religion','religion'],['Design und Technik','design and technology']];
+const FAECHER=[['Englisch','English'],['Deutsch','German'],['Französisch','French'],['Mathe','maths|mathematics'],['Kunst','art'],['Musik','music'],['Sport','PE|P.E.'],
+ ['Naturwissenschaften','science'],['Geschichte (Schulfach)','history'],['Erdkunde','geography'],['Informatik (Computer)','ICT|computing'],['Religion','religion|RE|R.E.'],['Design und Technik','design and technology']];
 const VERDREHT=[[/forty/,'fourty'],[/forty/,'forthy'],[/fifteen/,'fiveteen'],[/fifteen/,'fifeteen'],[/fifty/,'fivety'],[/fifty/,'fifthy'],[/twelve/,'twelf'],[/twelve/,'twelv'],
  [/eighteen/,'eightteen'],[/eighteen/,'eigthteen'],[/eighty/,'eightty'],[/eighty/,'eigthy'],[/ninety/,'ninty'],[/ninety/,'ninetie'],[/nineteen/,'ninteen'],[/nineteen/,'nineten'],
  [/thirteen/,'threeteen'],[/thirteen/,'thirdteen'],[/thirty/,'threety'],[/thirty/,'therty'],[/fourteen/,'fourten'],[/fourteen/,'forteen'],[/twenty/,'twendy'],[/twenty/,'tweenty'],[/-/,' and ']];
@@ -183,7 +183,7 @@ const DA={
   return mc({label:'Welche Schreibweise ist richtig?',prompt:`**${abk(n)}**`,options:opts4(ord(n),naiv(n).concat([ord(n%10||n),ord(n+1),ord(n-1||4)].filter(x=>x!==ord(n)))),correct:ord(n),sol:`${abk(n)} = ${ord(n)}`,say:ord(n)})},
  endung(){const n=tagZufall();return mc({label:'Welche Endung passt?',prompt:`**${n}__**`,options:['st','nd','rd','th'],correct:endung(n),sol:`${abk(n)} = ${ord(n)}${n>=11&&n<=13?' (11th, 12th, 13th sind Ausnahmen)':''}`,say:ord(n)})},
  schreiben(){const [d,mo]=datumZufall(),M=MONTHS[mo];
-  return {kind:'type',label:'Schreibe das Datum auf Englisch, z. B. on 5th August',prompt:`am **${d}. ${MONATE[mo]}**`,accept:[`on ${abk(d)} ${M}`,`on the ${abk(d)} of ${M}`,...bindVar(`on the ${ord(d)} of ${M}`)],
+  return {kind:'type',label:'Schreibe das Datum auf Englisch, z. B. on 5th August',prompt:`am **${d}. ${MONATE[mo]}**`,accept:(a=>a.concat(a.map(cap)))([`on ${abk(d)} ${M}`,`on ${d} ${M}`,`on the ${abk(d)} of ${M}`,...bindVar(`on the ${ord(d)} of ${M}`)]),
    sol:`on ${abk(d)} ${M} (sprich: on the ${ord(d)} of ${M})`,say:`on the ${ord(d)} of ${M}`}},
  sagen(){const [d,mo]=datumZufall(),M=MONTHS[mo],c=`on the ${ord(d)} of ${M}`;
   return mc({label:'So schreibt man es. Wie sagt man es?',prompt:`**on ${abk(d)} ${M}**`,options:shuffle([c,`on ${ord(d)} ${M}`,`on the ${num(d)} of ${M}`,`in the ${ord(d)} of ${M}`]),correct:c,sol:`on ${abk(d)} ${M}: gesprochen „${c}“`,say:c})},
@@ -212,7 +212,8 @@ const npZufall=()=>Math.random()<.45?pick(SPEZIAL):pick(NP);
 const npSol=x=>`${x[1]} ${x[0]}${x[2]?' – '+x[2]:''}`;
 const AA_={
  luecke(){const x=npZufall();return mc({label:'a oder an?',prompt:`**___** ${x[0]}`,options:['a','an'],correct:x[1],sol:npSol(x),say:`${x[1]} ${x[0]}`})},
- tippen(){const x=npZufall(),s=pick(['This is ___ X.','There is ___ X in the picture.','I can see ___ X.']).replace('X',x[0]),voll=s.replace('___',x[1]);
+ tippen(){ // „I can see an hour“ ergibt keinen Sinn, darum „We have …“
+  const x=npZufall(),s=(/hour|month|date|answer|lesson/.test(x[0])?'We have ___ X.':pick(['This is ___ X.','There is ___ X in the picture.','I can see ___ X.'])).replace('X',x[0]),voll=s.replace('___',x[1]);
   return {kind:'type',label:'Schreibe a oder an',prompt:s.replace('___','**___**'),accept:[x[1]],sol:`${voll}${x[2]?' – '+x[2]:''}`,say:voll}},
  fehler(){const xs=[pick(SPEZIAL)];while(xs.length<4){const y=pick(NP);if(!xs.some(z=>z[0]===y[0]))xs.push(y)}
   const f=xs[0],falsch=`${f[1]==='a'?'an':'a'} ${f[0]}`,o=shuffle([falsch,...xs.slice(1).map(x=>`${x[1]} ${x[0]}`)]);
@@ -245,7 +246,7 @@ const BE={
  kurz(){let x;do x=subjZufall();while(x.s==='we'); // „Are we late?“ – Yes, you are. oder Yes, we are.: beides möglich
   const ja=Math.random()<.5,S=x.s==='I'?'I':x.s,frage=`${cap(x.f)} ${S} ${x.p}?`;
   const P=cap(x.kp),f2={I:'am',you:'are',we:'are',they:'are',he:'is',she:'is',it:'is'}[x.kp],c=ja?`Yes, ${P==='I'?'I':P.toLowerCase()} ${f2}.`:`No, ${neg(P==='I'?'I':P.toLowerCase(),f2)}.`;
-  const andere=x.kp==='I'?'you':x.kp==='you'?'I':x.kp==='he'?'she':x.kp==='she'?'he':x.kp==='we'?'they':x.kp==='they'?'we':'he';
+  const andere=x.kp==='I'?'you':x.kp==='you'?'I':x.kp==='he'?'she':x.kp==='she'?'he':x.kp==='we'?'they':x.kp==='they'?'we':'they'; // bei der Katze wäre „he/she“ auch richtig
   const fa={I:'am',you:'are',we:'are',they:'are',he:'is',she:'is',it:'is'}[andere],p=w=>w==='I'?'I':w;
   const f=[ja?`No, ${neg(p(x.kp),f2)}.`:`Yes, ${p(x.kp)} ${f2}.`,ja?`Yes, ${p(andere)} ${fa}.`:`No, ${neg(p(andere),fa)}.`,
    ja?(x.kp==='I'?'Yes, I’m.':`Yes, ${p(x.kp)}${kurz[f2]}.`):(x.kp==='I'?'No, I amn’t.':`No, ${p(x.kp)} not.`)];
