@@ -46,6 +46,8 @@ const cap=t=>t[0].toUpperCase()+t.slice(1);
 /* ---------- Nomen: Genus, Kasus, Numerus ---------- */
 const KASUS=['Nominativ','Genitiv','Dativ','Akkusativ'],FRAGE=['wer oder was?','wessen?','wem?','wen oder was?'];
 const GENUS={m:'maskulinum',f:'femininum',n:'neutrum'};
+// Genitiv: hier ist auch die andere Endung richtig (des Briefs / des Briefes)
+const GEN2={Tisch:'Tischs',Kristall:'Kristalles',Knopf:'Knopfs',Hund:'Hunds',Stern:'Sternes',Helm:'Helmes',Ball:'Balles',Brief:'Briefes',Heft:'Hefts',Gerät:'Gerätes',Kind:'Kinds',Raumschiff:'Raumschiffes',Buch:'Buchs',Freund:'Freunds'};
 const DEF={m:['der','des','dem','den'],f:['die','der','der','die'],n:['das','des','dem','das'],p:['die','der','den','die']};
 const INDEF={m:['ein','eines','einem','einen'],f:['eine','einer','einer','eine'],n:['ein','eines','einem','ein']};
 // andere Begleiter im selben Kasus sind auch richtig („Mia sieht ihren Bruder“)
@@ -97,8 +99,9 @@ const KA={
  frage(){const n=nomenSatz();return mc({label:'Mit welcher Frage findest du das fette Nomen?',prompt:n.s,options:FRAGE.slice(),correct:FRAGE[n.k],sol:`${FRAGE[n.k]} → ${n.p} (${KASUS[n.k]})`})},
  artikel(){const n=nomenSatz([1,2,3],{def:1,ohneAdj:1,eindeutig:1}),a=n.p.split(' ')[0],s=n.s.replace(`**${n.p}**`,`**___** ${n.p.split(' ').slice(1).join(' ')}`);
   return mc({label:'Welcher Artikel passt in die Lücke?',prompt:s,options:opts4(a,['der','die','das','des','dem','den']),correct:a,sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})`})},
- typen(){let n;do n=nomenSatz([1,2,3],{def:1,ohneAdj:1});while(n.x[1]===n.x[3]||(n.k===3&&(n.pl||n.x[0]!=='m'))); // nur Fälle, in denen sich gegenüber dem Nominativ etwas ändert; „(Mädchen)“ wäre Singular oder Plural
-  return {kind:'type',label:'Setze Artikel und Nomen im richtigen Kasus ein – Beispiel: Ben hilft ___ (Hund) → dem Hund',prompt:n.s.replace(`**${n.p}**`,`**___** (${n.pl?n.x[3]:n.x[1]})`),accept:[n.p,...begleiter(n.pl?'p':n.x[0],n.k).map(w=>w+n.p.slice(n.p.indexOf(' ')))],sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen hier ein -s: '+n.x[2]:''}`}},
+ typen(){let n;do n=nomenSatz([1,2,3],{def:1,ohneAdj:1});while(n.x[1]===n.x[3]||(n.k===3&&(n.pl||n.x[0]!=='m'))||(n.pl&&n.x[5])); // „(Jungen)“ wäre einer oder mehrere; nur Fälle, in denen sich gegenüber dem Nominativ etwas ändert; „(Mädchen)“ wäre Singular oder Plural
+  return {kind:'type',label:'Setze Artikel und Nomen im richtigen Kasus ein – Beispiel: Ben hilft ___ (Hund) → dem Hund',prompt:n.s.replace(`**${n.p}**`,`**___** (${n.pl?n.x[3]:n.x[1]})`),accept:(a=>n.k===1&&!n.pl&&GEN2[n.x[1]]?a.concat(a.map(w=>w.replace(/\S+$/,GEN2[n.x[1]]))):a)([n.p,...begleiter(n.pl?'p':n.x[0],n.k).map(w=>w+n.p.slice(n.p.indexOf(' ')))]),
+   sol:`${n.s.replace(/\*\*/g,'')} (${KASUS[n.k]}: ${FRAGE[n.k]})${n.k===1&&!n.pl&&n.x[2]!==n.x[1]?' – im Genitiv bekommt das Nomen eine Endung: '+n.x[2]+(GEN2[n.x[1]]?' oder '+GEN2[n.x[1]]:''):''}`}},
  paar(){const n=nomenSatz(),c=`${FRAGE[n.k]} → ${KASUS[n.k]}`,a=(n.k+R(1,3))%4;
   return mc({label:'Welche Kasusfrage und welcher Kasus passen zum fetten Nomen?',prompt:n.s,options:shuffle([c,`${FRAGE[a]} → ${KASUS[n.k]}`,`${FRAGE[n.k]} → ${KASUS[a]}`,`${FRAGE[a]} → ${KASUS[a]}`]),correct:c,sol:`${c}: ${n.p}`})},
  pronomen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),pr=P3[n.pl?'p':n.x[0]][[0,null,2,1][n.k]],s0=n.satz.startsWith('{X}'),s=n.satz.replace('{X}',`**${s0?cap(pr):pr}**`);
@@ -175,7 +178,7 @@ function adjSatz(){const a=pick(ADJ.filter(x=>x[3])),[s,o]=paar(a),st=R(0,2),n=O
     :N==='Turm'?pick([`Das ist der **${supStamm(a)}e** Turm.`,`Unser **${supStamm(a)}er** Turm steht am Hafen.`]):`Das ist das **${supStamm(a)}e** Fernrohr.`)
    :st===0?pick([`${s} ist **${a[0]}**.`,`${s} ist so **${a[0]}** wie ${o}.`]):st===1?`${s} ist **${a[1]}** als ${o}.`:`${s} ist **${a[2]}**.`;return {a,st,satz}}
 const naivAdj=a=>{const st=a[0].replace(/e$/,''),u=a[0].replace(/[aou]/,c=>({a:'ä',o:'ö',u:'ü'}[c]));
-  return {k:[st+'er',a[0]+'er',u+'er',a[0]==='gut'?'guter':a[0]+'rer','mehr '+a[0]].filter(x=>x!==a[1]),s:['am '+st+'sten','am '+st+'esten','am '+u+'sten','am '+a[0]+'ste',a[1]+'sten','am '+a[1]].filter(x=>x!==a[2])}};
+  return {k:[st+'er',a[0]+'er',u+'er',a[0]==='gut'?'guter':a[0]+'rer','mehr '+a[0]].filter(x=>x!==a[1]&&x!=='teuerer'),s:['am '+st+'sten','am '+st+'esten','am '+u+'sten','am '+a[0]+'ste',a[1]+'sten','am '+a[1]].filter(x=>x!==a[2])}};
 const AD={
  stufe(){const {a,st,satz}=adjSatz();return mc({label:'In welcher Steigerungsstufe steht das fette Adjektiv?',prompt:satz,options:STUFE.slice(),correct:STUFE[st],sol:`${STUFE[st]}: ${a[0]} – ${a[1]} – ${a[2]}`})},
  bilden(){const so=pick(SONDER_ADJ),a=Math.random()<.65?ADJ.find(x=>x[0]===so):pick(ADJ),k=Math.random()<.5,c=k?a[1]:a[2],n=naivAdj(a);
@@ -183,7 +186,7 @@ const AD={
   return Math.random()<.5?Object.assign(q,{kind:'type',label:q.label+(k?'':' (mit „am“)')}):mc(q)},
  luecke(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=paar(a,ADJ_D),k=Math.random()<.5;
   const satz=k?`${s} ist ___ als ${o}.`:`${s} ist ___.`,c=k?a[1]:a[2];
-  return {kind:'type',label:`Setze „${a[0]}“ im ${k?'Komparativ':'Superlativ'} ein`,prompt:satz.replace('___','**___**')+` (${a[0]})`,accept:[c],sol:satz.replace('___',c)}},
+  return {kind:'type',label:`Setze „${a[0]}“ im ${k?'Komparativ':'Superlativ (mit „am“)'} ein`,prompt:satz.replace('___','**___**')+` (${a[0]})`,accept:[c],sol:satz.replace('___',c)}},
  alswie(){const a=pick(ADJ.filter(x=>x[3].includes('d'))),[s,o]=paar(a,ADJ_D),k=Math.random()<.5,satz=k?`${s} ist ${a[1]} ___ ${o}.`:`${s} ist so ${a[0]} ___ ${o}.`,c=k?'als':'wie';
   return mc({label:'als oder wie?',prompt:satz.replace('___','**___**'),options:['als','wie','wenn'],correct:c,sol:`${satz.replace('___',c)} (${k?'Komparativ + als':'so … wie + Positiv'})`})},
  vergleich(){const [A,B]=shuffle(['Zorg','Blip']),w={Gewicht:[R(20,150),R(20,150),' kg','schwer','leicht'],Größe:[R(100,250),R(100,250),' m','groß','klein'],Alter:[R(5,30)*100,R(5,30)*100,' Jahre','alt','jung']};
@@ -345,7 +348,7 @@ const impFalsch=x=>{const st=x[0]==='sein'?'sein':x[0].replace(/en$/,'');return 
 const SITU=[['Die Trainerin möchte, dass Jonas den Ball abgibt.','Gib den Ball ab!',['Geb den Ball ab!','Gebt den Ball ab!','Jonas gibt den Ball ab.']],
  ['Mia möchte, dass ihr Freund ihr beim Tragen hilft.','Hilf mir bitte beim Tragen!',['Helf mir bitte beim Tragen!','Helft mir bitte beim Tragen!','Mia will, dass er ihr hilft.']],
  ['Die Lehrerin möchte, dass die ganze Klasse leise ist.','Seid bitte leise!',['Sei bitte leise!','Seit bitte leise!','Ihr seid bitte leise.']],
- ['Der Kapitän will, dass die Crew die Rakete startet.','Startet die Rakete!',['Starte die Rakete!','Die Crew startet die Rakete.','Starten die Rakete!']],
+ ['Der Kapitän will, dass die Astronauten die Rakete starten.','Startet die Rakete!',['Starte die Rakete!','Die Astronauten starten die Rakete.','Starten die Rakete!']],
  ['Opa möchte, dass Ben ihm die Brille bringt.','Bring mir bitte die Brille!',['Bringt mir bitte die Brille!','Bringst du mir die Brille.','Brang mir bitte die Brille!']],
  ['Der Trainer ruft den Kindern zu, dass sie schneller laufen sollen.','Lauft schneller!',['Läuft schneller!','Lauf schneller!','Laufen schneller!']],
  ['Mia will, dass ihr Bruder die Nachricht liest.','Lies die Nachricht!',['Les die Nachricht!','Lese die Nachricht!','Liest die Nachricht!']],
@@ -357,7 +360,7 @@ const IM={
  situation(){const [s,c,f]=pick(SITU);return mc({label:'Welche Aufforderung passt? (Imperativ)',prompt:s,options:shuffle([c,...f]),correct:c,sol:c})},
  singular(){const x=pick(IMP),c=x[1]+'!';return mc({label:'Imperativ Singular (zu einer Person)',prompt:`**${x[0]}** → ___!`,options:opts4(c,impFalsch(x).map(w=>w+'!')),correct:c,
   sol:`${x[0]} → ${x[1]}!${x[2]?` (auch: ${x[2]}!)`:''} – Plural: ${x[3]}!`})},
- plural(){const x=pick(IMP),c=x[3]+'!';return mc({label:'Imperativ Plural (zu mehreren Personen)',prompt:`**${x[0]}** → ___!`,options:opts4(c,[x[1],x[4],x[0],x[1]+'e'].filter(w=>w!==x[3]).map(w=>w+'!')),correct:c,sol:`${x[0]} → ${x[3]}! – Singular: ${x[1]}!`})},
+ plural(){const x=pick(IMP),c=x[3]+'!';return mc({label:'Imperativ Plural (zu mehreren Personen)',prompt:`**${x[0]}** → ___!`,options:opts4(c,[x[1],x[4],x[0],x[1].endsWith('e')?'':x[1]+'e'].filter(w=>w&&w!==x[3]).map(w=>w+'!')),correct:c,sol:`${x[0]} → ${x[3]}! – Singular: ${x[1]}!`})},
  tippen(){const x=pick(IMP);return {kind:'type',label:'Schreibe den Imperativ Singular (ohne Ausrufezeichen)',prompt:`**${x[0]}** (zu einer Person): ___ ${x[5]}!`,accept:[x[1],x[2]].filter(Boolean).flatMap(w=>[w,cap(w)]),sol:`${cap(x[1])} ${x[5]}!${x[2]?` (auch: ${cap(x[2])} ${x[5]}!)`:''}`}},
  erkennen(){const x=pick(IMP),t=R(0,3),s=t===0?`${cap(x[1])} ${x[5]}!`:t===1?`${cap(x[3])} ${x[5]}!`:t===2?`Du ${x[4]} ${x[5]}.`:`Ihr ${x[3]} ${x[5]}.`;
   const c=['Imperativ Singular','Imperativ Plural','kein Imperativ','kein Imperativ'][t];return mc({label:'Ist das ein Imperativ?',prompt:`**${s}**`,options:['Imperativ Singular','Imperativ Plural','kein Imperativ'],correct:c,sol:`${s} – ${c}${t>1?' (Aussagesatz im Präsens)':''}`})}
@@ -365,9 +368,9 @@ const IM={
 
 /* ---------- Pronomen ---------- */
 const P3={m:['er','ihn','ihm'],f:['sie','sie','ihr'],n:['es','es','ihm'],p:['sie','sie','ihnen']};      // Nominativ, Akkusativ, Dativ
-const PP=[['ich','mich','mir'],['du','dich','dir'],['er','ihn','ihm'],['sie (eine Person)','sie','ihr'],['es','es','ihm'],['wir','uns','uns'],['ihr (mehrere, die man anspricht)','euch','euch'],['sie (mehrere)','sie','ihnen']];
+const PP=[['ich','mich','mir'],['du','dich','dir'],['er','ihn','ihm'],['sie = eine Person','sie','ihr'],['es','es','ihm'],['wir','uns','uns'],['ihr = mehrere, die man anspricht','euch','euch'],['sie = mehrere','sie','ihnen']];
 const ALLE_PP=['er','sie','es','ihn','ihm','ihr','ihnen'];
-const BESITZ=[['ich','mein'],['du','dein'],['er','sein'],['sie (eine Person)','ihr'],['es','sein'],['wir','unser'],['ihr beide','euer'],['sie (mehrere)','ihr'],['Ben','sein'],['Mia','ihr'],['die Kinder','ihr']];
+const BESITZ=[['ich','mein'],['du','dein'],['er','sein'],['sie = eine Person','ihr'],['es','sein'],['wir','unser'],['ihr beide','euer'],['sie = mehrere','ihr'],['Ben','sein'],['Mia','ihr'],['die Kinder','ihr']];
 const pos=(st,e)=>st==='euer'&&e?'eur'+e:st+e;                         // euer → eure, euren
 // Possessivpronomen: Endung wie bei „ein“ (mein Heft, meine Tasche, meinen Ball, meinem Freund, meiner Freundin, meinen Freunden)
 const POSS_END={0:{m:'',f:'e',n:'',p:'e'},2:{m:'em',f:'er',n:'em',p:'en'},3:{m:'en',f:'e',n:'',p:'e'}};
@@ -384,7 +387,8 @@ const PO={
   const nomA=ga==='m'?'Er':'Sie',akkB=P3[x[0]][1],s=`${a} ${v} ${DEF[x[0]][3]} ${x[1]}. ${marke?`**${nomA}**`:nomA} findet ${marke?akkB:`**${akkB}**`} sehr spannend.`;
   const gP=marke?ga:x[0],c=marke?a:`${DEF[x[0]][0]} ${x[1]}`,dinge=shuffle(NOMEN.filter(n=>n[4]==='d'&&n[0]!==gP)).slice(0,2).map(n=>`${DEF[n[0]][0]} ${n[1]}`); // falsche Antworten passen nicht zum Genus des Pronomens
   return mc({label:'Worauf bezieht sich das fette Pronomen?',prompt:s,options:opts4(c,[marke?`${DEF[x[0]][0]} ${x[1]}`:a,...dinge]),correct:c,sol:`${marke?nomA:akkB} = ${c}`})},
- ersetzen(){const n=nomenSatz([0,2,3],{arten:['w','d','o']}),i=[0,null,2,1][n.k],pr=P3[n.pl?'p':n.x[0]][i],s0=n.satz.startsWith('{X}');
+ ersetzen(){let n;do n=nomenSatz([0,2,3],{arten:['w','d','o']});while(n.x[1]==='Mädchen'); // „es“ oder „sie“ wären beide üblich
+  const i=[0,null,2,1][n.k],pr=P3[n.pl?'p':n.x[0]][i],s0=n.satz.startsWith('{X}');
   const s=n.s.replace(`**${s0?cap(n.p):n.p}**`,'**___**');
   return mc({label:'Ersetze das Nomen durch ein Personalpronomen',html:`<p>${md(n.s)}</p><p>→ ${md(s)}</p>`,options:opts4(pr,ALLE_PP),correct:pr,sol:n.satz.replace('{X}',s0?cap(pr):pr)})},
  deklinieren(){const p=R(0,7),k=R(1,2),[t,pl]=k===1?pick([['Der Roboter sieht ___.'],['Ben begrüßt ___.']]):pick([['Der Roboter hilft ___.'],['Ben antwortet ___.']]),c=PP[p][k];
@@ -404,7 +408,7 @@ const PR_S=[['Ben spielt mit {X}.','mit',2,['Ball','Hund','Roboter','Drohne','Ki
  ['Das Geschenk ist für {X}.','für',3,['Lehrer','Lehrerin','Hund','Roboter','Kind','Mädchen','Junge','Astronaut'],1],['Die Drohne fliegt durch {X}.','durch',3,['Krater','Station','Fenster','Tür'],0],
  ['Ben startet ohne {X}.','ohne',3,['Helm','Hund','Roboter','Lampe','Drohne'],0],['Der Ball rollt gegen {X}.','gegen',3,['Tisch','Kiste','Tür','Roboter','Lampe'],0],
  ['Der Kristall liegt auf {X}.','auf',2,['Tisch','Kiste'],0],['Ben legt den Kristall auf {X}.','auf',3,['Tisch','Kiste'],0],
- ['Der Hund schläft unter {X}.','unter',2,['Tisch','Fenster','Lampe'],0],['Der Hund kriecht unter {X}.','unter',3,['Tisch'],0],
+ ['Der Hund schläft unter {X}.','unter',2,['Tisch','Fenster','Lampe'],0],['Der Hund legt sich unter {X}.','unter',3,['Tisch'],0],
  ['Die Lampe steht neben {X}.','neben',2,['Tisch','Kiste','Fenster','Roboter','Tür'],0],['Mia stellt die Lampe neben {X}.','neben',3,['Tisch','Kiste','Fenster','Roboter','Tür'],0],
  ['Das Heft liegt in {X}.','in',2,['Tasche','Tüte','Kiste'],0],['Ben steckt das Heft in {X}.','in',3,['Tasche','Tüte','Kiste'],0],
  ['Die Rakete steht hinter {X}.','hinter',2,['Station','Krater'],0],['Ben wartet vor {X}.','vor',2,['Station','Tür','Rakete','Fenster'],0],

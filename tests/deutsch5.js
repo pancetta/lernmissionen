@@ -108,9 +108,9 @@ each('imperativ','plural',q=>q.correct===IMP.find(y=>y[0]===fett(q.prompt))[3]+'
 // Pronomen
 const P3T={m:['er','ihn','ihm'],f:['sie','sie','ihr'],n:['es','es','ihm'],p:['sie','sie','ihnen']};
 each('pronomen','ersetzen',q=>{const s=zeilen(q)[0],k=kasusAus(s),n=nomenAus(fett(s)),[[kk,pl]]=n.out.filter(([a])=>a===k);return q.correct===P3T[pl?'p':n.x[0]][[0,0,2,1][k]]||'Personalpronomen'});
-const PPT={ich:['mich','mir'],du:['dich','dir'],er:['ihn','ihm'],'sie (eine Person)':['sie','ihr'],es:['es','ihm'],wir:['uns','uns'],'ihr (mehrere, die man anspricht)':['euch','euch'],'sie (mehrere)':['sie','ihnen']};
+const PPT={ich:['mich','mir'],du:['dich','dir'],er:['ihn','ihm'],'sie = eine Person':['sie','ihr'],es:['es','ihm'],wir:['uns','uns'],'ihr = mehrere, die man anspricht':['euch','euch'],'sie = mehrere':['sie','ihnen']};
 each('pronomen','deklinieren',q=>{const wer=q.prompt.slice(q.prompt.lastIndexOf('. (')+3,-1);return q.correct===PPT[wer][/sieht|begrüßt/.test(q.prompt)?0:1]||'Form'});
-const STAMM={ich:'mein',du:'dein',er:'sein','sie (eine Person)':'ihr',es:'sein',wir:'unser','ihr beide':'eur','sie (mehrere)':'ihr',Ben:'sein',Mia:'ihr','die Kinder':'ihr'};
+const STAMM={ich:'mein',du:'dein',er:'sein','sie = eine Person':'ihr',es:'sein',wir:'unser','ihr beide':'eur','sie = mehrere':'ihr',Ben:'sein',Mia:'ihr','die Kinder':'ihr'};
 const POSS={0:{m:'',f:'e',n:'',p:'e'},2:{m:'em',f:'er',n:'em',p:'en'},3:{m:'en',f:'e',n:'',p:'e'}};
 function possErwartet(prompt){const s=prompt.replace(/\*\*[^*]+\*\*/,'**___**'),wer=s.slice(s.lastIndexOf('. (')+3,-1),nm=s.match(/\*\*___\*\* ([^\s.]+)/)[1],x=NOMEN.find(n=>[n[1],n[3],n[3]+'n'].includes(nm));
   const k=/^Ben sucht/.test(s)?3:/^(Ben hilft|Mia erzählt)/.test(s)?2:0,pl=/^Das sind/.test(s)||nm!==x[1],e=POSS[k][pl?'p':x[0]],st=STAMM[wer];return st==='eur'&&!e?'euer':st+e}
@@ -133,7 +133,13 @@ each('kasus','typen',q=>{const k=kasusAus(q.prompt),base=q.prompt.match(/\((\S+)
   return n.out.some(([kk,p])=>kk===k&&p===pl)&&[n.x[1],n.x[3]].includes(base)&&n.x[1]!==n.x[3]&&!/^(der|die|das) /.test(base)&&q.accept[0]!==nom||'Nomen im Kasus (Klammer ohne Artikel, Lösung anders als der Nominativ)'});
 A('Kasus eintragen: auch andere Begleiter im richtigen Kasus (ihren Bruder, eurer Tante, diesen Kindern), keine falschen',
   (()=>{const B=(g,k)=>begleiter(g,k);return B('m',3).includes('ihren')&&!B('m',3).includes('ihrem')&&B('f',2).includes('eurer')&&B('n',1).includes('unseres')&&B('p',2).includes('diesen')&&!B('p',3).some(w=>/^ein/.test(w))&&B('n',3).includes('dein')&&B('m',2).includes('keinem')})());
-each('kasus','typen',q=>{const rest=q.accept[0].split(' ').slice(1).join(' ');return q.accept.slice(1).every(a=>a.endsWith(' '+rest))&&new Set(q.accept).size===q.accept.length||'Begleiter mit demselben Nomen'});
+each('kasus','typen',q=>{const rest=q.accept[0].split(' ').slice(1).join(' ');const g=GEN2[nomenAus(q.accept[0]).x[1]];return q.accept.slice(1).every(a=>a.endsWith(' '+rest)||(g&&a.endsWith(' '+g)))&&new Set(q.accept).size===q.accept.length||'Begleiter mit demselben Nomen'});
+A('Genitiv: beide Endungen richtig (des Briefs / des Briefes), keine schwachen Nomen im Plural',(()=>{for(let i=0;i<400;i++){const q=gen('kasus','typen'),b=q.prompt.match(/\((\S+)\)/)[1];
+  if(['Jungen','Menschen','Astronauten','Planeten'].includes(b))return false;if(/\bdes Brief/.test(q.accept[0])&&!(q.accept.includes('des Briefs')&&q.accept.includes('des Briefes')&&q.accept.includes('ihres Briefes')))return false}return true})());
+each('pronomen','ersetzen',q=>!/Mädchen/.test(q.html)||'kein Mädchen (es/sie)');
+each('imperativ','plural',q=>!q.options.some(o=>/ee!$/.test(o))||'keine Unsinnsformen');
+each('adjektiv','luecke',q=>/Komparativ/.test(q.label)||/mit „am“/.test(q.label)||'Superlativ mit am');
+each('praep','artikel',q=>!/kriecht/.test(q.prompt)||'eindeutiger Kasus');
 each('kasus','paar',q=>q.correct===`${['wer oder was?','wessen?','wem?','wen oder was?'][kasusAus(q.prompt)]} → ${KAS[kasusAus(q.prompt)]}`||'Frage und Kasus');
 each('kasus','pronomen',q=>{const k=kasusAus(q.prompt),p=fett(q.prompt).toLowerCase();return q.correct===KAS[k]&&[['er','sie','es'],[],['ihm','ihr','ihnen'],['ihn','sie','es']][k].includes(p)||'Kasus des Pronomens'});
 const KT={Gartenzaun:'der',Brotdose:'die',Fußball:'der',Spielzeug:'das',Kinderzimmer:'das',Zahnbürste:'die',Sonnenlicht:'das',Schulhof:'der',Weltraum:'der',Haustür:'die',Kopfkissen:'das'};
@@ -148,7 +154,7 @@ each('adjektiv','vergleich',q=>{box.innerHTML=q.html;const rows=[...box.querySel
 each('zeit','markieren',q=>q.hits.every(i=>VERB.some(v=>[...v.pr,...v.pt,v.part,v.inf,'habe','hast','hat','haben','habt','bin','bist','ist','sind','seid','werde','wirst','wird','werden','werdet'].includes(q.tiles[i].toLowerCase())))||'Verbform');
 each('zeit','warum',q=>q.correct===(/gerade|^\*\*Jetzt/.test(q.prompt)?'Es geschieht gerade jetzt.':/Morgen|Nächste|Am Montag/.test(q.prompt)?'Es ist etwas Zukünftiges.':'Es gilt immer.')||'warum Präsens');
 each('imperativ','stamm',q=>q.correct===fett(q.prompt).replace(/e?n$/,'')||'Stamm');
-each('imperativ','situation',q=>/!$/.test(q.correct)&&(/Klasse|Kindern?\b|Crew/.test(q.prompt)?/t\b/.test(q.correct.split(' ')[0])||/^Seid/.test(q.correct):!/^(Steht|Helft|Gebt|Lauft|Öffnet|Seid|Bringt)/.test(q.correct))||'passende Aufforderung');
+each('imperativ','situation',q=>/!$/.test(q.correct)&&(/Klasse|Kindern?\b|Crew|Astronauten/.test(q.prompt)?/t\b/.test(q.correct.split(' ')[0])||/^Seid/.test(q.correct):!/^(Steht|Helft|Gebt|Lauft|Öffnet|Seid|Bringt)/.test(q.correct))||'passende Aufforderung');
 // Ich-kann-Check, Startseite, Spiele
 {start('check');A('Ich-kann-Check: 22 Aufgaben, zwei je Insel, verschiedene Arten',G.total===22&&TOPICS.every(t=>new Set(G.queue.filter(q=>q.isl===t.id).map(q=>q.sub)).size===2));
  let g=0;while(!$('.end')&&g++<50){solve(G.queue[0]);$('#nx').click()}
