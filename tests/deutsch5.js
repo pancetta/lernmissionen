@@ -156,6 +156,8 @@ each('zeit','warum',q=>q.correct===(/gerade|^\*\*Jetzt/.test(q.prompt)?'Es gesch
 each('imperativ','stamm',q=>q.correct===fett(q.prompt).replace(/e?n$/,'')||'Stamm');
 each('imperativ','situation',q=>/!$/.test(q.correct)&&(/Klasse|Kindern?\b|Crew|Astronauten/.test(q.prompt)?/t\b/.test(q.correct.split(' ')[0])||/^Seid/.test(q.correct):!/^(Steht|Helft|Gebt|Lauft|Öffnet|Seid|Bringt)/.test(q.correct))||'passende Aufforderung');
 // Ich-kann-Check, Startseite, Spiele
+{let d=0;for(const t of [...TOPICS.map(t=>t.id),'mix'])for(let i=0;i<40;i++){start(t);const k=G.queue.map(q=>q.label+'|'+(q.html||q.prompt||''));if(new Set(k).size!==k.length||G.total!==ROUND)d++}
+ A('Runden: keine Aufgabe sieht doppelt aus, trotzdem volle Runden',d===0)}
 {start('check');A('Ich-kann-Check: 22 Aufgaben, zwei je Insel, verschiedene Arten',G.total===22&&TOPICS.every(t=>new Set(G.queue.filter(q=>q.isl===t.id).map(q=>q.sub)).size===2));
  let g=0;while(!$('.end')&&g++<50){solve(G.queue[0]);$('#nx').click()}
  A('Ich-kann-Check: alles richtig = elf lachende Gesichter',$$('.cancheck tr').length===12&&$$('.cancheck .face').every(f=>f.textContent==='😀'))}

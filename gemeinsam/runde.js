@@ -22,7 +22,8 @@ function markOpts(q,i){document.querySelectorAll('.opt').forEach((b,k)=>{b.disab
 function start(topic){
   let qs;
   if(typeof makeRound==='function'&&(qs=makeRound(topic)));
-  else{qs=[];const seen=new Set();for(let i=0;i<60&&qs.length<ROUND;i++){const q=makeQ(topic),k=(q.html||q.prompt)+'|'+q.sol;if(!seen.has(k)){seen.add(k);qs.push(q)}}}
+  // gleich aussehende Aufgabe nur einmal je Runde (auch bei anderer Lösung, z. B. „Mia sieht **sie**.“)
+  else{qs=[];const seen=new Set();for(let i=0;i<60&&qs.length<ROUND;i++){const q=makeQ(topic),k=q.label+'|'+(q.html||q.prompt||'');if(!seen.has(k)){seen.add(k);qs.push(q)}}}
   G={topic,queue:qs,total:qs.length,done:0,first:0,xp:0,streak:0,best:0,missed:[],answered:false,res:[]};
   show();
 }
