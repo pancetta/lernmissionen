@@ -1,0 +1,21 @@
+gemeinsam/runde.js
+  s_54261e8a499c43::t_e644f8743fbd5d 25-26
+tests/deutsch5.js
+  s_54261e8a499c43::t_bee144648c3f08 159-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9be3836f689663f55a96e1291be748437b4078c4",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
