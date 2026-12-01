@@ -1,0 +1,27 @@
+gemeinsam/gemeinsam.js
+  s_54261e8a499c43::t_7dae45940f6253 17-34
+gemeinsam/runde.js
+  s_54261e8a499c43::t_8858d80e86ba91 82,87,111
+gemeinsam/vokabeln.js
+  s_54261e8a499c43::t_cefcec7d8f0be8 199,208,225
+tests/deutsch5.js
+  s_54261e8a499c43::t_a543a21919e845 169-176
+tests/vokabeln.js
+  s_54261e8a499c43::t_90f4e0460abed5 103-105
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "43c8da916dbe7c46c9ae74083c3478e9a2e2556f",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
