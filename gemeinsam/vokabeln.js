@@ -196,7 +196,7 @@ function show(){
 }
 function answer(i,text){
   if(G.answered)return;
-  const q=G.queue[0],e=q.e,kind=kindOf(q);let ok,caseOnly=false,akzent=false,artikel=false;
+  const q=G.queue[0],e=q.e,kind=kindOf(q);let ok,caseOnly=false,akzent=false,artikel=false,tipp=null;
   if(kind==='type'){
     const n=x=>norm(x).replace(/^[¿¡]+/,''),t=n(text||'');if(!t){$('#ti').focus();return}
     const roh=e[1].split('|').concat(e[3]?e[3].split('|'):[]).flatMap(a=>{const b=n(a);return /[.!?]$/.test(a)?[b,b[0].toLowerCase()+b.slice(1)]:[b]}),alts=SPRACHE.artikel?roh.concat(roh.map(a=>a.replace(SPRACHE.artikel,''))):roh; // Nomen auch ohne Artikel
@@ -205,6 +205,7 @@ function answer(i,text){
     caseOnly=!ok&&alts.some(a=>a.toLowerCase()===t.toLowerCase());
     akzent=!ok&&!caseOnly&&alts.some(a=>ohneA(a)===ohneA(t));
     artikel=!ok&&!caseOnly&&!akzent&&!!SPRACHE.artikel&&SPRACHE.artikel.test(t)&&roh.some(a=>a.replace(SPRACHE.artikel,'')===t.replace(SPRACHE.artikel,''));
+    tipp=!ok&&!caseOnly&&!akzent&&!artikel&&tippfehler(t,alts);
     $('#ti').disabled=true;document.querySelector('#tf button').disabled=true;
   }else if(kind==='build'){
     ok=text===toks(enShow(e)).join(' ');
@@ -221,7 +222,7 @@ function answer(i,text){
   }else if(!ok){G.queue.push(makeQ(e,true))}
   persist();
   const ans=`${esc(enShow(e))} = ${esc(deShow(e))}`;
-  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':akzent?'Fast! Achte auf die Akzente.':artikel?'Fast! Achte auf den Artikel.':pick(OOPS)}</strong>
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':akzent?'Fast! Achte auf die Akzente.':artikel?'Fast! Achte auf den Artikel.':tipp?tippText(tipp):pick(OOPS)}</strong>
    <span class="ans">${ok?ans:'Richtig ist: '+ans}</span>
    <div class="row">${canSpeak()?'<button class="btn ghost small" id="say" type="button" style="margin-right:auto">🔊 Anhören</button>':''}<button class="btn" id="nx">${G.queue.length>1?'Weiter':'Fertig'}</button></div></div>`;
   if($('#say'))$('#say').onclick=()=>say(enShow(e));

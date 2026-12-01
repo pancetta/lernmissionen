@@ -100,4 +100,7 @@ A('Unit 6: alle zwölf Monate auf der Monats-Insel (September und birthday sind 
 home();
 home();A('Englisch: kein Artikel-Spiel',!$('#gart')&&ART_W.length===0);
 A('Ich kann: jede Insel hat einen Kann-Satz, Kacheln für Lernen und Ich kann',TOPICS.every(t=>/^Ich kann /.test(t.can||''))&&(home(),!!$('#glern')&&!!$('#gkann')));
+{const e=W.find(e=>!e[1].includes(' ')&&!e[3]&&/^.{2,}(.)\1.{2,}$/.test(e[1]));start(e[0]);const q=makeQ(e);q.kind='type';q.type=true;q.dir='de2en';G.queue=[q];G.total=1;show();
+ $('#ti').value=e[1].replace(/(.)\1/,'$1');$('#tf').requestSubmit();
+ A(`Tippen: „${e[1]}“ ohne Doppelbuchstaben = falsch mit Hinweis auf das Wort`,G.first===0&&/falsch geschrieben/.test($('#fb').textContent));home()}
 done();

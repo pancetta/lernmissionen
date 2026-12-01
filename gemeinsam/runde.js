@@ -79,11 +79,12 @@ function show(){
 }
 function answer(i,text){
   if(G.answered)return;
-  const q=G.queue[0],k=q.kind;let ok,caseOnly=false;
+  const q=G.queue[0],k=q.kind;let ok,caseOnly=false,tipp=null;
   if(k==='type'){
     const t=norm(text||'');if(!t){$('#ti').focus();return}
     const alts=q.accept.map(norm);ok=alts.includes(t); // Groß- und Kleinschreibung zählt
     caseOnly=!ok&&alts.some(a=>a.toLowerCase()===t.toLowerCase());
+    tipp=!ok&&!caseOnly&&tippfehler(t,alts);
   }else if(k==='num'||k==='money'){
     const t=(text||'').trim();if(!t){$('#ti').focus();return}
     const v=k==='num'?parseNum(t):parseMoney(t);
@@ -107,7 +108,7 @@ function answer(i,text){
     G.done++;(G.res=G.res||[]).push({isl:q.isl,ok});
   }else if(!ok){G.queue.push(again())}
   persist();
-  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':pick(OOPS)}</strong>
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':tipp?tippText(tipp):pick(OOPS)}</strong>
    <span class="ans">${ok?md(q.sol):(q.sol.startsWith('Richtig heißt es')?'':'Richtig ist: ')+md(q.sol)}</span>
    <div class="row">${canSpeak()&&q.say?'<button class="btn ghost small" id="say" type="button" style="margin-right:auto">🔊 Anhören</button>':''}<button class="btn" id="nx">${G.queue.length>1?'Weiter':'Fertig'}</button></div></div>`;
   if($('#say'))$('#say').onclick=()=>say(q.say);

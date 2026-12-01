@@ -14,6 +14,24 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const norm=t=>t.normalize('NFC').replace(/[‘’´`]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim();
+// Ein Wort mit genau einem typischen Rechtschreibfehler: Doppelbuchstabe fehlt oder zu viel (komen, swiming), zwei Buchstaben vertauscht,
+// ß/ss, d/t, b/p, g/k. Anfang und Endung müssen stimmen: Grammatik zählt nicht als Tippfehler (spielen/spielten, größer/größter, hat/hast, lest/liest, schreib/schrieb).
+function einTippfehler(a,b){
+  if(a.replace(/ß/g,'ss')===b.replace(/ß/g,'ss'))return a!==b;
+  if(Math.min(a.length,b.length)<4||a[0]!==b[0]||a.slice(-2)!==b.slice(-2))return false;
+  let i=0;while(a[i]===b[i])i++;
+  const A=a.slice(i),B=b.slice(i);
+  if(A.length===B.length)return A.slice(1)===B.slice(1)?/^(dt|td|bp|pb|gk|kg)$/.test(A[0]+B[0])
+    :A[0]===B[1]&&A[1]===B[0]&&A.slice(2)===B.slice(2)&&!/[aeiouäöüy]{2}/.test(A.slice(0,2));
+  const [L,K]=A.length>B.length?[a,B]:[b,A];
+  return L.slice(i+1)===K&&L[i]===L[i-1];
+}
+// [getipptes Wort, richtiges Wort], wenn sich t von einer Antwort nur in einem falsch geschriebenen Wort unterscheidet
+function tippfehler(t,alts){const w=t.split(' ');
+  for(const a of alts){const r=a.split(' ');if(r.length!==w.length)continue;const d=r.map((x,i)=>i).filter(i=>r[i]!==w[i]);
+    if(d.length===1&&einTippfehler(w[d[0]].toLowerCase(),r[d[0]].toLowerCase()))return [w[d[0]],r[d[0]]]}
+  return null}
+const tippText=f=>`Fast! Nur ein Wort ist falsch geschrieben: „${esc(f[0])}“ statt „${esc(f[1])}“.`;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const LAST=RANKS.length-1;
 function level(xp=save.xp){if(xp>=RANKS[LAST][0])return LAST+Math.floor((xp-RANKS[LAST][0])/LEGEND);let i=0;RANKS.forEach((r,k)=>{if(xp>=r[0])i=k});return i}

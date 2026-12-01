@@ -166,4 +166,12 @@ home();A('Startseite: elf Inseln, Ich-kann-Check, Spickzettel',$$('.isles .tile'
 {let ok=true;for(let i=0;i<200;i++)if(quickQ().kind!=='mc')ok=false;A('Blitzrunde: nur Antippen',ok)}
 home();$('#gm').click();A('Memory: sechs Paare, alle Karten verschieden',$$('.card').length===12&&new Set(M.cards.map(c=>c.t)).size===12);
 home();
+{const ja=[['geschwomen','geschwommen'],['swiming','swimming'],['strasse','straße'],['gesheen','gesehen'],['gerant','gerannt']],
+  nein=[['hast','hat'],['gos','goes'],['half','hilf'],['lest','liest'],['seht','sieht'],['schreib','schrieb'],['macht','gemacht'],['gesingt','gesungen'],['gelauft','gelaufen'],['habe','haben'],['das','dass'],['wartest','wartet'],['gesangen','gesungen'],['spielen','spielten'],['größer','größter'],['teuer','teurer'],['sagt','sangt'],['isst','ist']];
+ A('Tippfehler: echte Rechtschreibfehler erkannt, Grammatikfehler nicht',ja.every(([a,b])=>einTippfehler(a,b))&&nein.every(([a,b])=>!einTippfehler(a,b)&&!einTippfehler(b,a)));
+ const perfekt=()=>{let q;do q=gen('formen','bilden');while(!/^(hat|haben|habe|hast|habt|ist|sind|bin|bist|seid) \S*(.)\2/.test(q.accept[0]));start('formen');G.queue=[q];G.total=1;show();return q};
+ let q=perfekt();answer(null,q.accept[0].replace(/(.)\1/,'$1'));
+ A('Perfekt mit einem Rechtschreibfehler: falsch, aber mit Hinweis auf das Wort',G.first===0&&/falsch geschrieben/.test($('#fb').textContent));
+ q=perfekt();const [h,...r]=q.accept[0].split(' ');answer(null,[h==='hat'?'ist':h==='ist'?'hat':h==='sind'?'haben':'sind',...r].join(' '));
+ A('Perfekt mit falschem Hilfsverb: kein Rechtschreib-Hinweis',G.first===0&&!/falsch geschrieben/.test($('#fb').textContent))}
 done();
