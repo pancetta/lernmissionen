@@ -8,6 +8,7 @@ T = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(T)
 CHROME = os.environ.get('CHROME', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
 V, P, M = 'englisch-5/vokabeln', 'englisch-5/pronomen', 'mathe-5/zahlen-und-groessen'
 K = 'englisch-5/klassenarbeit-2'
+M5B = 'mathe-5/rechnen-und-terme'
 D5 = 'deutsch-5/wortarten'
 D, M3, M3Z, S = 'deutsch-3/woerter-und-saetze', 'mathe-3/kopfrechnen', 'mathe-3/zahlen-bis-1000', 'spanisch-a1/vokabeln'
 # Jede Seite wird einmal in Chrome geladen (ein Start kostet etwa 6 s), darin laufen ihre Tests nacheinander.
@@ -17,6 +18,7 @@ SUITES = [(V, ['vokabeln.js', 'werkstatt.js', 'raenge.js', 'layout.js']),       
           (P, ['pronomen.js', 'layout.js']),
           (K, ['klassenarbeit.js', 'layout.js']),                            # Englisch: 2. Klassenarbeit
           (M, ['mathe.js', 'mathe_ziehen.js', 'raenge.js', 'layout.js']),  # gemeinsamer Rundenablauf (runde.js)
+          (M5B, ['mathe5b.js', 'layout.js']),                              # Mathe 5: 2. Arbeit (Zeit, Gewicht, Terme, Gesetze, Potenzen)
           (D, ['deutsch.js', 'layout.js']),
           (D5, ['deutsch5.js', 'layout.js']),                                # Deutsch 5: Wortarten
           (M3, ['mathe3.js', 'layout.js']),
