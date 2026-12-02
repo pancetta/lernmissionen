@@ -1,0 +1,25 @@
+tests/mathe5b.js
+  s_54261e8a499c43::t_7100e05ac839b9 1-116
+index.html
+  s_54261e8a499c43::t_9f2a9db08b6bce 31
+mathe-5/rechnen-und-terme/index.html
+  s_54261e8a499c43::t_89daa7640b5e85 1-417
+tests/lauf.py
+  s_54261e8a499c43::t_1baf17933b8de9 11,21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6971142563e8d0b35b2a0238a57ad0d817b50131",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "unknown"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
