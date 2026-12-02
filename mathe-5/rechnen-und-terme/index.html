@@ -21,13 +21,13 @@
 <script src="../../gemeinsam/spiele.js"></script>
 <script>
 const BRAND='Rechen-Inseln',MISSED='Diese Aufgaben üben wir weiter',TYPE_PH='Antwort';
-const TOPICS=[
- {id:'zeit',name:'Zeit-Insel',map:'Zeit',sub:'h, min, s, d und Uhrzeiten',can:'Zeiten umrechnen, mit Zeitdauern und Uhrzeiten rechnen'},
- {id:'gewicht',name:'Gewichts-Insel',map:'Gewicht',sub:'t, kg, g, mg',can:'Gewichte umrechnen und mit Gewichten rechnen'},
- {id:'klaps',name:'KlaPS-Insel',map:'KlaPS',sub:'Klammer vor Punkt vor Strich',can:'Terme mit der KlaPS-Regel berechnen'},
- {id:'terme',name:'Term-Insel',map:'Terme',sub:'Terme aus Texten aufstellen',can:'Terme zu Texten und Sachaufgaben aufstellen'},
- {id:'gesetze',name:'Gesetze-Insel',map:'Gesetze',sub:'vertauschen, verbinden, verteilen',can:'Rechengesetze erkennen und geschickt rechnen'},
- {id:'potenz',name:'Potenz-Insel',map:'Potenzen',sub:'Grundzahl, Hochzahl, 10⁶',can:'Potenzen schreiben und mit ihnen rechnen'}
+const TOPICS=[ // wie die Checkliste zur 2. Mathearbeit
+ {id:'zeit',name:'Zeit-Insel',map:'Zeit',sub:'Zeitdauern, Uhrzeiten, Tage zählen',can:'Mit Zeit rechnen'},
+ {id:'gewicht',name:'Gewichts-Insel',map:'Gewicht',sub:'t, kg, g, mg',can:'Mit Gewicht rechnen'},
+ {id:'klaps',name:'KlaPS-Insel',map:'KlaPS',sub:'Klammer vor Punkt vor Strich',can:'Terme berechnen (KlaPS-Regel)'},
+ {id:'terme',name:'Term-Insel',map:'Terme',sub:'Sachaufgaben als Term',can:'Terme aufstellen'},
+ {id:'gesetze',name:'Gesetze-Insel',map:'Gesetze',sub:'geschickt rechnen, ausmultiplizieren',can:'Kommutativ-, Assoziativ- und Distributivgesetz anwenden und geschickt rechnen'},
+ {id:'potenz',name:'Potenz-Insel',map:'Potenzen',sub:'Potenzen schreiben und berechnen',can:'Die Potenzschreibweise anwenden und mit ihr rechnen'}
 ];
 const MAP=[[50,42],[130,42],[210,42],[290,42],[250,118],[130,118]]; // Seekarte, Reihenfolge wie TOPICS
 
@@ -70,7 +70,7 @@ function termWahl(c,cands){ // richtige Antwort und falsche Terme mit anderem We
   return w.length<2?null:shuffle([c,...w]);
 }
 
-/* ---------- Zeit-Insel ---------- */
+/* ---------- Zeit-Insel (Buch S. 35 und 36) ---------- */
 const pad=n=>String(n).padStart(2,'0');
 const uhr=m=>`${Math.floor(m/60)}:${pad(m%60)}`;
 function formen(parts){ // [[2,'h'],[35,'min']] → alle Schreibweisen mit und ohne Leerzeichen
@@ -78,7 +78,7 @@ function formen(parts){ // [[2,'h'],[35,'min']] → alle Schreibweisen mit und o
 const gem=parts=>parts.filter(p=>p[0]).map(([n,u])=>`${n} ${u}`).join(' ');
 const gemAccept=parts=>uniq([...formen(parts.filter(p=>p[0])),...formen(parts)]);
 const uhrAccept=m=>{const h=Math.floor(m/60),mm=pad(m%60);return [h,pad(h)].flatMap(x=>[':','.'].flatMap(s=>['',' Uhr','Uhr'].map(u=>`${x}${s}${mm}${u}`)))};
-const hm=m=>[[Math.floor(m/60),'h'],[m%60,'min']],ms=s=>[[Math.floor(s/60),'min'],[s%60,'s']],dh=h=>[[Math.floor(h/24),'d'],[h%24,'h']];
+const hm=m=>[[Math.floor(m/60),'h'],[m%60,'min']],ms=s=>[[Math.floor(s/60),'min'],[s%60,'s']],dhm=m=>[[Math.floor(m/1440),'d'],[Math.floor(m%1440/60),'h'],[m%60,'min']];
 const ZT_U=[ // [Anzeige, Antwort, Einheit, Erklärung]
  ()=>{const v=R(2,12);return [`${v} h`,v*60,'min',`1 h = 60 min, also ${v} · 60 min`]},
  ()=>{const v=R(2,15);return [`${v} min`,v*60,'s',`1 min = 60 s, also ${v} · 60 s`]},
@@ -89,10 +89,15 @@ const ZT_U=[ // [Anzeige, Antwort, Einheit, Erklärung]
  ()=>{const h=R(1,5),m=R(1,59);return [`${h} h ${m} min`,h*60+m,'min',`${h} · 60 min + ${m} min`]},
  ()=>{const m=R(1,9),s=R(1,59);return [`${m} min ${s} s`,m*60+s,'s',`${m} · 60 s + ${s} s`]},
  ()=>{const d=R(1,4),h=R(1,23);return [`${d} d ${h} h`,d*24+h,'h',`${d} · 24 h + ${h} h`]},
- ()=>pick([['eine Viertelstunde',15,'min','60 min : 4'],['eine halbe Stunde',30,'min','60 min : 2'],['eine Dreiviertelstunde',45,'min','3 · 15 min'],['anderthalb Stunden',90,'min','60 min + 30 min'],['eine halbe Minute',30,'s','60 s : 2'],['eine Woche',7,'d','7 Tage']])
+ ()=>pick([['eine Viertelstunde',15,'min','60 min : 4'],['eine halbe Stunde',30,'min','60 min : 2'],['eine Dreiviertelstunde',45,'min','3 · 15 min'],['anderthalb Stunden',90,'min','60 min + 30 min'],
+   ['eineinviertel Stunden',75,'min','60 min + 15 min'],['eine halbe Minute',30,'s','60 s : 2'],['dreieinhalb Minuten',210,'s','3 · 60 s + 30 s'],['zweieinhalb Tage',60,'h','2 · 24 h + 12 h']])
 ];
-function dauer2(){ // zwei Zeitdauern zum Addieren oder Subtrahieren
-  for(;;){const mode=pick(['hm','ms']),f=mode==='hm'?hm:ms,u=mode==='hm'?['h','min']:['min','s'],a=R(1,5)*60+R(5,59),b=R(1,4)*60+R(5,59),plus=Math.random()<.55;
+function dauer2(){ // zwei Zeitdauern addieren oder subtrahieren; Ergebnis sinnvoll in gemischter Schreibweise
+  for(;;){const mode=pick(['hm','ms','dhm']),plus=Math.random()<.55;
+    if(mode==='dhm'){const a=plus?R(10,23)*60+R(5,59):1440+R(1,12)*60+R(5,59),b=R(plus?10:5,23)*60+R(5,59),r=plus?a+b:a-b;if(r<=0||r%60===0)continue;
+      const A=gem(dhm(a)),Bt=gem(dhm(b)),p=r>=1440?dhm(r):hm(r);
+      return {txt:`${A} ${plus?'+':'−'} ${Bt}`,parts:p,bsp:'1 d 5 h 20 min',sol:`${A} ${plus?'+':'−'} ${Bt} = ${gem(hm(r))}${r>=1440?` = ${gem(p)} (24 h = 1 d)`:''}`}}
+    const f=mode==='hm'?hm:ms,u=mode==='hm'?['h','min']:['min','s'],a=R(1,5)*60+R(5,59),b=R(1,4)*60+R(5,59);
     const r=plus?a+b:a-b;if(r<61||r%60===0)continue;
     const A=gem(f(a)),Bt=gem(f(b)),zw=plus&&a%60+b%60>=60?` = ${Math.floor(a/60)+Math.floor(b/60)} ${u[0]} ${a%60+b%60} ${u[1]}`:'';
     return {txt:`${A} ${plus?'+':'−'} ${Bt}`,parts:f(r),bsp:mode==='hm'?'2 h 15 min':'3 min 20 s',sol:`${A} ${plus?'+':'−'} ${Bt}${zw} = ${gem(f(r))}`}}
@@ -100,32 +105,41 @@ function dauer2(){ // zwei Zeitdauern zum Addieren oder Subtrahieren
 const HALT=['Hafen','Marktplatz','Rathaus','Schule','Schwimmbad','Bahnhof','Zoo','Leuchtturm'];
 function fahrplan(){const st=shuffle(HALT).slice(0,4);let t=R(6*60,18*60);const ts=st.map((s,i)=>i?(t+=R(4,19)):t);
   return {st,ts,html:`<p class="ctitle">Bus Linie ${R(2,9)}</p><table class="receipt">${st.map((s,i)=>`<tr><td>${s}</td><td>${uhr(ts[i])} Uhr</td></tr>`).join('')}</table>`}}
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],ML=[31,28,31,30,31,30,31,31,30,31,30,31];
+const tagNr=(m,d)=>ML.slice(0,m).reduce((a,b)=>a+b,0)+d; // Tag im Jahr (kein Schaltjahr)
 const ZE={
  umrechnen(){const [s,a,u,e]=pick(ZT_U)();return {kind:'num',label:'Rechne in die Einheit hinter dem Gleichheitszeichen um',html:`<p class="big">${s} = ? ${u}</p>`,ans:a,unit:u,sol:`${s} = ${a} ${u} (${e})`}},
- gemischt(){const k=pick(['hm','ms','dh']);let v;do v=k==='hm'?R(61,599):k==='ms'?R(61,899):R(25,167);while(v%(k==='dh'?24:60)===0);
-  const p=k==='hm'?hm(v):k==='ms'?ms(v):dh(v),u=k==='hm'?'min':k==='ms'?'s':'h',z=k==='hm'?'h und min':k==='ms'?'min und s':'d und h';
-  return {kind:'type',label:`Schreibe in gemischter Schreibweise (${z}), z. B. ${k==='hm'?'2 h 15 min':k==='ms'?'3 min 20 s':'1 d 6 h'}`,html:`<p class="big">${v} ${u} = ?</p>`,accept:gemAccept(p),sol:`${v} ${u} = ${gem(p)}`}},
- rechnen(){const d=dauer2();return {kind:'type',label:`Rechne. Gib das Ergebnis in gemischter Schreibweise an, z. B. ${d.bsp}`,html:`<p class="big">${d.txt} = ?</p>`,accept:gemAccept(d.parts),sol:d.sol}},
- dauer(){const d=R(20,300),a=R(6*60,23*60-d),b=a+d;
-  return {kind:'type',label:'Wie viel Zeit vergeht? Schreibe z. B. 2 h 15 min',html:`<p>Von <b>${uhr(a)} Uhr</b> bis <b>${uhr(b)} Uhr</b></p>`,accept:uniq([...gemAccept(hm(d)),...formen([[d,'min']])]),
-   sol:(()=>{const v=Math.ceil((a+1)/60)*60;return b<=v?`${d} min`:`${gem(hm(d))} = ${d} min: von ${uhr(a)} bis ${uhr(v)} Uhr sind es ${v-a} min, dann noch ${gem(hm(b-v))} bis ${uhr(b)} Uhr`})()}},
- uhrzeit(){const d=R(15,300),vor=Math.random()<.65,a=vor?R(6*60,23*60-d):R(6*60+d,23*60),b=vor?a+d:a-d;
-  return {kind:'type',label:'Welche Uhrzeit? Schreibe z. B. 14:35',html:`<p>Es ist <b>${uhr(a)} Uhr</b>. Wie spät ${vor?'ist es in':'war es vor'} <b>${gem(hm(d))}</b>?</p>`,accept:uhrAccept(b),sol:`${uhr(a)} Uhr ${vor?'+':'−'} ${gem(hm(d))} = ${uhr(b)} Uhr`}},
+ rechnen(){const d=dauer2();return {kind:'type',label:`Rechne. Gib das Ergebnis sinnvoll an, z. B. ${d.bsp}`,html:`<p class="big">${d.txt} = ?</p>`,accept:gemAccept(d.parts),sol:d.sol}},
+ mischen(){const [g,k,f]=pick([['h','min',60],['min','s',60],['d','h',24]]),a=R(2,9),plus=Math.random()<.5,b=plus?R(5,3*f):R(5,a*f-5),r=plus?a*f+b:a*f-b;
+  return {kind:'num',label:'Rechne erst in die kleinere Einheit um',html:`<p class="big">${a} ${g} ${plus?'+':'−'} ${b} ${k} = ? ${k}</p>`,ans:r,unit:k,sol:`${a} ${g} = ${a*f} ${k}, also ${a*f} ${k} ${plus?'+':'−'} ${b} ${k} = ${r} ${k}`}},
+ uhrzeit(){const d=R(15,9*60),a=R(6*60,23*60-d),b=a+d;
+  return {kind:'type',label:'Welche Uhrzeit? Schreibe z. B. 14:35',html:`<p>Es ist <b>${uhr(a)} Uhr</b>. Wie spät ist es, wenn <b>${gem(hm(d))}</b> vergangen sind?</p>`,accept:uhrAccept(b),sol:`${uhr(a)} Uhr + ${gem(hm(d))} = ${uhr(b)} Uhr`}},
  fahrplan(){const f=fahrplan(),[i,j]=shuffle([0,1,2,3]).slice(0,2).sort((x,y)=>x-y),d=f.ts[j]-f.ts[i];
   return {kind:'num',label:'Lies im Fahrplan ab',html:`${f.html}<p>Wie viele Minuten fährt der Bus von „${f.st[i]}“ bis „${f.st[j]}“?</p>`,ans:d,unit:'min',sol:`${uhr(f.ts[j])} Uhr − ${uhr(f.ts[i])} Uhr = ${d} min`}},
  spaeter(){const f=fahrplan(),v=R(3,25),j=R(1,3),b=f.ts[j]+v;
   return {kind:'type',label:'Rechne mit dem Fahrplan. Schreibe z. B. 14:35',html:`${f.html}<p>Heute fährt der Bus <b>${v} min später</b> ab und braucht genauso lange wie sonst. Wann kommt er an der Haltestelle „${f.st[j]}“ an?</p>`,accept:uhrAccept(b),sol:`${uhr(f.ts[j])} Uhr + ${v} min = ${uhr(b)} Uhr`}},
- vergleich(){const k=pick([[0,'min',0,hm],[0,'s',0,ms]]),y=R(61,299),x=Math.random()<.3?y:y+pick([-1,1])*pick([1,10,20,40]),c=cmp(x,y);
-  return mc({label:'Setze <, > oder = ein',html:`<p class="big">${x} ${k[1]} ${BLOB} ${gem(k[3](y))}</p>`,options:VGL,correct:c,sol:`${x} ${k[1]} ${c} ${gem(k[3](y))}, denn ${gem(k[3](y))} = ${y} ${k[1]}`})}
+ zeitplan(){const n=R(3,5),m=pick([30,35,40,45,50]),p=pick([5,10,15]),s=R(96,132)*5,tot=n*m+(n-1)*p,e=s+tot;
+  return {kind:'type',label:'Wann ist Schluss? Schreibe z. B. 14:35',html:`<p>Ein Ferienkurs beginnt um <b>${uhr(s)} Uhr</b>. Er hat <b>${n} Einheiten</b> zu je <b>${m} min</b>. Zwischen zwei Einheiten gibt es jeweils <b>${p} min Pause</b>. Wann endet der Kurs?</p>`,
+   accept:uhrAccept(e),sol:`${n} · ${m} min + ${n-1} · ${p} min (${n-1} Pausen) = ${tot} min = ${gem(hm(tot))}; ${uhr(s)} Uhr + ${gem(hm(tot))} = ${uhr(e)} Uhr`}},
+ woche(){for(;;){const P=shuffle(['Mia','Ben','Noah']),a=R(4,12)*5,b=R(4,10)*5,k=R(2,5),c=R(12,24)*5,t=[6*a,7*b,k*c],mx=Math.max(...t);
+   if(t.filter(x=>x>mx-10).length!==1)continue;
+   return mc({label:'Wer übt pro Woche am längsten?',html:`<p><b>${P[0]}</b> übt jeden Tag außer sonntags ${a} min.</p><p><b>${P[1]}</b> übt jeden Tag ${b} min.</p><p><b>${P[2]}</b> übt ${k}-mal pro Woche jeweils ${gem(hm(c))}.</p>`,
+     options:P.slice(),correct:P[t.indexOf(mx)],sol:`${P[0]}: 6 · ${a} min = ${t[0]} min, ${P[1]}: 7 · ${b} min = ${t[1]} min, ${P[2]}: ${k} · ${c} min = ${t[2]} min`})}},
+ tage(){for(;;){const beide=Math.random()<.5,m1=R(0,beide?10:9),m2=m1+R(beide?0:1,beide?1:3),d1=R(1,ML[m1]),d2=R(1,ML[m2]);if(m2>11)continue;
+   const a=tagNr(m1,d1),b=tagNr(m2,d2),n=b-a+(beide?1:0);if(b-a<5||(beide&&n>40))continue;
+   const von=`${d1}. ${MON[m1]}`,bis=`${d2}. ${MON[m2]}`,mitte=MON.slice(m1+1,m2).map((x,i)=>`im ${x} ${ML[m1+1+i]}`);
+   const weg=m1===m2?`${d2} − ${d1} = ${b-a}`:[`im ${MON[m1]} noch ${ML[m1]-d1}`,...mitte,`im ${MON[m2]} ${d2}`].join(', ')+` Tage: zusammen ${b-a}`;
+   return {kind:'num',label:'Tage zählen',html:(beide?`<p>Ein Ferienlager dauert vom <b>${von}</b> bis zum <b>${bis}</b>. <b>Der erste und der letzte Tag zählen beide mit.</b> Wie viele Tage dauert das Ferienlager?</p>`
+      :`<p>Wie viele Tage vergehen vom <b>${von}</b> bis zum <b>${bis}</b>? <b>Der ${von} zählt nicht mit, der ${bis} zählt mit.</b></p>`)
+      +'<p class="tip">April, Juni, September und November haben 30 Tage, der Februar hat 28 Tage (kein Schaltjahr), alle anderen Monate 31.</p>',
+     ans:n,unit:'Tage',sol:`${weg}${beide?`, dazu 1 für den ersten Tag = ${n}`:''} Tage`}}}
 };
 
-/* ---------- Gewichts-Insel ---------- */
+/* ---------- Gewichts-Insel (Buch S. 32 und 33, S. 99 Nr. 20) ---------- */
 const GU=['mg','g','kg','t'],FG={mg:1,g:1e3,kg:1e6,t:1e9};
 const komma=(x,f)=>String(x/f).replace('.',',');                     // 2500 g → "2,5" kg
-const kommaAccept=(s,u)=>{const z=[s];while(z[z.length-1].split(',')[1].length<3)z.push(z[z.length-1]+'0'); // 2,5 auch als 2,50 oder 2.5
+const zahlAccept=(s,u)=>{const z=[s];if(s.includes(','))while(z[z.length-1].split(',')[1].length<3)z.push(z[z.length-1]+'0'); // 2,5 auch als 2,50 oder 2.5
   return uniq(z.flatMap(x=>[x,x.replace(',','.')]).flatMap(x=>[x,`${x} ${u}`,`${x}${u}`]))};
-const WGEG=[['Ein Elefant wiegt etwa 5','t'],['Ein Lastwagen wiegt etwa 12','t'],['Ein Buckelwal wiegt etwa 30','t'],['Ein Kind in der 5. Klasse wiegt etwa 35','kg'],['Ein Fahrrad wiegt etwa 14','kg'],['Ein voller Schulranzen wiegt etwa 5','kg'],
- ['Ein Apfel wiegt etwa 150','g'],['Ein Brief wiegt etwa 20','g'],['Eine Tafel Schokolade wiegt etwa 100','g'],['Eine Ameise wiegt etwa 5','mg'],['Ein Reiskorn wiegt etwa 25','mg'],['Eine Stecknadel wiegt etwa 100','mg']];
 const GE={
  kleiner(){const i=R(1,3),u=GU[i],s=GU[i-1],v=R(2,i===3?50:99);return {kind:'num',label:'Schreibe in der nächstkleineren Einheit',html:`<p class="big">${v} ${u} = ? ${s}</p>`,ans:v*1000,unit:s,sol:`${v} ${u} = ${fmt(v*1000)} ${s} (1 ${u} = 1000 ${s})`}},
  groesser(){const i=R(0,2),u=GU[i],g=GU[i+1],r=R(2,99);return {kind:'num',label:'Schreibe in der nächstgrößeren Einheit',html:`<p class="big">${fmt(r*1000)} ${u} = ? ${g}</p>`,ans:r,unit:g,sol:`${fmt(r*1000)} ${u} = ${r} ${g} (1000 ${u} = 1 ${g})`}},
@@ -133,29 +147,26 @@ const GE={
   return {kind:'num',label:'Schreibe in der Einheit, die in der Klammer steht',html:`<p class="big">${fmt(v)} ${a} (in ${b})</p>`,ans,unit:b,sol:`${fmt(v)} ${a} = ${fmt(ans)} ${b} (zweimal ${big?'· 1000':': 1000'})`}},
  komma(){const [g,k]=pick([['t','kg'],['kg','g'],['g','mg']]);let x;do x=R(11,99)*pick([10,100,1])+R(1,9)*1000;while(x%1000===0||x>99999);
   if(Math.random()<.55)return {kind:'num',label:'Schreibe ohne Komma',html:`<p class="big">${komma(x,1000)} ${g} = ? ${k}</p>`,ans:x,unit:k,sol:`${komma(x,1000)} ${g} = ${fmt(x)} ${k} (1 ${g} = 1000 ${k})`};
-  return {kind:'type',label:`Schreibe mit Komma in ${g}, z. B. 2,5`,html:`<p class="big">${fmt(x)} ${k} = ? ${g}</p>`,accept:kommaAccept(komma(x,1000),g),sol:`${fmt(x)} ${k} = ${komma(x,1000)} ${g}`}},
+  return {kind:'type',label:`Schreibe mit Komma in ${g}, z. B. 2,5`,html:`<p class="big">${fmt(x)} ${k} = ? ${g}</p>`,accept:zahlAccept(komma(x,1000),g),sol:`${fmt(x)} ${k} = ${komma(x,1000)} ${g}`}},
  gemischt(){const [g,k]=pick([['kg','g'],['t','kg'],['g','mg']]),a=R(1,25),b=R(1,999);
   return {kind:'num',label:'Schreibe in der kleineren Einheit',html:`<p class="big">${a} ${g} ${b} ${k} = ? ${k}</p>`,ans:a*1000+b,unit:k,sol:`${a} ${g} ${b} ${k} = ${fmt(a*1000)} ${k} + ${b} ${k} = ${fmt(a*1000+b)} ${k}`}},
- rechnen(){const t=R(0,3);
-  if(t===0){const a=R(1,9),b=R(1,9)*100,c=R(11,49)*100,r=a*1000+b+c;return {kind:'num',label:'Rechne in g',html:`<p class="big">${a} kg ${b} g + ${fmt(c)} g = ? g</p>`,ans:r,unit:'g',sol:`${fmt(a*1000+b)} g + ${fmt(c)} g = ${fmt(r)} g`}}
-  if(t===1){const x=R(1,9)*500,y=R(1,x/50-1)*50,r=x-y;return {kind:'num',label:'Rechne in kg',html:`<p class="big">${komma(x,1000)} t − ${y} kg = ? kg</p>`,ans:r,unit:'kg',sol:`${fmt(x)} kg − ${y} kg = ${fmt(r)} kg`}}
-  if(t===2){let a,n;do{a=R(2,9);n=pick([2,4,5,8])}while(a*1000%n);const r=a*1000/n;return {kind:'num',label:'Rechne in g',html:`<p class="big">${a} kg : ${n} = ? g</p>`,ans:r,unit:'g',sol:`${fmt(a*1000)} g : ${n} = ${fmt(r)} g`}}
-  const a=R(1,6),b=R(1,9)*100,n=R(2,7),r=(a*1000+b)*n;return {kind:'num',label:'Rechne in g',html:`<p class="big">${a} kg ${b} g · ${n} = ? g</p>`,ans:r,unit:'g',sol:`${fmt(a*1000+b)} g · ${n} = ${fmt(r)} g`}},
- vergleich(){const [k,g]=pick([['g','kg'],['kg','t'],['mg','g']]),c0=R(11,99)*100,x=Math.random()<.25?c0:c0+pick([-1,1])*pick([1,10,100,500]),c=cmp(x,c0);
-  const rechts=`${komma(c0,1000)} ${g}`;
-  return mc({label:'Setze <, > oder = ein',html:`<p class="big">${fmt(x)} ${k} ${BLOB} ${rechts}</p>`,options:VGL,correct:c,sol:`${fmt(x)} ${k} ${c} ${rechts}, denn ${rechts} = ${fmt(c0)} ${k}`})},
- einheit(){const [s,u]=pick(WGEG);return mc({label:'Welche Einheit passt?',html:`<p>${s} <b>…</b></p>`,options:GU.slice(),correct:u,sol:`${s} ${u}.`})},
- ordnen(){const pool=[];for(let t=0;t<80&&pool.length<4;t++){const mg=R(2,99)*pick([1e3,1e4,1e5,1e6,1e7]);if(!pool.includes(mg))pool.push(mg)}
-  const show=pool.map(mg=>{const u=pick(GU.filter(u=>mg%FG[u]===0&&mg/FG[u]<100000));return [mg,`${fmt(mg/FG[u])} ${u}`]}),s=show.slice().sort((a,b)=>a[0]-b[0]);
-  return {kind:'build',label:'Ordne: Beginne mit dem leichtesten Gewicht',html:'<p>Tipp: Rechne erst alle Gewichte in dieselbe Einheit um.</p>',tiles:shuffle(show.map(x=>x[1])),target:s.map(x=>x[1]).join(' '),sol:s.map(x=>x[1]).join(' < ')}},
+ rechnen(){const t=R(0,3);let s,k,u,w; // w: Ergebnis in der kleineren Einheit k, Antwort in der größeren Einheit u
+  if(t===0){const a=R(1,9),b=R(1,9)*100,c=R(11,49)*100;s=`${a} kg ${b} g + ${fmt(c)} g`;w=a*1000+b+c;k='g';u='kg'}
+  else if(t===1){const x=R(1,9)*500,y=R(1,x/50-1)*50;s=`${komma(x,1000)} t − ${y} kg`;w=x-y;k='kg';u='t'}
+  else if(t===2){let a,n;do{a=R(2,9);n=pick([2,4,5,8])}while(a*1000%n);s=`${a} kg : ${n}`;w=a*1000/n;k='g';u='kg'}
+  else{const a=R(1,6),b=R(1,9)*100,n=R(2,7);s=`${a} kg ${b} g · ${n}`;w=(a*1000+b)*n;k='g';u='kg'}
+  return {kind:'type',label:`Rechne. Gib das Ergebnis in ${u} an, z. B. 6,2`,html:`<p class="big">${s} = ? ${u}</p>`,accept:zahlAccept(komma(w,1000),u),sol:`${s} = ${fmt(w)} ${k} = ${komma(w,1000)} ${u}`}},
+ mischen(){const t=R(0,2);
+  if(t===0){const x=R(11,90)*100,y=R(1,40)*100,r=x+y;return {kind:'num',label:'Rechne in kg',html:`<p class="big">${fmt(x)} kg + ${komma(y,1000)} t = ? kg</p>`,ans:r,unit:'kg',sol:`${komma(y,1000)} t = ${fmt(y)} kg, also ${fmt(x)} kg + ${fmt(y)} kg = ${fmt(r)} kg`}}
+  if(t===1){const a=R(2,9),b=R(1,a*4-1)*250,c=R(1,9)*50,r=a*1000-b+c;return {kind:'num',label:'Rechne in mg',html:`<p class="big">${a} g − ${b} mg + ${c} mg = ? mg</p>`,ans:r,unit:'mg',sol:`${a} g = ${fmt(a*1000)} mg, also ${fmt(a*1000)} − ${b} + ${c} = ${fmt(r)} mg`}}
+  const a=R(2,9),b=R(1,a*10-1)*100,r=a*1000-b;return {kind:'num',label:'Rechne in g',html:`<p class="big">${a} kg − ${fmt(b)} g = ? g</p>`,ans:r,unit:'g',sol:`${a} kg = ${fmt(a*1000)} g, also ${fmt(a*1000)} g − ${fmt(b)} g = ${fmt(r)} g`}},
  sache(){const t=R(0,2);
-  if(t===0){const n=R(2,12)*2;return {kind:'num',label:'Sachaufgabe',html:`<p>Für ein Fest werden <b>${n} Packungen Mehl</b> zu je <b>500 g</b> gekauft. Wie viele kg Mehl sind das?</p>`,ans:n/2,unit:'kg',sol:`${n} · 500 g = ${fmt(n*500)} g = ${n/2} kg`}}
-  if(t===1){const a=R(1,4),b=R(1,9)*100,v=R(2,8)*50;return {kind:'num',label:'Sachaufgabe',html:`<p>Ein Paket wiegt <b>${a} kg ${b} g</b>. Die Verpackung allein wiegt <b>${v} g</b>. Wie viel wiegt der Inhalt?</p>`,ans:a*1000+b-v,unit:'g',sol:`${fmt(a*1000+b)} g − ${v} g = ${fmt(a*1000+b-v)} g`}}
-  let n,p,max;do{n=R(5,12);p=R(30,60);max=R(6,10)*100}while(Math.abs(n*p-max)<20);const ok=n*p<=max;
-  return mc({label:'Sachaufgabe',html:`<p>Ein Aufzug darf höchstens <b>${max} kg</b> tragen. <b>${n} Kinder</b> wollen zusammen fahren. Jedes Kind wiegt <b>${p} kg</b>. Dürfen alle zusammen fahren?</p>`,options:['Ja','Nein'],correct:ok?'Ja':'Nein',sol:`${n} · ${p} kg = ${n*p} kg, das ist ${ok?'weniger':'mehr'} als ${max} kg.`})}
+  if(t===0){const p=pick([250,500]),n=R(3,30),x=n*p;return {kind:'num',label:'Sachaufgabe',html:`<p>Eine Familie isst im Jahr etwa <b>${komma(x,1000)} kg Reis</b>. Reis gibt es in Packungen zu <b>${p} g</b>. Wie viele Packungen sind das?</p>`,ans:n,unit:'Packungen',sol:`${komma(x,1000)} kg = ${fmt(x)} g, ${fmt(x)} g : ${p} g = ${n}`}}
+  if(t===1){const s=pick([2,5]),k=R(2,9),g=pick([100,125,200,250]),n=k*s*1000/g;return {kind:'num',label:'Sachaufgabe',html:`<p>In einer Jugendherberge essen <b>${n} Gäste</b> je <b>${g} g Nudeln</b>. Nudeln gibt es in Säcken zu <b>${s} kg</b>. Wie viele Säcke werden gebraucht?</p>`,ans:k,unit:'Säcke',sol:`${n} · ${g} g = ${fmt(n*g)} g = ${n*g/1000} kg, ${n*g/1000} kg : ${s} kg = ${k}`}}
+  const n=R(2,12)*2;return {kind:'num',label:'Sachaufgabe',html:`<p>Für ein Fest werden <b>${n} Packungen Mehl</b> zu je <b>500 g</b> gekauft. Wie viele kg Mehl sind das?</p>`,ans:n/2,unit:'kg',sol:`${n} · 500 g = ${fmt(n*500)} g = ${n/2} kg`}}
 };
 
-/* ---------- KlaPS-Insel: Terme berechnen ---------- */
+/* ---------- KlaPS-Insel: Terme berechnen (Buch S. 88 Nr. 11, S. 90 Nr. 22) ---------- */
 const KT=[
  ()=>`${R(5,90)} + ${R(2,12)} · ${R(2,12)}`,
  ()=>`${R(60,150)} − ${R(2,9)} · ${R(2,9)}`,
@@ -164,54 +175,25 @@ const KT=[
  ()=>{const b=R(2,9);return `${b*R(2,12)} : ${b} + ${R(2,9)} · ${R(2,9)}`},
  ()=>`${R(40,120)} − (${R(2,20)} + ${R(2,20)}) : ${R(2,6)}`,
  ()=>`[(${R(2,15)} + ${R(2,15)}) · ${R(2,6)} − ${R(2,20)}] : ${R(2,5)}`,
+ ()=>`(${R(3,9)} · ${R(3,9)} − [${R(2,9)} + ${R(2,9)}]) · ${R(2,4)} − (${R(2,9)} + ${R(2,9)})`,
  ()=>`${R(2,9)} · ${R(2,9)} + ${R(2,9)} · ${R(2,9)}`,
  ()=>`${R(80,200)} − ${R(2,40)} − ${R(2,40)}`,
- ()=>`${R(2,12)} · ${R(2,9)} − ${R(2,9)} · ${R(2,5)}`,
  ()=>`${R(100,300)} − [${R(2,9)} · (${R(2,12)} + ${R(2,12)})]`
 ];
-const ZTF=[ // Terme, bei denen die erste Rechnung eindeutig ist
- ()=>`${R(5,50)} + ${R(2,9)} · ${R(2,9)}`,
- ()=>`${R(60,99)} − ${R(2,9)} · ${R(2,9)} + ${R(2,20)}`,
- ()=>`(${R(2,20)} + ${R(2,20)}) · ${R(2,9)}`,
- ()=>`${R(2,9)} · (${R(20,60)} − ${R(2,19)}) + ${R(2,20)}`,
- ()=>`${R(80,150)} − ${R(2,9)} · (${R(2,9)} + ${R(2,9)})`,
- ()=>{const b=R(2,9);return `${R(5,40)} + ${b*R(2,9)} : ${b}`},
- ()=>`[${R(2,9)} + ${R(2,9)} · ${R(2,9)}] · ${R(2,5)}`
-];
 const term=(L,max=999)=>{for(;;){const s=pick(L)();try{const r=rechne(s);if(r.v<=max)return [s,r]}catch(e){}}};
-const NAME={'+':['die','Summe'],'−':['die','Differenz'],'·':['das','Produkt'],':':['der','Quotient']};
 const KL={
  rechnen(){const [s,r]=term(KT);return {kind:'num',label:'Berechne den Term (KlaPS: Klammer vor Punkt vor Strich)',html:`<p class="big">${s}</p>`,ans:r.v,sol:r.sol}},
- zuerst(){const [s,r]=term(ZTF),t=tk(s).filter(x=>!'()[]'.includes(x)),o=[];
-  for(let i=1;i<t.length-1;i++)if('+−·:'.includes(t[i]))o.push(`${t[i-1]} ${t[i]} ${t[i+1]}`);
-  return mc({label:'Was rechnest du zuerst?',html:`<p class="big">${s}</p>`,options:shuffle(uniq(o)),correct:r.first,sol:`Zuerst ${r.first}: ${r.sol}`})},
- fehler(){const t=R(0,3);let s,falsch,tip;
-  if(t===0){const a=R(2,20),b=R(2,9),c=R(2,9);s=`${a} + ${b} · ${c}`;falsch=`${s} = ${a+b} · ${c} = ${(a+b)*c}`;tip='Punkt vor Strich'}
-  else if(t===1){const a=R(2,9),b=R(5,30),c=R(2,9);s=`${a} · (${b} + ${c})`;falsch=`${s} = ${a*b} + ${c} = ${a*b+c}`;tip='Die Klammer wird zuerst berechnet'}
-  else if(t===2){const a=R(50,99),b=R(2,20),c=R(2,20);s=`${a} − (${b} + ${c})`;falsch=`${s} = ${a-b} + ${c} = ${a-b+c}`;tip='Die Klammer wird zuerst berechnet'}
-  else{const b=R(2,9),c=R(2,9),a=R(b+1,40);s=`${a} − ${b} · ${c}`;if(a<b*c)return KL.fehler();falsch=`${s} = ${a-b} · ${c} = ${(a-b)*c}`;tip='Punkt vor Strich'}
-  const r=rechne(s);return {kind:'num',label:'Finde den Fehler',html:`<p>Hier wurde falsch gerechnet:</p><p class="big">${falsch}</p><p>Wie heißt das richtige Ergebnis?</p>`,ans:r.v,sol:`${tip}: ${r.sol}`}},
- klammer(){for(;;){const n=[R(2,12),R(2,12),R(2,12),R(2,12)];if(new Set(n).size<4)continue;const o=[pick(['+','·']),pick(['+','−','·']),pick(['+','−'])];
+ ohne(){for(;;){const [s]=term(KT.filter(f=>/[(\[]/.test(f()))),o=s.replace(/[()\[\]]/g,'');if(!ok0(o))continue;const r=rechne(o);if(r.v===rechne(s).v)continue;
+   return {kind:'num',label:'Klammern weglassen',html:`<p class="big">${s}</p><p>Lass alle Klammern weg. Welchen Wert hat der neue Term?</p>`,ans:r.v,sol:`Ohne Klammern: ${r.sol}`}}},
+ vergleichen(){for(;;){const n=[R(2,12),R(2,12),R(2,12),R(2,12)];if(new Set(n).size<4)continue;const o=[pick(['+','·']),pick(['+','−','·']),pick(['+','−'])];
    const base=`${n[0]} ${o[0]} ${n[1]} ${o[1]} ${n[2]} ${o[2]} ${n[3]}`,w=base.split(' ');
-   const pl=[[0,2],[2,4],[4,6],[0,4],[2,6]].map(([a,b])=>[...w.slice(0,a),'('+w[a],...w.slice(a+1,b),w[b]+')',...w.slice(b+1)].join(' ')).concat([base]).filter(ok0);
-   const v=pl.map(p=>rechne(p).v),one=pl.filter((p,i)=>p!==base&&v.filter(x=>x===v[i]).length===1);if(!one.length)continue;
-   const c=pick(one),cv=rechne(c).v,other=shuffle(pl.filter(p=>p!==c)),opt=[];for(const p of other)if(!opt.some(q=>rechne(q).v===rechne(p).v)&&rechne(p).v!==cv)opt.push(p);
-   if(opt.length<2)continue;
-   return mc({label:'Klammern setzen',html:`<p>Ohne Klammern: <b>${base}</b></p><p>Welcher Term hat den Wert <b>${cv}</b>?</p>`,options:shuffle([c,...opt.slice(0,3)]),correct:c,sol:rechne(c).sol})}},
- art(){const [s,r]=term(KT),[a,nm]=NAME[r.last];
-  return mc({label:'Wie heißt der Term?',html:`<p class="big">${s}</p><p>Was wird zuletzt gerechnet? Danach ist der ganze Term …</p>`,options:['eine Summe','eine Differenz','ein Produkt','ein Quotient'],correct:(a==='die'?'eine ':'ein ')+nm,sol:`Zuletzt wird ${r.last==='+'?'addiert':r.last==='−'?'subtrahiert':r.last==='·'?'multipliziert':'dividiert'}, also ist der Term ${a==='die'?'eine':'ein'} ${nm}: ${r.sol}`})}
+   const pl=[[0,2],[2,4],[4,6],[0,4],[2,6]].map(([a,b])=>[...w.slice(0,a),'('+w[a],...w.slice(a+1,b),w[b]+')',...w.slice(b+1)].join(' ')).concat([base]).filter(ok0),opt=[];
+   for(const p of shuffle(pl))if(!opt.some(q=>rechne(q).v===rechne(p).v))opt.push(p);
+   if(opt.length<3)continue;const zeig4=opt.slice(0,4),v=zeig4.map(p=>rechne(p).v),gross=Math.random()<.5,c=zeig4[v.indexOf(gross?Math.max(...v):Math.min(...v))];
+   return mc({label:'Berechne und vergleiche',html:`<p>Welcher Term hat den <b>${gross?'größten':'kleinsten'}</b> Wert?</p>`,options:zeig4,correct:c,sol:zeig4.map(p=>`${p} = ${rechne(p).v}`).join('; ')})}}
 };
 
-/* ---------- Term-Insel: Terme aufstellen ---------- */
-const WT=[ // [Text, richtiger Term, ähnliche falsche Terme]
- ()=>{const a=R(2,12),b=R(2,12),x=R(2,50);return [`Addiere ${x} zum Produkt aus ${a} und ${b}.`,`${a} · ${b} + ${x}`,[`${a} · (${b} + ${x})`,`(${a} + ${x}) · ${b}`,`${a} + ${b} · ${x}`]]},
- ()=>{const a=R(2,20),b=R(2,20),c=R(2,9);return [`Multipliziere die Summe aus ${a} und ${b} mit ${c}.`,`(${a} + ${b}) · ${c}`,[`${a} + ${b} · ${c}`,`${a} · ${c} + ${b}`,`${a} · ${b} + ${c}`]]},
- ()=>{const a=R(60,99),b=R(5,30),x=R(2,20);return [`Subtrahiere ${x} von der Differenz aus ${a} und ${b}.`,`${a} − ${b} − ${x}`,[`${a} − (${b} − ${x})`,`${a} − ${b} + ${x}`,`${a} + ${b} − ${x}`]]},
- ()=>{const c=R(2,9),a=c*R(2,9),b=R(2,9);return [`Dividiere das Produkt aus ${a} und ${b} durch ${c}.`,`${a} · ${b} : ${c}`,[`${a} · ${c} : ${b}`,`${a} · (${b} + ${c})`,`${a} : ${c} + ${b}`]]},
- ()=>{const b=R(2,9),a=b*R(2,12),x=R(2,30);return [`Addiere ${x} zum Quotienten aus ${a} und ${b}.`,`${a} : ${b} + ${x}`,[`${a} : (${b} + ${x})`,`${a} · ${b} + ${x}`,`${a} + ${x} : ${b}`]]},
- ()=>{const b=R(2,9),c=R(2,9),a=b*c+R(5,60);return [`Subtrahiere das Produkt aus ${b} und ${c} von ${a}.`,`${a} − ${b} · ${c}`,[`(${a} − ${b}) · ${c}`,`${a} − ${b} + ${c}`,`${a} · ${b} − ${c}`]]},
- ()=>{const a=R(2,9),b=R(20,60),c=R(2,19);return [`Multipliziere ${a} mit der Differenz aus ${b} und ${c}.`,`${a} · (${b} − ${c})`,[`${a} · ${b} − ${c}`,`${a} + ${b} − ${c}`,`${a} · ${b} + ${c}`]]}
-];
+/* ---------- Term-Insel: Terme aufstellen (Buch S. 88 Nr. 8 und 10, S. 90 Nr. 19, 20, 23) ---------- */
 const ST=[ // [Geschichte, Term, Einheit, falsche Terme]
  ()=>{const x=R(3,6)*10,n=R(2,5),p=R(2,6);return n*p<x&&[`Ben hat ${x} €. Er kauft ${n} Bücher zu je ${p} €. Wie viel Geld hat er danach noch?`,`${x} − ${n} · ${p}`,'€',[`(${x} − ${n}) · ${p}`,`${x} − ${n} + ${p}`,`${x} + ${n} · ${p}`]]},
  ()=>{const r=R(6,15),s=R(8,20),p=R(10,60);return [`Ein Kinosaal hat ${r} Reihen mit je ${s} Plätzen. ${p} Plätze sind schon verkauft. Wie viele Plätze sind noch frei?`,`${r} · ${s} − ${p}`,'Plätze',[`${r} · (${s} − ${p})`,`${r} + ${s} − ${p}`,`${r} · ${s} + ${p}`]]},
@@ -219,34 +201,33 @@ const ST=[ // [Geschichte, Term, Einheit, falsche Terme]
  ()=>{const a=R(3,8),b=R(6,12),c=R(2,15);return [`Mia kauft ${a} Päckchen mit je ${b} Stickern. ${c} Sticker verschenkt sie. Wie viele Sticker behält sie?`,`${a} · ${b} − ${c}`,'Sticker',[`${a} · (${b} − ${c})`,`${a} + ${b} − ${c}`,`${a} · ${b} + ${c}`]]},
  ()=>{const k=pick([6,8,10,12]),x=k*R(5,15),z=R(2,9);return [`Auf einem Hof werden ${x} Kürbisse in Kisten zu je ${k} Stück gepackt. Im Lager stehen schon ${z} volle Kisten. Wie viele volle Kisten sind es dann?`,`${x} : ${k} + ${z}`,'Kisten',[`${x} : (${k} + ${z})`,`${x} · ${k} + ${z}`,`${x} − ${k} + ${z}`]]},
  ()=>{const k=pick([3,4,5,6]),p=R(6,12),n=k*R(1,3);return [`Für einen Spieleabend bestellen ${k} Kinder ${n} Pizzen zu je ${p} €. Sie teilen die Kosten gerecht. Wie viel zahlt jedes Kind?`,`${n} · ${p} : ${k}`,'€',[`${n} + ${p} : ${k}`,`${n} · ${p} · ${k}`,`${p} : ${k} + ${n}`]]},
- ()=>{const r=R(3,6),b=R(12,25),n=R(5,20);return [`Ein Regal hat ${r} Bretter. Auf jedem stehen ${b} Bücher. Ben stellt noch ${n} Bücher dazu. Wie viele Bücher stehen dann im Regal?`,`${r} · ${b} + ${n}`,'Bücher',[`${r} · (${b} + ${n})`,`${r} + ${b} + ${n}`,`(${r} + ${n}) · ${b}`]]}
+ ()=>{const r=R(3,6),b=R(12,25),n=R(5,20);return [`Ein Regal hat ${r} Bretter. Auf jedem stehen ${b} Bücher. Ben stellt noch ${n} Bücher dazu. Wie viele Bücher stehen dann im Regal?`,`${r} · ${b} + ${n}`,'Bücher',[`${r} · (${b} + ${n})`,`${r} + ${b} + ${n}`,`(${r} + ${n}) · ${b}`]]},
+ ()=>{const [a,b,c]=[R(22,30),R(22,30),R(22,30)],k=R(2,3),l=R(5,20);return [`Für ein Schulfest backen drei Klassen Muffins. In der 5a sind ${a} Kinder, in der 5b ${b} und in der 5c ${c}. Jedes Kind backt ${k} Muffins, die Lehrkräfte backen zusammen noch ${l}. Wie viele Muffins gibt es?`,`(${a} + ${b} + ${c}) · ${k} + ${l}`,'Muffins',[`${a} + ${b} + ${c} · ${k} + ${l}`,`(${a} + ${b} + ${c}) · (${k} + ${l})`,`${a} + ${b} + ${c} + ${k} + ${l}`]]}
 ];
 const fall=L=>{for(;;){const f=pick(L)();if(!f||!ok0(f[1]))continue;const o=termWahl(f[1],f[f.length-1]);if(o)return [f,o]}};
+const KURS=[['den Schwimmkurs','Monat'],['die Musikschule','Monat'],['den Sportverein','Monat']];
 const TE={
- worte(){const [[s,c],o]=fall(WT);return mc({label:'Welcher Term passt zum Text?',html:`<p>${s}</p>`,options:o,correct:c,sol:rechne(c).sol})},
- berechnen(){const [[s,c]]=fall(WT),r=rechne(c);return {kind:'num',label:'Stelle den Term auf und berechne ihn',html:`<p>${s}</p>`,ans:r.v,sol:r.sol}},
  sache(){const [[s,c],o]=fall(ST);return mc({label:'Welcher Term passt zur Sachaufgabe?',html:`<p>${s}</p>`,options:o,correct:c,sol:rechne(c).sol})},
- loesen(){const [[s,c,u]]=fall(ST),r=rechne(c);return {kind:'num',label:'Stelle einen Term auf und rechne',html:`<p>${s}</p>`,ans:r.v,unit:u,sol:`${r.sol} ${u}`}}
+ loesen(){const [[s,c,u]]=fall(ST),r=rechne(c);return {kind:'num',label:'Stelle einen Term auf und rechne',html:`<p>${s}</p>`,ans:r.v,unit:u,sol:`${r.sol} ${u}`}},
+ angebot(){for(;;){const [k]=pick(KURS),x=R(2,8)*10,y=R(10,30),z=y+R(2,8),m=R(3,12),A=x+m*y,B=m*z;if(Math.abs(A-B)<5)continue;
+   return mc({label:'Vergleiche die Angebote mit Termen',html:`<p>Für ${k} gibt es zwei Angebote:</p><p><b>Angebot A:</b> einmalig ${x} € Anmeldung, dann ${y} € pro Monat.</p><p><b>Angebot B:</b> keine Anmeldung, ${z} € pro Monat.</p><p>Welches Angebot ist für <b>${m} Monate</b> günstiger?</p>`,
+     options:['Angebot A','Angebot B'],correct:A<B?'Angebot A':'Angebot B',sol:`A: ${x} + ${m} · ${y} = ${A} €, B: ${m} · ${z} = ${B} €`})}},
+ raten(){const n=pick([6,10,12,18,24]),r=R(4,12)*5,p=n*r-R(2,12)*5,dinge=pick(['ein Fahrrad','ein Fernseher','ein Tablet']);
+  return {kind:'num',label:'Stelle einen Term auf und rechne',html:`<p>${dinge[0].toUpperCase()+dinge.slice(1)} kostet bei Barzahlung <b>${p} €</b>. Bei Ratenzahlung zahlt man <b>${n} Monatsraten zu je ${r} €</b>. Wie viel Geld spart man, wenn man bar bezahlt?</p>`,
+   ans:n*r-p,unit:'€',sol:`${n} · ${r} − ${p} = ${n*r} − ${p} = ${n*r-p} €`}}
 };
 
-/* ---------- Gesetze-Insel ---------- */
-const GESETZ=['Kommutativgesetz','Assoziativgesetz','Distributivgesetz'];
-const GW=[
- ()=>{const [a,b]=shuffle([R(12,99),R(12,99)]);return a!==b&&[`${a} + ${b} = ${b} + ${a}`,0]},
- ()=>{const [a,b]=[R(3,25),R(3,25)];return a!==b&&[`${a} · ${b} = ${b} · ${a}`,0]},
- ()=>{const [a,b,c]=[R(12,99),R(12,99),R(12,99)];return b!==c&&[`${a} + ${b} + ${c} = ${a} + ${c} + ${b}`,0]},
- ()=>{const [a,b,c]=[R(12,99),R(12,99),R(12,99)];return [`(${a} + ${b}) + ${c} = ${a} + (${b} + ${c})`,1]},
- ()=>{const [a,b,c]=[R(2,25),R(2,25),R(2,25)];return [`(${a} · ${b}) · ${c} = ${a} · (${b} · ${c})`,1]},
- ()=>{const [a,b,c]=[R(2,9),R(10,90),R(2,9)];return [`${a} · (${b} + ${c}) = ${a} · ${b} + ${a} · ${c}`,2]},
- ()=>{const [a,b]=[R(2,9),R(20,90)],c=R(2,b-1);return [`${a} · ${b} − ${a} · ${c} = ${a} · (${b} − ${c})`,2]}
-];
+/* ---------- Gesetze-Insel (Buch S. 92 bis 96) ---------- */
 const GT=[ // [Term, geschickter Weg]
  ()=>{const a=R(11,89),b=100-a,c=R(12,99);return [`${a} + ${c} + ${b}`,`${a} + ${b} + ${c} = 100 + ${c} = ${100+c}`]},
  ()=>{const a=R(110,190),b=200-a,c=R(12,99);return [`${c} + ${a} + ${b}`,`${a} + ${b} + ${c} = 200 + ${c} = ${200+c}`]},
  ()=>{const [x,y]=pick([[25,4],[125,8],[50,2],[20,5],[250,4]]),m=R(3,39);return [`${x} · ${m} · ${y}`,`${x} · ${y} · ${m} = ${x*y} · ${m} = ${fmt(x*y*m)}`]},
+ ()=>{const a=R(11,89),b=100-a,x=R(5,40),c=R(2,9);return [`(${a} + ${x} + ${b}) · ${c}`,`(${a} + ${b} + ${x}) · ${c} = ${100+x} · ${c} = ${(100+x)*c}`]},
  ()=>{const a=R(3,19),b=R(11,89),c=100-b;return [`${a} · ${b} + ${a} · ${c}`,`${a} · (${b} + ${c}) = ${a} · 100 = ${a*100}`]},
  ()=>{const a=R(3,9),k=R(1,3),m=pick([-1,1]),b=100+m*k;return [`${a} · ${b}`,`${a} · ${b} = ${a} · 100 ${m<0?'−':'+'} ${a} · ${k} = ${a*100} ${m<0?'−':'+'} ${a*k} = ${a*b}`]},
- ()=>{const a=R(3,19),b=R(110,190),c=b-100;return [`${a} · ${b} − ${a} · ${c}`,`${a} · (${b} − ${c}) = ${a} · 100 = ${a*100}`]}
+ ()=>{const x=R(12,60),b=pick([98,99,101,102,198,199,201,202]),h=Math.round(b/100)*100,k=b-h;return [`${x} · ${b}`,`${x} · (${h} ${k<0?'−':'+'} ${Math.abs(k)}) = ${x} · ${h} ${k<0?'−':'+'} ${x} · ${Math.abs(k)} = ${fmt(x*h)} ${k<0?'−':'+'} ${x*Math.abs(k)} = ${fmt(x*b)}`]},
+ ()=>{const a=R(3,19),b=R(110,190),c=b-100;return [`${a} · ${b} − ${a} · ${c}`,`${a} · (${b} − ${c}) = ${a} · 100 = ${a*100}`]},
+ ()=>{const a=R(11,40),b=R(2,30),c=R(2,9);return [`(${a} + ${b}) · ${c} − ${c} · ${a}`,`${a} · ${c} + ${b} · ${c} − ${c} · ${a} = ${b} · ${c} = ${b*c}`]}
 ];
 const AT=[ // [Term, gleichwertiger Term, falsche Terme]
  ()=>{const [a,b,c]=[R(2,9),R(10,60),R(2,9)];return [`${a} · (${b} + ${c})`,`${a} · ${b} + ${a} · ${c}`,[`${a} · ${b} + ${c}`,`${a} + ${b} · ${c}`,`${a} · ${b} · ${c}`]]},
@@ -254,37 +235,31 @@ const AT=[ // [Term, gleichwertiger Term, falsche Terme]
  ()=>{const [a,b]=[R(2,9),R(30,90)],c=R(2,20);return [`(${b} − ${c}) · ${a}`,`${b} · ${a} − ${c} · ${a}`,[`${b} − ${c} · ${a}`,`${b} · ${a} − ${c}`,`${b} · ${c} − ${a}`]]},
  ()=>{const [a,b]=[R(2,9),R(30,90)],c=R(2,20);return [`${a} · ${b} − ${a} · ${c}`,`${a} · (${b} − ${c})`,[`${a} · ${b} − ${c}`,`${a} · (${b} + ${c})`]]}
 ];
-const SAETZE=[['Bei der Addition darf man die Summanden vertauschen.',1],['Bei der Multiplikation darf man die Faktoren vertauschen.',1],['Bei der Subtraktion darf man die beiden Zahlen vertauschen.',0],['Bei der Division darf man die beiden Zahlen vertauschen.',0],
- ['In einer Aufgabe nur mit Plus darf man Klammern beliebig setzen.',1],['In einer Aufgabe nur mit Mal darf man Klammern beliebig setzen.',1],['In einer Aufgabe nur mit Minus darf man Klammern beliebig setzen.',0],['In einer Aufgabe nur mit Geteilt darf man Klammern beliebig setzen.',0],
- ['Beim Ausmultiplizieren wird jeder Summand in der Klammer mit dem Faktor multipliziert.',1],['Beim Ausmultiplizieren wird nur der erste Summand in der Klammer multipliziert.',0]];
-const GLEICH=[
- ()=>{const [a,b,c]=[R(60,99),R(5,30),R(2,20)];return `${a} − ${b} − ${c} = ${a} − (${b} − ${c})`},
- ()=>{const [a,b,c]=[R(12,99),R(12,99),R(12,99)];return `${a} + ${b} + ${c} = ${a} + (${b} + ${c})`},
- ()=>{const [a,b,c]=[R(2,9),R(10,60),R(2,9)];return `${a} · (${b} + ${c}) = ${a} · ${b} + ${c}`},
- ()=>{const [a,b,c]=[R(2,9),R(2,25),R(2,9)];return `${a} · ${b} · ${c} = ${c} · ${a} · ${b}`},
- ()=>{const [a,b]=[R(2,9),R(30,90)],c=R(2,20);return `${a} · (${b} − ${c}) = ${a} · ${b} − ${a} · ${c}`},
- ()=>{const z=R(2,4),y=z*R(2,4),x=y*z*R(2,5);return `${x} : ${y} : ${z} = ${x} : (${y} : ${z})`}
+const BT=[ // [Text, Term, geschickter Weg]
+ ()=>{const a=R(110,480),b=R(11,89),c=100-b;return [`Addiere die Summe der Zahlen ${a} und ${b} zur Zahl ${c}.`,`${a} + ${b} + ${c}`,`${a} + (${b} + ${c}) = ${a} + 100 = ${a+100}`]},
+ ()=>{const m=R(3,39);return [`Multipliziere das Produkt aus 25 und ${m} mit 4.`,`25 · ${m} · 4`,`(25 · 4) · ${m} = 100 · ${m} = ${100*m}`]},
+ ()=>{const m=R(3,39);return [`Multipliziere 8 mit dem Produkt aus 125 und ${m}.`,`8 · 125 · ${m}`,`(8 · 125) · ${m} = 1000 · ${m} = ${fmt(1000*m)}`]},
+ ()=>{const a=R(11,89),b=R(20,99),c=100-a;return [`Addiere ${a} zur Summe von ${b} und ${c}.`,`${b} + ${c} + ${a}`,`${b} + (${c} + ${a}) = ${b} + 100 = ${b+100}`]},
+ ()=>{const a=R(21,79),b=R(21,79),c=100-a,d=100-b;return [`Eine Klasse sammelt an vier Tagen Pfandflaschen: ${a}, ${b}, ${c} und ${d} Flaschen. Wie viele Flaschen sind es zusammen?`,`${a} + ${b} + ${c} + ${d}`,`(${a} + ${c}) + (${b} + ${d}) = 100 + 100 = 200`]}
 ];
 const GS={
- welches(){let g;do g=pick(GW)();while(!g);return mc({label:'Welches Rechengesetz wurde benutzt?',html:`<p class="big">${g[0]}</p>`,options:GESETZ.slice(),correct:GESETZ[g[1]],
-   sol:`${GESETZ[g[1]]}: ${['Zahlen werden vertauscht','Klammern werden anders gesetzt','ein Faktor wird auf die Summanden in der Klammer verteilt'][g[1]]}.`})},
  geschickt(){const [s,w]=pick(GT)();return {kind:'num',label:'Rechne geschickt',html:`<p class="big">${s}</p>`,ans:wert(s),sol:w}},
  umformen(){let f,o;do{f=pick(AT)();o=termWahl(f[1],f[2])}while(!o);
-  return mc({label:'Welcher Term hat denselben Wert? (ausmultiplizieren oder ausklammern)',html:`<p class="big">${f[0]}</p>`,options:o,correct:f[1],sol:`${f[0]} = ${f[1]} = ${wert(f[0])} (Distributivgesetz)`})},
- stimmt(){if(Math.random()<.5){const [s,t]=pick(SAETZE);return mc({label:'Stimmt das?',html:`<p>${s}</p>`,options:['Stimmt','Stimmt nicht'],correct:t?'Stimmt':'Stimmt nicht',sol:t?'Stimmt.':'Stimmt nicht.'})}
-  const s=pick(GLEICH)(),[l,r]=s.split(' = '),vl=wert(l),vr=wert(r),t=vl===vr;
-  return mc({label:'Stimmt die Gleichung?',html:`<p class="big">${s}</p>`,options:['Stimmt','Stimmt nicht'],correct:t?'Stimmt':'Stimmt nicht',sol:`${t?'Stimmt':'Stimmt nicht'}: links ${vl}, rechts ${vr}.`})},
+  return mc({label:'Multipliziere aus oder klammere aus: Welcher Term hat denselben Wert?',html:`<p class="big">${f[0]}</p>`,options:o,correct:f[1],sol:`${f[0]} = ${f[1]} = ${wert(f[0])} (Distributivgesetz)`})},
+ beschrieben(){const [t,s,w]=pick(BT)();return {kind:'num',label:'Schreibe den Term auf und rechne geschickt',html:`<p>${t}</p>`,ans:wert(s),sol:`${s} = ${w}`}},
+ luecke(){const [a,b,c]=[R(3,19),R(11,60),R(11,60)];if(b===c)return GS.luecke();const t=R(0,2);
+  const [s,x]=t===0?[`${a} · ${b} + ${a} · ${c} = ${BLOB} · (${b} + ${c})`,a]:t===1?[`${a} · (${b} + ${c}) = ${a} · ${b} + ${a} · ${BLOB}`,c]:[`${a} · ${Math.max(b,c)} − ${a} · ${Math.min(b,c)} = ${a} · (${BLOB} − ${Math.min(b,c)})`,Math.max(b,c)];
+  return {kind:'num',label:'Welche Zahl gehört unter den Klecks?',html:`<p class="big">${s}</p>`,ans:x,sol:`${x} (Distributivgesetz)`}},
  fehler(){const t=R(0,2);let s,f,tip;
   if(t===0){const [a,b,c]=[R(2,9),R(10,60),R(2,9)];s=`${a} · (${b} + ${c})`;f=`${s} = ${a} · ${b} + ${c} = ${a*b+c}`;tip=`Beide Summanden mit ${a} malnehmen (${a} · ${b} + ${a} · ${c})`}
-  else if(t===1){const [a,b,c]=[R(60,99),R(10,30),R(2,9)];s=`${a} − ${b} − ${c}`;f=`${s} = ${a} − (${b} − ${c}) = ${a-(b-c)}`;tip='Bei Minus darf man nicht einfach Klammern setzen, man rechnet von links nach rechts'}
-  else{const z=R(2,4),y=z*R(2,4),x=y*z*R(2,5);s=`${x} : ${y} : ${z}`;f=`${s} = ${x} : (${y} : ${z}) = ${x/(y/z)}`;tip='Bei Geteilt darf man nicht einfach Klammern setzen, man rechnet von links nach rechts'}
-  const r=rechne(s);return {kind:'num',label:'Finde den Fehler',html:`<p>Hier wurde ein Rechengesetz falsch benutzt:</p><p class="big">${f}</p><p>Wie heißt das richtige Ergebnis?</p>`,ans:r.v,sol:`${tip}: ${r.sol}`}}
+  else if(t===1){const [a,b,c,d]=[R(2,5),R(2,4),R(10,30),R(10,30)];s=`${a} · ${b} · (${c} + ${d})`;f=`${s} = ${a} · ${c} + ${a} · ${d} = ${a*(c+d)}`;tip=`Der Faktor ${b} wurde vergessen`}
+  else{const [a,b,c]=[R(30,90),R(2,20),R(2,9)];s=`(${a} − ${b}) · ${c}`;f=`${s} = ${a} · ${c} − ${b} = ${a*c-b}`;tip=`Beide Zahlen in der Klammer mit ${c} malnehmen (${a} · ${c} − ${b} · ${c})`}
+  const r=rechne(s);return {kind:'num',label:'Finde den Fehler',html:`<p>Hier wurde falsch umgeformt:</p><p class="big">${f}</p><p>Wie heißt das richtige Ergebnis?</p>`,ans:r.v,sol:`${tip}: ${r.sol}`}}
 };
 
-/* ---------- Potenz-Insel ---------- */
+/* ---------- Potenz-Insel (Buch S. 98 und 99) ---------- */
 const pot=()=>{let b,n;do{b=R(2,12);n=R(2,b<=3?8:b<=5?5:b<=10?4:3)}while(b===n||b*n===8);return [b,n]}; // nie 2⁴/4²: gleicher Wert, zwei passende Antworten
 const malKette=(b,n)=>Array(n).fill(b).join(' · ');
-const ZEHN=[['hundert',2],['tausend',3],['zehntausend',4],['hunderttausend',5],['eine Million',6],['eine Milliarde',9],['eine Billion',12]];
 const PT=[
  ()=>`${R(2,30)} + ${R(2,9)} · ${R(2,6)}²`,
  ()=>`${R(2,9)} · ${R(2,9)}² − ${R(2,40)}`,
@@ -293,30 +268,28 @@ const PT=[
  ()=>{const [b,n]=pot();return `${R(2,9)} · ${b}${sup(n)}`},
  ()=>`${R(6,12)}² − ${R(2,5)}²`,
  ()=>`(${R(2,5)} · ${R(2,4)})²`,
- ()=>`${R(2,4)}${sup(R(2,4))} + ${R(2,4)}${sup(R(2,4))}`
+ ()=>`${R(2,4)}${sup(R(2,4))} + ${R(2,4)}${sup(R(2,4))}`,
+ ()=>`${R(2,5)}${sup(R(2,4))} − ${R(2,5)}${sup(R(2,4))}`,
+ ()=>`${R(2,9)} · ${R(2,5)}² − ${R(2,3)}³ + ${R(2,9)}`,
+ ()=>`${R(2,4)} · [${R(5,10)}² − (${R(2,5)}² + ${R(2,9)})]`
 ];
 const PO={
- teile(){const [b,n]=pot(),w=pick(['b','n','p']),html=w==='b'?`<b>${b}</b>${sup(n)}`:w==='n'?`${b}<b>${sup(n)}</b>`:`<b>${b}${sup(n)}</b>`;
-  const c={b:'Grundzahl',n:'Hochzahl',p:'Potenz'}[w];
-  return mc({label:'Fachwörter bei Potenzen',html:`<p class="big">${html} = ${fmt(b**n)}</p><p>${w==='p'?'Wie heißt der ganze fette Ausdruck?':'Wie heißt die fette Zahl?'}</p>`,options:['Grundzahl','Hochzahl','Potenz','Faktor'],correct:c,
-   sol:`${b}${sup(n)} ist eine Potenz: ${b} ist die Grundzahl, ${n} die Hochzahl (${b}${sup(n)} = ${malKette(b,n)})`})},
  produkt(){const [b,n]=pot(),c=malKette(b,n);
   return mc({label:'Schreibe die Potenz als Produkt',html:`<p class="big">${b}${sup(n)}</p>`,options:shuffle(uniq([c,`${b} · ${n}`,malKette(n,b),Array(n).fill(b).join(' + ')])),correct:c,sol:`${b}${sup(n)} = ${c} = ${fmt(b**n)}`})},
- kurz(){const [b,n]=pot(),c=`${b}${sup(n)}`;
-  return mc({label:'Schreibe kürzer als Potenz',html:`<p class="big">${malKette(b,n)}</p>`,options:shuffle(uniq([c,`${n}${sup(b)}`,`${b}${sup(n+1)}`,`${b} · ${n}`])),correct:c,sol:`${malKette(b,n)} = ${c}: ${n}-mal die ${b}`})},
+ kurz(){if(Math.random()<.5){const [b,n]=pot(),c=`${b}${sup(n)}`;
+   return mc({label:'Schreibe kürzer als Potenz',html:`<p class="big">${malKette(b,n)}</p>`,options:shuffle(uniq([c,`${n}${sup(b)}`,`${b}${sup(n+1)}`,`${b} · ${n}`])),correct:c,sol:`${malKette(b,n)} = ${c}: ${n}-mal die ${b}`})}
+  for(;;){const [a,b]=shuffle([2,3,5,7,11]).slice(0,2),m=R(2,4),n=R(2,4),f=shuffle([...Array(m).fill(a),...Array(n).fill(b)]).join(' · '),c=`${a}${sup(m)} · ${b}${sup(n)}`;
+   const o=shuffle(uniq([c,`${a}${sup(n)} · ${b}${sup(m)}`,`${a+b}${sup(m+n)}`,`${a*b}${sup(m+n)}`,`${a}${sup(m+n)}`]).filter(x=>x===c||wert(x)!==wert(c))).slice(0,4);
+   if(o.length<3||!o.includes(c))continue;
+   return mc({label:'Schreibe kürzer mithilfe von Potenzen',html:`<p class="big">${f}</p>`,options:o,correct:c,sol:`${m}-mal die ${a} und ${n}-mal die ${b}: ${c}`})}},
  berechnen(){let b,n;if(Math.random()<.15){b=pick([1,10]);n=R(2,6)}else[b,n]=pot();
-  return {kind:'num',label:'Berechne die Potenz',html:`<p class="big">${b}${sup(n)} = ?</p>`,ans:b**n,sol:`${b}${sup(n)} = ${malKette(b,n)} = ${fmt(b**n)}`}},
- zehner(){const t=R(0,2);
-  if(t===0){const k=R(2,9);return {kind:'num',label:'Schreibe als Zahl',html:`<p class="big">10${sup(k)} = ?</p>`,ans:10**k,sol:`10${sup(k)} = 1 mit ${k} Nullen = ${fmt(10**k)}`}}
-  if(t===1){const k=R(2,9);return {kind:'num',label:'Zehnerpotenzen: Wie heißt die Hochzahl?',html:`<p class="big">${fmt(10**k)} = 10<sup>?</sup></p>`,ans:k,sol:`${fmt(10**k)} hat ${k} Nullen, also 10${sup(k)}`}}
-  const [w,k]=pick(ZEHN);return {kind:'num',label:'Zehnerpotenzen: Wie heißt die Hochzahl?',html:`<p>Schreibe <b>${w}</b> als Zehnerpotenz: 10<sup>?</sup></p>`,ans:k,sol:`${w} = 1 mit ${k} Nullen = 10${sup(k)}`}},
- fehlt(){const [b,n]=pot(),v=b**n,hoch=Math.random()<.5;
-  return {kind:'num',label:'Welche Zahl gehört an die Stelle des Fragezeichens?',html:`<p class="big">${hoch?`${b}<sup>?</sup>`:`?${sup(n)}`} = ${fmt(v)}</p>`,ans:hoch?n:b,sol:`${b}${sup(n)} = ${malKette(b,n)} = ${fmt(v)}`}},
+  return {kind:'num',label:'Schreibe als Produkt und berechne',html:`<p class="big">${b}${sup(n)} = ?</p>`,ans:b**n,sol:`${b}${sup(n)} = ${malKette(b,n)} = ${fmt(b**n)}`}},
  rechnen(){const [s,r]=term(PT,9999);return {kind:'num',label:'Berechne: Klammer, dann Potenz, dann Punkt, dann Strich',html:`<p class="big">${s}</p>`,ans:r.v,sol:r.sol}},
  vergleich(){let a,b;do{a=pot();b=pot()}while(a[0]===b[0]&&a[1]===b[1]||Math.abs(a[0]**a[1]-b[0]**b[1])>500);const x=a[0]**a[1],y=b[0]**b[1],c=cmp(x,y);
-  return mc({label:'Setze <, > oder = ein',html:`<p class="big">${a[0]}${sup(a[1])} ${BLOB} ${b[0]}${sup(b[1])}</p>`,options:VGL,correct:c,sol:`${a[0]}${sup(a[1])} ${c} ${b[0]}${sup(b[1])}, denn ${fmt(x)} ${c} ${fmt(y)}`})},
- quadrat(){const q=shuffle([...Array(19).keys()].map(i=>(i+2)**2)).slice(0,3);let x;do x=R(5,400);while(Number.isInteger(Math.sqrt(x))||q.includes(x));
-  return mc({label:'Quadratzahlen',html:'<p>Welche Zahl ist <b>keine</b> Quadratzahl?</p>',options:shuffle([...q.map(String),String(x)]),correct:String(x),sol:`${x} ist keine Quadratzahl. ${q.map(v=>`${v} = ${Math.sqrt(v)}²`).join(', ')}`})}
+  return mc({label:'Berechne und vergleiche: Setze <, > oder = ein',html:`<p class="big">${a[0]}${sup(a[1])} ${BLOB} ${b[0]}${sup(b[1])}</p>`,options:VGL,correct:c,sol:`${a[0]}${sup(a[1])} ${c} ${b[0]}${sup(b[1])}, denn ${fmt(x)} ${c} ${fmt(y)}`})},
+ verdoppeln(){const n=R(3,10),v=2**n;
+  if(Math.random()<.5)return {kind:'num',label:'Sachaufgabe mit Potenzen',html:`<p>In einer Schale teilt sich eine Zelle. Aus 1 Zelle werden 2, aus 2 werden 4, und so weiter: Bei jeder Teilung verdoppelt sich die Zahl der Zellen. Wie viele Zellen sind es nach <b>${n} Teilungen</b>?</p>`,ans:v,unit:'Zellen',sol:`2${sup(n)} = ${malKette(2,n)} = ${fmt(v)}`};
+  return {kind:'num',label:'Sachaufgabe mit Potenzen',html:`<p>In einer Schale teilt sich eine Zelle. Aus 1 Zelle werden 2, aus 2 werden 4, und so weiter: Bei jeder Teilung verdoppelt sich die Zahl der Zellen. Nach wie vielen Teilungen sind es <b>${fmt(v)} Zellen</b>?</p>`,ans:n,unit:'Teilungen',sol:`2${sup(n)} = ${fmt(v)}, also nach ${n} Teilungen`}}
 };
 
 /* ---------- Auswahl der Fragen ---------- */
@@ -351,13 +324,13 @@ function memory(){ // Paare mit gleichem Wert: Gewichte, Zeiten, Potenzen, Distr
   const t=R(2,9);add(`${t} t`,`${fmt(t*1000)} kg`);
   const h=R(1,4),m=pick([15,30,45]);add(`${h} h ${m} min`,`${h*60+m} min`);
   const [b,n]=pick([[2,5],[3,3],[2,6],[5,3],[4,3],[3,4],[2,7]]);add(`${b}${sup(n)}`,fmt(b**n));
-  const k=R(4,7);add(`10${sup(k)}`,fmt(10**k));
+  let q;do q=R(3,6);while(used.has(`${q}³`));add(malKette(q,3),`${q}³`);
   const a=R(3,9),x=R(2,9),y=R(2,9);add(`${a} · (${x} + ${y})`,`${a} · ${x} + ${a} · ${y}`);
   memoryGame(shuffle(c),memory,'Finde die Paare, die gleich viel bedeuten: 2 kg und 2000 g, 2⁵ und 32 …');
 }
-// Größer oder kleiner? (gemeinsames Sortier-Spiel): Zeiten, Gewichte und Potenzen vergleichen
+// Größer oder kleiner? (gemeinsames Sortier-Spiel): Potenzen berechnen und vergleichen
 const VERGLEICH={key:'vergleich',title:'Größer oder kleiner?',intro:'Setze <, > oder = ein, bevor die Zeit abläuft.',bins:VGL,t:[12000,500,5000],endText:'Vergleiche richtig gelöst',
-  next(){const [wk,f]=pick([['zeit.vergleich',ZE.vergleich],['gewicht.vergleich',GE.vergleich],['potenz.vergleich',PO.vergleich]]),q=f();return {html:q.html,bin:q.correct,sol:q.sol,wk}}};
+  next(){const q=PO.vergleich();return {html:q.html,bin:q.correct,sol:q.sol,wk:'potenz.vergleich'}}};
 const vergleich=()=>sortGame(VERGLEICH);
 
 /* ---------- Speicher (nur Komfort, darf ausfallen) ---------- */
@@ -395,7 +368,7 @@ function home(){
    <button class="tile" data-t="mix"><h3>Große Rundfahrt</h3><span class="sub">Aufgaben von allen Inseln gemischt</span>${starsHtml(save.best.mix||0)}</button>
    <button class="tile" id="gb"><h3>Blitzrunde</h3><span class="sub">${BLITZ} Sekunden: Wie viele schaffst du?</span><span class="sub">Rekord: ${save.blitz||0} richtig</span></button>
    <button class="tile" id="gm"><h3>Memory</h3><span class="sub">Finde ${PAIRS} Paare, die gleich viel bedeuten</span><span class="sub">${save.memo?'Rekord: '+save.memo+' Züge':'Noch kein Rekord'}</span></button>
-   <button class="tile" id="gv" data-ico="⚖️"><h3>Größer oder kleiner?</h3><span class="sub">Zeiten, Gewichte und Potenzen vergleichen, immer schneller</span><span class="sub">Rekord: ${save.vergleich||0} richtig</span></button>
+   <button class="tile" id="gv" data-ico="⚖️"><h3>Größer oder kleiner?</h3><span class="sub">Potenzen vergleichen, immer schneller</span><span class="sub">Rekord: ${save.vergleich||0} richtig</span></button>
   </div>
   <h2 class="sec">Inseln</h2><div class="grid isles">${tiles}</div>
   <p class="tip">${storageOK?'Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.':'Speichern geht in diesem Browser gerade nicht (privates Fenster?). Dein Fortschritt geht beim Schließen verloren.'}</p>
