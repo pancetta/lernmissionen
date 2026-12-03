@@ -108,7 +108,7 @@ function fahrplan(){const st=shuffle(HALT).slice(0,4);let t=R(6*60,18*60);const 
 const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],ML=[31,28,31,30,31,30,31,31,30,31,30,31];
 const tagNr=(m,d)=>ML.slice(0,m).reduce((a,b)=>a+b,0)+d; // Tag im Jahr (kein Schaltjahr)
 const ZE={
- umrechnen(){const [s,a,u,e]=pick(ZT_U)();return {kind:'num',label:'Rechne in die Einheit hinter dem Gleichheitszeichen um',html:`<p class="big">${s} = ? ${u}</p>`,ans:a,unit:u,sol:`${s} = ${a} ${u} (${e})`}},
+ umrechnen(){const [s,a,u,e]=pick(ZT_U)();return {kind:'num',label:'Gib in der Einheit an, die in der Klammer steht',html:`<p class="big">${s} (in ${u})</p>`,ans:a,unit:u,sol:`${s} = ${a} ${u} (${e})`}},
  rechnen(){const d=dauer2();return {kind:'type',label:`Rechne. Gib das Ergebnis sinnvoll an, z. B. ${d.bsp}`,html:`<p class="big">${d.txt} = ?</p>`,accept:gemAccept(d.parts),sol:d.sol}},
  mischen(){const [g,k,f]=pick([['h','min',60],['min','s',60],['d','h',24]]),a=R(2,9),plus=Math.random()<.5,b=plus?R(5,3*f):R(5,a*f-5),r=plus?a*f+b:a*f-b;
   return {kind:'num',label:'Rechne erst in die kleinere Einheit um',html:`<p class="big">${a} ${g} ${plus?'+':'−'} ${b} ${k} = ? ${k}</p>`,ans:r,unit:k,sol:`${a} ${g} = ${a*f} ${k}, also ${a*f} ${k} ${plus?'+':'−'} ${b} ${k} = ${r} ${k}`}},
@@ -135,35 +135,37 @@ const ZE={
      ans:n,unit:'Tage',sol:`${weg}${beide?`, dazu 1 für den ersten Tag = ${n}`:''} Tage`}}}
 };
 
-/* ---------- Gewichts-Insel (Buch S. 32 und 33, S. 99 Nr. 20) ---------- */
+/* ---------- Gewichts-Insel (Buch S. 32 Nr. 3, 4, 7, 8, 12; S. 33 Nr. 17, 18; S. 99 Nr. 20) ---------- */
 const GU=['mg','g','kg','t'],FG={mg:1,g:1e3,kg:1e6,t:1e9};
 const komma=(x,f)=>String(x/f).replace('.',',');                     // 2500 g → "2,5" kg
 const zahlAccept=(s,u)=>{const z=[s];if(s.includes(','))while(z[z.length-1].split(',')[1].length<3)z.push(z[z.length-1]+'0'); // 2,5 auch als 2,50 oder 2.5
   return uniq(z.flatMap(x=>[x,x.replace(',','.')]).flatMap(x=>[x,`${x} ${u}`,`${x}${u}`]))};
 const GE={
- kleiner(){const i=R(1,3),u=GU[i],s=GU[i-1],v=R(2,i===3?50:99);return {kind:'num',label:'Schreibe in der nächstkleineren Einheit',html:`<p class="big">${v} ${u} = ? ${s}</p>`,ans:v*1000,unit:s,sol:`${v} ${u} = ${fmt(v*1000)} ${s} (1 ${u} = 1000 ${s})`}},
- groesser(){const i=R(0,2),u=GU[i],g=GU[i+1],r=R(2,99);return {kind:'num',label:'Schreibe in der nächstgrößeren Einheit',html:`<p class="big">${fmt(r*1000)} ${u} = ? ${g}</p>`,ans:r,unit:g,sol:`${fmt(r*1000)} ${u} = ${r} ${g} (1000 ${u} = 1 ${g})`}},
- klammer(){const [a,b]=pick([['t','g'],['kg','mg'],['g','t'],['mg','kg']]),r=R(2,60),big=FG[a]>FG[b],v=big?r:r*FG[b]/FG[a],ans=big?r*FG[a]/FG[b]:r;
-  return {kind:'num',label:'Schreibe in der Einheit, die in der Klammer steht',html:`<p class="big">${fmt(v)} ${a} (in ${b})</p>`,ans,unit:b,sol:`${fmt(v)} ${a} = ${fmt(ans)} ${b} (zweimal ${big?'· 1000':': 1000'})`}},
- komma(){const [g,k]=pick([['t','kg'],['kg','g'],['g','mg']]);let x;do x=R(11,99)*pick([10,100,1])+R(1,9)*1000;while(x%1000===0||x>99999);
-  if(Math.random()<.55)return {kind:'num',label:'Schreibe ohne Komma',html:`<p class="big">${komma(x,1000)} ${g} = ? ${k}</p>`,ans:x,unit:k,sol:`${komma(x,1000)} ${g} = ${fmt(x)} ${k} (1 ${g} = 1000 ${k})`};
-  return {kind:'type',label:`Schreibe mit Komma in ${g}, z. B. 2,5`,html:`<p class="big">${fmt(x)} ${k} = ? ${g}</p>`,accept:zahlAccept(komma(x,1000),g),sol:`${fmt(x)} ${k} = ${komma(x,1000)} ${g}`}},
- gemischt(){const [g,k]=pick([['kg','g'],['t','kg'],['g','mg']]),a=R(1,25),b=R(1,999);
-  return {kind:'num',label:'Schreibe in der kleineren Einheit',html:`<p class="big">${a} ${g} ${b} ${k} = ? ${k}</p>`,ans:a*1000+b,unit:k,sol:`${a} ${g} ${b} ${k} = ${fmt(a*1000)} ${k} + ${b} ${k} = ${fmt(a*1000+b)} ${k}`}},
- rechnen(){const t=R(0,3);let s,k,u,w; // w: Ergebnis in der kleineren Einheit k, Antwort in der größeren Einheit u
-  if(t===0){const a=R(1,9),b=R(1,9)*100,c=R(11,49)*100;s=`${a} kg ${b} g + ${fmt(c)} g`;w=a*1000+b+c;k='g';u='kg'}
-  else if(t===1){const x=R(1,9)*500,y=R(1,x/50-1)*50;s=`${komma(x,1000)} t − ${y} kg`;w=x-y;k='kg';u='t'}
-  else if(t===2){let a,n;do{a=R(2,9);n=pick([2,4,5,8])}while(a*1000%n);s=`${a} kg : ${n}`;w=a*1000/n;k='g';u='kg'}
+ klammer(){if(Math.random()<.35){const i=R(0,2),g=GU[i+1],k=GU[i],a=R(1,60),b=R(1,999); // S. 32 Nr. 4 und 7: auch „5 t 60 kg (kg)“
+   return {kind:'num',label:'Gib in der Einheit an, die in der Klammer steht',html:`<p class="big">${a} ${g} ${b} ${k} (in ${k})</p>`,ans:a*1000+b,unit:k,sol:`${a} ${g} ${b} ${k} = ${fmt(a*1000)} ${k} + ${b} ${k} = ${fmt(a*1000+b)} ${k}`}}
+  let i,j;do{i=R(0,3);j=R(0,3)}while(i===j||Math.abs(i-j)>2);const a=GU[i],b=GU[j],f=1000**Math.abs(i-j),r=R(2,f>1000?60:99),big=i>j,v=big?r:r*f,ans=big?r*f:r;
+  return {kind:'num',label:'Gib in der Einheit an, die in der Klammer steht',html:`<p class="big">${fmt(v)} ${a} (in ${b})</p>`,ans,unit:b,sol:`${fmt(v)} ${a} = ${fmt(ans)} ${b} (${f>1000?'zweimal ':''}${big?'· 1000':': 1000'})`}},
+ einheit(){const i=R(0,2),g=GU[i+1],k=GU[i],v=R(2,99),t=R(0,2); // S. 32 Nr. 3: fehlende Einheit ergänzen
+  const [s,c]=t===0?[`${v} ${g} = ${fmt(v*1000)} ${BLOB}`,k]:t===1?[`${fmt(v*1000)} ${k} = ${v} ${BLOB}`,g]:(()=>{const b=R(1,999);return [`${v} ${g} ${b} ${k} = ${fmt(v*1000+b)} ${BLOB}`,k]})();
+  return mc({label:'Welche Einheit fehlt?',html:`<p class="big">${s}</p>`,options:GU.slice(),correct:c,sol:`${s.replace(BLOB,c)} (1 ${g} = 1000 ${k})`})},
+ mischen(){const t=R(0,4); // S. 32 Nr. 8 und S. 99 Nr. 20: Ergebnis in der kleineren Einheit
+  if(t===0){const x=R(11,90)*100,y=R(1,40)*100,r=x+y;return {kind:'num',label:'Rechne. Gib das Ergebnis in der kleineren Einheit an',html:`<p class="big">${fmt(x)} kg + ${komma(y,1000)} t = ? kg</p>`,ans:r,unit:'kg',sol:`${komma(y,1000)} t = ${fmt(y)} kg, also ${fmt(x)} kg + ${fmt(y)} kg = ${fmt(r)} kg`}}
+  if(t===1){const a=R(2,9),b=R(1,a*4-1)*250,c=R(1,9)*50,r=a*1000-b+c;return {kind:'num',label:'Rechne. Gib das Ergebnis in der kleineren Einheit an',html:`<p class="big">${a} g − ${b} mg + ${c} mg = ? mg</p>`,ans:r,unit:'mg',sol:`${a} g = ${fmt(a*1000)} mg, also ${fmt(a*1000)} − ${b} + ${c} = ${fmt(r)} mg`}}
+  if(t===2){const a=R(2,9),b=R(1,a*10-1)*100,r=a*1000-b;return {kind:'num',label:'Rechne. Gib das Ergebnis in der kleineren Einheit an',html:`<p class="big">${a} kg − ${fmt(b)} g = ? g</p>`,ans:r,unit:'g',sol:`${a} kg = ${fmt(a*1000)} g, also ${fmt(a*1000)} g − ${fmt(b)} g = ${fmt(r)} g`}}
+  if(t===3){const a=R(1,5),b=R(1,99),c=R(1,9);if(c>=a*1000+b)return GE.mischen();const r=a*1000+b-c;return {kind:'num',label:'Rechne. Gib das Ergebnis in der kleineren Einheit an',html:`<p class="big">${a} t ${b} kg − ${c} kg = ? kg</p>`,ans:r,unit:'kg',sol:`${a} t ${b} kg = ${fmt(a*1000+b)} kg, also ${fmt(a*1000+b)} kg − ${c} kg = ${fmt(r)} kg`}}
+  const n=pick([20,25,50]),q=R(2,30)*20,x=n*q;return {kind:'num',label:'Rechne. Gib das Ergebnis in mg an',html:`<p class="big">${fmt(x)} mg : ${n} = ? mg</p>`,ans:q,unit:'mg',sol:`${fmt(x)} mg : ${n} = ${q} mg`}},
+ rechnen(){const t=R(0,5);let s,k,u,w; // S. 32 Nr. 12 und S. 33 Nr. 17: Ergebnis in der größeren Einheit; w in der kleineren Einheit k
+  if(t<=1){const i=R(0,2);k=GU[i];u=GU[i+1];const B=R(1,9)*1000+(Math.random()<.4?500:0),A=R(2,90)*100,plus=t===0||A>=B,bs=komma(B,1000);
+   w=plus?A+B:B-A;s=plus?(Math.random()<.5?`${fmt(A)} ${k} + ${bs} ${u}`:`${bs} ${u} + ${fmt(A)} ${k}`):`${bs} ${u} − ${fmt(A)} ${k}`}
+  else if(t===2){const a=R(1,9),b=R(1,9)*100,c=R(11,49)*100;s=`${a} kg ${b} g + ${fmt(c)} g`;w=a*1000+b+c;k='g';u='kg'}
+  else if(t===3){const x=R(1,9)*500,y=R(1,x/50-1)*50;s=`${komma(x,1000)} t − ${y} kg`;w=x-y;k='kg';u='t'}
+  else if(t===4){let a,n;do{a=R(2,9);n=pick([2,4,5,8])}while(a*1000%n);s=`${a} kg : ${n}`;w=a*1000/n;k='g';u='kg'}
   else{const a=R(1,6),b=R(1,9)*100,n=R(2,7);s=`${a} kg ${b} g · ${n}`;w=(a*1000+b)*n;k='g';u='kg'}
-  return {kind:'type',label:`Rechne. Gib das Ergebnis in ${u} an, z. B. 6,2`,html:`<p class="big">${s} = ? ${u}</p>`,accept:zahlAccept(komma(w,1000),u),sol:`${s} = ${fmt(w)} ${k} = ${komma(w,1000)} ${u}`}},
- mischen(){const t=R(0,2);
-  if(t===0){const x=R(11,90)*100,y=R(1,40)*100,r=x+y;return {kind:'num',label:'Rechne in kg',html:`<p class="big">${fmt(x)} kg + ${komma(y,1000)} t = ? kg</p>`,ans:r,unit:'kg',sol:`${komma(y,1000)} t = ${fmt(y)} kg, also ${fmt(x)} kg + ${fmt(y)} kg = ${fmt(r)} kg`}}
-  if(t===1){const a=R(2,9),b=R(1,a*4-1)*250,c=R(1,9)*50,r=a*1000-b+c;return {kind:'num',label:'Rechne in mg',html:`<p class="big">${a} g − ${b} mg + ${c} mg = ? mg</p>`,ans:r,unit:'mg',sol:`${a} g = ${fmt(a*1000)} mg, also ${fmt(a*1000)} − ${b} + ${c} = ${fmt(r)} mg`}}
-  const a=R(2,9),b=R(1,a*10-1)*100,r=a*1000-b;return {kind:'num',label:'Rechne in g',html:`<p class="big">${a} kg − ${fmt(b)} g = ? g</p>`,ans:r,unit:'g',sol:`${a} kg = ${fmt(a*1000)} g, also ${fmt(a*1000)} g − ${fmt(b)} g = ${fmt(r)} g`}},
- sache(){const t=R(0,2);
-  if(t===0){const p=pick([250,500]),n=R(3,30),x=n*p;return {kind:'num',label:'Sachaufgabe',html:`<p>Eine Familie isst im Jahr etwa <b>${komma(x,1000)} kg Reis</b>. Reis gibt es in Packungen zu <b>${p} g</b>. Wie viele Packungen sind das?</p>`,ans:n,unit:'Packungen',sol:`${komma(x,1000)} kg = ${fmt(x)} g, ${fmt(x)} g : ${p} g = ${n}`}}
-  if(t===1){const s=pick([2,5]),k=R(2,9),g=pick([100,125,200,250]),n=k*s*1000/g;return {kind:'num',label:'Sachaufgabe',html:`<p>In einer Jugendherberge essen <b>${n} Gäste</b> je <b>${g} g Nudeln</b>. Nudeln gibt es in Säcken zu <b>${s} kg</b>. Wie viele Säcke werden gebraucht?</p>`,ans:k,unit:'Säcke',sol:`${n} · ${g} g = ${fmt(n*g)} g = ${n*g/1000} kg, ${n*g/1000} kg : ${s} kg = ${k}`}}
-  const n=R(2,12)*2;return {kind:'num',label:'Sachaufgabe',html:`<p>Für ein Fest werden <b>${n} Packungen Mehl</b> zu je <b>500 g</b> gekauft. Wie viele kg Mehl sind das?</p>`,ans:n/2,unit:'kg',sol:`${n} · 500 g = ${fmt(n*500)} g = ${n/2} kg`}}
+  if(w<=0)return GE.rechnen();
+  return {kind:'type',label:`Rechne. Gib das Ergebnis in der größeren Einheit (${u}) an, z. B. 6,2`,html:`<p class="big">${s} = ? ${u}</p>`,accept:zahlAccept(komma(w,1000),u),sol:`${s} = ${fmt(w)} ${k} = ${komma(w,1000)} ${u}`}},
+ sache(){ // S. 33 Nr. 18: Vorräte in Packungen
+  if(Math.random()<.5){const p=pick([250,500]),n=R(3,30),x=n*p;return {kind:'num',label:'Sachaufgabe',html:`<p>Eine Familie isst im Jahr etwa <b>${komma(x,1000)} kg Reis</b>. Reis gibt es in Packungen zu <b>${p} g</b>. Wie viele Packungen sind das?</p>`,ans:n,unit:'Packungen',sol:`${komma(x,1000)} kg = ${fmt(x)} g, ${fmt(x)} g : ${p} g = ${n}`}}
+  const s=pick([2,5]),k=R(2,9),g=pick([100,125,200,250]),n=k*s*1000/g;return {kind:'num',label:'Sachaufgabe',html:`<p>Ein Zeltlager braucht für das Frühstück jeden Morgen <b>${g} g Haferflocken</b> pro Person. Es sind <b>${n} Personen</b>. Haferflocken gibt es in Säcken zu <b>${s} kg</b>. Wie viele Säcke braucht das Lager für ein Frühstück?</p>`,ans:k,unit:'Säcke',sol:`${n} · ${g} g = ${fmt(n*g)} g = ${n*g/1000} kg, ${n*g/1000} kg : ${s} kg = ${k}`}}
 };
 
 /* ---------- KlaPS-Insel: Terme berechnen (Buch S. 88 Nr. 11, S. 90 Nr. 22) ---------- */
@@ -212,6 +214,9 @@ const TE={
  angebot(){for(;;){const [k]=pick(KURS),x=R(2,8)*10,y=R(10,30),z=y+R(2,8),m=R(3,12),A=x+m*y,B=m*z;if(Math.abs(A-B)<5)continue;
    return mc({label:'Vergleiche die Angebote mit Termen',html:`<p>Für ${k} gibt es zwei Angebote:</p><p><b>Angebot A:</b> einmalig ${x} € Anmeldung, dann ${y} € pro Monat.</p><p><b>Angebot B:</b> keine Anmeldung, ${z} € pro Monat.</p><p>Welches Angebot ist für <b>${m} Monate</b> günstiger?</p>`,
      options:['Angebot A','Angebot B'],correct:A<B?'Angebot A':'Angebot B',sol:`A: ${x} + ${m} · ${y} = ${A} €, B: ${m} · ${z} = ${B} €`})}},
+ klettern(){for(;;){const tag=R(4,9)*10,nacht=tag-pick([10,20,25]),netto=tag-nacht,h=tag+netto*R(4,14);if(h<200||h>900)continue;const n=(h-tag)/netto+1,m=v=>v%100?`${v} cm`:`${v/100} m`;
+   return {kind:'num',label:'Sachaufgabe',html:`<p>Ein Käfer klettert an einer <b>${m(h)}</b> hohen Mauer hoch. Tagsüber schafft er <b>${tag} cm</b>, nachts rutscht er <b>${nacht} cm</b> zurück. Am wievielten Tag kommt er oben an?</p>`,ans:n,
+    sol:`Jeden Tag mit Nacht kommt er ${netto} cm weiter. Nach ${n-1} Tagen und Nächten ist er bei ${(n-1)*netto} cm, am ${n}. Tag schafft er die letzten ${tag} cm und rutscht nicht mehr zurück.`}}},
  raten(){const n=pick([6,10,12,18,24]),r=R(4,12)*5,p=n*r-R(2,12)*5,dinge=pick(['ein Fahrrad','ein Fernseher','ein Tablet']);
   return {kind:'num',label:'Stelle einen Term auf und rechne',html:`<p>${dinge[0].toUpperCase()+dinge.slice(1)} kostet bei Barzahlung <b>${p} €</b>. Bei Ratenzahlung zahlt man <b>${n} Monatsraten zu je ${r} €</b>. Wie viel Geld spart man, wenn man bar bezahlt?</p>`,
    ans:n*r-p,unit:'€',sol:`${n} · ${r} − ${p} = ${n*r} − ${p} = ${n*r-p} €`}}
@@ -240,6 +245,7 @@ const BT=[ // [Text, Term, geschickter Weg]
  ()=>{const m=R(3,39);return [`Multipliziere das Produkt aus 25 und ${m} mit 4.`,`25 · ${m} · 4`,`(25 · 4) · ${m} = 100 · ${m} = ${100*m}`]},
  ()=>{const m=R(3,39);return [`Multipliziere 8 mit dem Produkt aus 125 und ${m}.`,`8 · 125 · ${m}`,`(8 · 125) · ${m} = 1000 · ${m} = ${fmt(1000*m)}`]},
  ()=>{const a=R(11,89),b=R(20,99),c=100-a;return [`Addiere ${a} zur Summe von ${b} und ${c}.`,`${b} + ${c} + ${a}`,`${b} + (${c} + ${a}) = ${b} + 100 = ${b+100}`]},
+ ()=>{const n=R(3,9),a=R(11,89),b=100-a;return [`Für ein Fest werden ${n} Lichterketten mit je ${a} Lampen und ${n} Lichterketten mit je ${b} Lampen aufgehängt. Wie viele Lampen sind es zusammen?`,`${n} · ${a} + ${n} · ${b}`,`${n} · (${a} + ${b}) = ${n} · 100 = ${n*100}`]},
  ()=>{const a=R(21,79),b=R(21,79),c=100-a,d=100-b;return [`Eine Klasse sammelt an vier Tagen Pfandflaschen: ${a}, ${b}, ${c} und ${d} Flaschen. Wie viele Flaschen sind es zusammen?`,`${a} + ${b} + ${c} + ${d}`,`(${a} + ${c}) + (${b} + ${d}) = 100 + 100 = 200`]}
 ];
 const GS={

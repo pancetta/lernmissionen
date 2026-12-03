@@ -19,7 +19,7 @@ function each(isl,sub,f){let bad=0;for(let i=0;i<N;i++){const q=gen(isl,sub);let
   A(`${isl}.${sub}: aus der Anzeige nachgerechnet`,bad===0)}
 
 /* Zeit */
-each('zeit','umrechnen',q=>{const [l,r]=big(q).split(' = ');return zeit(l)===q.ans*ZS[q.unit]&&r==='? '+q.unit||'umrechnen'});
+each('zeit','umrechnen',q=>{const m=big(q).match(/^(.+) \(in (\w+)\)$/);return zeit(m[1])===q.ans*ZS[q.unit]&&m[2]===q.unit||'umrechnen'});
 each('zeit','rechnen',q=>{const m=big(q).replace(' = ?','').match(/^(.+) ([+−]) (.+)$/),v=m[2]==='+'?zeit(m[1])+zeit(m[3]):zeit(m[1])-zeit(m[3]),a=q.accept[0],p=[...a.matchAll(/(\d+) (\w+)/g)];
   const max={h:24,min:60,s:60};return v===zeit(a)&&v>0&&p.every((x,i)=>!i||+x[1]<max[x[2]])&&(v<86400)===!/ d/.test(a)&&q.accept.includes(a.replace(/ /g,''))||'Zeitdauer sinnvoll angeben'});
 each('zeit','mischen',q=>{const m=big(q).match(/^(.+) ([+−]) (.+) = \? (\w+)$/),v=m[2]==='+'?zeit(m[1])+zeit(m[3]):zeit(m[1])-zeit(m[3]);return v===q.ans*ZS[m[4]]&&q.unit===m[4]&&v>0||'gemischte Einheiten'});
@@ -44,15 +44,14 @@ A('Tage zählen: Beispiele (20.03. bis 21.06.: 93 Tage, ohne den ersten Tag)',(d
 const links=q=>big(q).replace(/ = \? \w+$/,'').replace(/ \(in \w+\)$/,'');
 const ziel=q=>(big(q).match(/= \? (\w+)$/)||big(q).match(/\(in (\w+)\)$/))[1];
 const gsumme=s=>{let v=0,sg=1;for(const x of s.split(/ ([+−]) /))if(x==='+')sg=1;else if(x==='−')sg=-1;else v+=sg*gew(x);return v};
-for(const s of ['kleiner','groesser','klammer','gemischt'])each('gewicht',s,q=>gew(links(q))===q.ans*GS_[q.unit]&&ziel(q)===q.unit||'umrechnen');
-each('gewicht','komma',q=>{const v=q.kind==='num'?q.ans:parseFloat(q.accept[0].replace(',','.'));return Math.round(v*GS_[ziel(q)])===gew(links(q))&&(q.kind==='num'||q.accept.includes(q.accept[0].replace(',','.')))||'Komma'});
+each('gewicht','klammer',q=>gew(links(q))===q.ans*GS_[q.unit]&&ziel(q)===q.unit||'umrechnen');
+each('gewicht','einheit',q=>{const [l,r]=big(q).split(' = '),passt=u=>gew(l)===gew(r.replace('●',u));return passt(q.correct)&&q.options.filter(passt).length===1||'fehlende Einheit'});
 each('gewicht','rechnen',q=>{const m=links(q).match(/^(.+) ([+−:·]) (.+)$/),a=gew(m[1]),v=m[2]==='+'?a+gew(m[3]):m[2]==='−'?a-gew(m[3]):m[2]===':'?a/+m[3]:a*+m[3];
   return Math.round(parseFloat(q.accept[0].replace(',','.'))*GS_[ziel(q)])===v&&v>0&&q.accept.includes(q.accept[0].replace(',','.'))||'Ergebnis in der größeren Einheit'});
-each('gewicht','mischen',q=>gsumme(links(q))===q.ans*GS_[ziel(q)]&&q.unit===ziel(q)&&q.ans>0||'gemischte Einheiten');
+each('gewicht','mischen',q=>(/ : /.test(links(q))?gew(links(q).split(' : ')[0])/+links(q).split(' : ')[1]:gsumme(links(q)))===q.ans*GS_[ziel(q)]&&q.unit===ziel(q)&&q.ans>0||'gemischte Einheiten');
 each('gewicht','sache',q=>{const t=text(q);
   if(/Reis/.test(t)){const m=t.match(/etwa (\S+ kg) Reis\. Reis gibt es in Packungen zu (\d+ g)/);return gew(m[1])/gew(m[2])===q.ans||'Reis'}
-  if(/Nudeln/.test(t)){const m=t.match(/essen (\d+) Gäste je (\d+ g) Nudeln\. Nudeln gibt es in Säcken zu (\d+ kg)/);return +m[1]*gew(m[2])/gew(m[3])===q.ans||'Nudeln'}
-  return +t.match(/(\d+) Packungen/)[1]*500===q.ans*1000||'Mehl'});
+  const m=t.match(/jeden Morgen (\d+ g) Haferflocken pro Person\. Es sind (\d+) Personen\. Haferflocken gibt es in Säcken zu (\d+ kg)/);return +m[2]*gew(m[1])/gew(m[3])===q.ans||'Haferflocken'});
 
 /* KlaPS */
 each('klaps','rechnen',q=>ev(big(q))===q.ans||'Wert');
@@ -70,11 +69,13 @@ each('terme','sache',q=>{const v=sinn(GESCH,text(q));return Number.isInteger(v)&
 each('terme','loesen',q=>sinn(GESCH,text(q))===q.ans||'Sachaufgabe → Wert');
 each('terme','angebot',q=>{const m=text(q).match(/einmalig (\d+) € Anmeldung, dann (\d+) € pro Monat\..*keine Anmeldung, (\d+) € pro Monat\..*für (\d+) Monate/),A_=+m[1]+m[4]*m[2],B_=m[4]*m[3];
   return A_!==B_&&(A_<B_?'Angebot A':'Angebot B')===q.correct||'Angebote'});
+each('terme','klettern',q=>{const t=text(q),m=t.match(/an einer (\d+) (m|cm) hohen Mauer hoch\. Tagsüber schafft er (\d+) cm, nachts rutscht er (\d+) cm/),h=+m[1]*(m[2]==='m'?100:1);
+  let pos=0,tag=0;while(true){tag++;pos+= +m[3];if(pos>=h)break;pos-= +m[4]}return tag===q.ans||'Klettern'});
 each('terme','raten',q=>{const m=text(q).match(/Barzahlung (\d+) €\. .* (\d+) Monatsraten zu je (\d+) €/);return m[2]*m[3]-m[1]===q.ans&&q.ans>0||'Raten'});
 
 /* Rechengesetze */
 const BESCHR=[[/^Addiere die Summe der Zahlen (\d+) und (\d+) zur Zahl (\d+)\.$/,(a,b,c)=>a+b+c],[/^Multipliziere das Produkt aus (\d+) und (\d+) mit (\d+)\.$/,(a,b,c)=>a*b*c],
- [/^Multipliziere (\d+) mit dem Produkt aus (\d+) und (\d+)\.$/,(a,b,c)=>a*b*c],[/^Addiere (\d+) zur Summe von (\d+) und (\d+)\.$/,(a,b,c)=>a+b+c],[/Pfandflaschen: (\d+), (\d+), (\d+) und (\d+) Flaschen/,(a,b,c,d)=>a+b+c+d]];
+ [/^Multipliziere (\d+) mit dem Produkt aus (\d+) und (\d+)\.$/,(a,b,c)=>a*b*c],[/^Addiere (\d+) zur Summe von (\d+) und (\d+)\.$/,(a,b,c)=>a+b+c],[/Pfandflaschen: (\d+), (\d+), (\d+) und (\d+) Flaschen/,(a,b,c,d)=>a+b+c+d],[/(\d+) Lichterketten mit je (\d+) Lampen und (\d+) Lichterketten mit je (\d+) Lampen/,(a,b,c,d)=>a*b+c*d]];
 each('gesetze','geschickt',q=>ev(big(q))===q.ans||'Wert');
 each('gesetze','umformen',q=>{const v=ev(big(q));return ev(q.correct)===v&&q.options.filter(o=>ev(o)===v).length===1||'gleichwertig'});
 each('gesetze','beschrieben',q=>sinn(BESCHR,text(q))===q.ans||'Text → Wert');
@@ -99,7 +100,7 @@ const tippe=(q,s)=>{start(q.isl);G.queue=[q];G.total=1;show();answer(null,s);ret
  A('Zeit: „1h25min“ ohne Leerzeichen und „1 h 25 min“ sind richtig',tippe(q,a.replace(/ /g,''))&&tippe(q,a));
  do q=gen('gewicht','rechnen');while(!q.accept[0].includes(','));const g=q.accept[0];A('Gewicht: 6,2 und 6,20 und 6.2 sind richtig',tippe(q,g)&&tippe(q,g+'0')&&tippe(q,g.replace(',','.')));
  q=gen('zeit','uhrzeit');const u=q.accept[0];A('Uhrzeit: 14:35, 14.35 und „14:35 Uhr“ sind richtig',tippe(q,u)&&tippe(q,u.replace(':','.'))&&tippe(q,u+' Uhr'));
- do q=gen('gewicht','komma');while(q.kind!=='type');const k=q.accept[0];A('Komma: 2,5 und 2.5 und „2,5 kg“ sind richtig',tippe(q,k)&&tippe(q,k.replace(',','.'))&&tippe(q,k+' '+big(q).split(' ').pop()));
+ do q=gen('gewicht','rechnen');while(!q.accept[0].includes(','));const k=q.accept[0];A('Komma: 2,5 und 2.5 und „2,5 kg“ sind richtig',tippe(q,k)&&tippe(q,k.replace(',','.'))&&tippe(q,k+' '+big(q).split(' ').pop()));
  q=gen('zeit','uhrzeit');A('Uhrzeit: falsche Zeit ist falsch',!tippe(q,'25:61'))}
 A('Termrechner: Beispiele',rechne('[(12 + 8) · 3 − 15] : 5').v===9&&rechne('(3 + 4)²').sol==='(3 + 4)² = 7² = 49'&&rechne('2 + 3 · 4²').v===50&&rechne('60 − 20 − 10').v===30&&rechne('48 : 6 : 2').v===4);
 A('Blitzrunde: nur Auswahlfragen mit richtiger Antwort dabei',Array.from({length:200},quickQ).every(q=>q.kind==='mc'&&q.options.includes(q.correct)&&new Set(q.options).size===q.options.length));
