@@ -109,7 +109,7 @@ for(let i=0;i<30;i++){home();$('#gm').click();const wert2=s=>{const g=gew(s),z=z
   if(!(M.cards.length===12&&new Set(M.cards.map(c=>c.t)).size===12&&M.cards.every(c=>wert2(c.e.a)===wert2(c.e.b)))){P('Memory: '+M.cards.map(c=>c.t).join(' | '));break}}
 A('Memory: zwölf verschiedene Karten, jedes Paar gleich viel',!probs.some(p=>p.includes('Memory')));
 home();$('#gv').click();A('Größer oder kleiner? läuft',X&&X.game==='vergleich');sortA(-1);home();
-/* Tipps: jede Aufgabenart hat einen, er verrät nie die Lösung und kostet sichtbar etwas */
+/* Tipps: jede Aufgabenart hat einen, er verrät nie die Lösung; neue Art: geschenkt, sonst 1 Joker je Runde */
 {const alle=Object.entries(SUB).flatMap(([i,o])=>Object.keys(o).map(k=>i+'.'+k));
  A('Tipps: jede Aufgabenart hat einen, kein Tipp ohne Aufgabenart',alle.every(k=>TIPS[k])&&Object.keys(TIPS).every(k=>alle.includes(k)));
  // REGEL: Regel- und Beispielzahlen der Tipps (zufällig gleiche Lösung ist kein Verraten)
@@ -125,12 +125,16 @@ home();$('#gv').click();A('Größer oder kleiner? läuft',X&&X.game==='vergleich
  start('check');A('Ich-kann-Check: auch bei neuer Aufgabenart kein Tipp',!$('#tipt')&&!$('#tipb'));solve(G.queue[0]);
  A('Ich-kann-Check markiert nichts als gesehen',Object.keys(save.seen).length===1);
  start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();
- A('Tipp-Knopf sichtbar, Kosten stehen daneben',!!$('#tipb')&&/halben Punkte/.test($('#tipbox').textContent)&&/für die Sterne zählt die Aufgabe wie ein Fehler/.test($('#tipbox').textContent)&&!$('#tipt'));
+ A('Joker-Knopf sichtbar, Regel steht daneben',/1 Joker/.test($('#tipb').textContent)&&/1 Joker.*Punkte und Sterne bekommst du trotzdem ganz/.test($('#tipbox').textContent)&&!$('#tipt'));
  const xp0=save.xp;$('#tipb').click();
- A('Tipp ansehen: Text erscheint, Knopf verschwindet',!!$('#tipt')&&!$('#tipb')&&q.hinted===true);
+ A('Joker einsetzen: Tipp erscheint, Knopf verschwindet',!!$('#tipt')&&!$('#tipb')&&q.hinted===true&&G.hints===1);
  answer(null,String(q.ans));
- A('Richtig mit Tipp: halbe Punkte, kein Stern-Punkt, Hinweis in der Rückmeldung',G.first===0&&save.xp-xp0===5&&/halbe Punkte.*wie ein Fehler/.test($('#fb').textContent));
- $('#nx').click();A('Ende der Runde: „1 mit Tipp“',/1 mit Tipp/.test($('.end').textContent));
+ A('Richtig mit Joker: volle Punkte, zählt für die Sterne',G.first===1&&save.xp-xp0===10);
+ {const q3=gen('potenz','berechnen');G.queue.push(q3);G.total=2;$('#nx').click();
+  A('Joker verbraucht: zweite Aufgabe ohne Tipp-Knopf, mit Hinweis',!$('#tipb')&&!$('#tipt')&&/Joker schon verbraucht/.test($('#tipbox').textContent));
+  answer(null,String(q3.ans))}
+ $('#nx').click();A('Ende der Runde: „Joker genutzt“',/Joker genutzt/.test($('.end').textContent));
+ start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();A('Neue Runde: wieder 1 Joker',!!$('#tipb'));
  save.weak={};start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();$('#tipb').click();answer(null,String(q.ans+1));
  const red=G.queue[1];$('#nx').click();
  A('Falsch beantwortet: Übungsaufgabe zeigt den Tipp gleich, ohne Knopf',red&&red.redo&&!!$('#tipt')&&!$('#tipb'));
