@@ -7,7 +7,8 @@
    kind alle: alle passenden Kärtchen antippen, tiles = Kärtchen, hits = Nummern der richtigen (aufsteigend).
    kind widget: Aufgabe zum Ziehen/Setzen, die Seite liefert WIDGETS[q.w] = {html(q), init(q), empty(), check(q), done(q,ok)}.
    Optional TIPS['insel.unterart'] = Tipp-Text (ein Lösungsweg, nie die Lösung): auf Knopfdruck gegen halbe Punkte, für die Sterne zählt die Aufgabe wie ein Fehler,
-   bei „Noch einmal üben“ nach einem Fehler gleich sichtbar, im Ich-kann-Check nie. */
+   bei „Noch einmal üben“ nach einem Fehler gleich sichtbar, im Ich-kann-Check nie.
+   Neue Aufgabenart (save.seen ohne q.wk): Tipp gleich sichtbar und geschenkt; gesehen ist sie, sobald mit sichtbarem Tipp beantwortet. */
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');            // **fett** im Fragetext
 const plain=t=>t.replace(/\*\*/g,'');
 const parseNum=t=>{t=t.replace(/[\s.  ']/g,'');return /^\d+$/.test(t)?+t:null};
@@ -15,8 +16,9 @@ const parseMoney=t=>{t=t.replace(/\s| | /g,'').replace(/^(\d+)€(\d\d)$/,'$1
  return /^\d+$/.test(t)?+t*100:/^\d*\.\d{1,2}$/.test(t)?Math.round(parseFloat(t)*100):null};
 const qHtml=q=>q.html||md(q.prompt||'');
 const tipOf=q=>typeof TIPS!=='undefined'&&G&&G.topic!=='check'&&TIPS[q.wk]||'';
-const tipShown=t=>`<p class="tip" id="tipt" role="status">💡 ${md(t)}</p>`;
+const tipShown=(t,pre='')=>`<p class="tip" id="tipt" role="status">💡 ${pre}${md(t)}</p>`;
 function tipHtml(q){const t=tipOf(q);if(!t)return '';if(q.redo||q.hinted)return tipShown(t);
+  if(q.neu||!(save.seen||{})[q.wk]){q.neu=true;return tipShown(t,'<b>Neue Aufgabenart, dieser Tipp ist geschenkt:</b> ')}
   return `<div id="tipbox" style="margin:10px 0 0"><button class="btn ghost small" id="tipb" type="button">💡 Tipp ansehen</button><p class="tip" style="margin:6px 0 0">Ein Tipp kostet etwas: Du bekommst nur die <b>halben Punkte</b>, und für die Sterne zählt die Aufgabe <b>wie ein Fehler</b>, auch wenn deine Antwort richtig ist.</p></div>`}
 const missedText=q=>q.sol.replace(/^Richtig heißt es: /,'');
 function mistList(list){return list.length?`<div class="mist"><h3>${typeof MISSED!=='undefined'?MISSED:'Diese Aufgaben üben wir weiter'}</h3><ul>${list.map(t=>`<li>${md(t)}</li>`).join('')}</ul></div>`:'<div class="mist"><h3>Keine Fehler. Wow!</h3></div>'}
@@ -108,6 +110,7 @@ function answer(i,text){
   }else{ok=q.options[i]===q.correct;markOpts(q,i)}
   if($('#ti')){$('#ti').disabled=true;document.querySelector('#tf button').disabled=true}
   if($('#tipbox'))$('#tipbox').remove();
+  if(tipOf(q)&&(q.neu||q.hinted||q.redo))(save.seen=save.seen||{})[q.wk]=1; // Tipp war sichtbar: Aufgabenart gilt als gesehen
   G.answered=true;
   const again=()=>Object.assign(typeof redoQ==='function'?redoQ(q):Object.assign({},q,{kind:k==='type'?'mc':k}),{redo:true});
   if(!q.redo){

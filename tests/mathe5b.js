@@ -118,7 +118,13 @@ home();$('#gv').click();A('Größer oder kleiner? läuft',X&&X.game==='vergleich
    const w=q.kind==='num'?(REGEL.includes(q.ans)?null:String(q.ans)):q.kind==='type'?q.accept[0]:q.kind==='mc'&&q.correct.length>2?q.correct:null;
    if(w&&new RegExp(`(^|[^\\d,])${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([^\\d,]|$)`).test(t)){leck++;P(`Tipp ${k} enthält die Lösung ${w}`);break}}}
  A('Tipps verraten nie die Lösung',leck===0);
- let q;start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();
+ let q;save.seen={};start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();
+ A('Neue Aufgabenart: Tipp gleich da und geschenkt, kein Knopf',!!$('#tipt')&&/geschenkt/.test($('#tipt').textContent)&&!$('#tipb'));
+ {const xp0=save.xp;answer(null,String(q.ans));
+  A('Geschenkter Tipp: volle Punkte, zählt für die Sterne, Art gilt als gesehen',G.first===1&&save.xp-xp0===10&&!/halbe/.test($('#fb').textContent)&&save.seen['potenz.berechnen']===1)}
+ start('check');A('Ich-kann-Check: auch bei neuer Aufgabenart kein Tipp',!$('#tipt')&&!$('#tipb'));solve(G.queue[0]);
+ A('Ich-kann-Check markiert nichts als gesehen',Object.keys(save.seen).length===1);
+ start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();
  A('Tipp-Knopf sichtbar, Kosten stehen daneben',!!$('#tipb')&&/halben Punkte/.test($('#tipbox').textContent)&&/für die Sterne zählt die Aufgabe wie ein Fehler/.test($('#tipbox').textContent)&&!$('#tipt'));
  const xp0=save.xp;$('#tipb').click();
  A('Tipp ansehen: Text erscheint, Knopf verschwindet',!!$('#tipt')&&!$('#tipb')&&q.hinted===true);

@@ -415,7 +415,7 @@ function home(){
   </div>
   <h2 class="sec">Inseln</h2><div class="grid isles">${tiles}</div>
   <p class="tip">${storageOK?'Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.':'Speichern geht in diesem Browser gerade nicht (privates Fenster?). Dein Fortschritt geht beim Schließen verloren.'}</p>
-  <p class="tip">Sterne gibt es für richtige Antworten beim ersten Versuch: 5 von 10 = 1 Stern, 7 von 10 = 2 Sterne, 9 von 10 = 3 Sterne. Eine Aufgabe mit Tipp zählt dabei wie ein Fehler. Zahlen darfst du mit oder ohne Leerzeichen eingeben, Zeiten zum Beispiel als 2 h 15 min oder 2h15min, Uhrzeiten als 14:35.</p>
+  <p class="tip">Sterne gibt es für richtige Antworten beim ersten Versuch: 5 von 10 = 1 Stern, 7 von 10 = 2 Sterne, 9 von 10 = 3 Sterne. Eine Aufgabe mit Tipp zählt dabei wie ein Fehler. Nur bei einer neuen Aufgabenart steht der Tipp beim ersten Mal gleich da und ist geschenkt. Zahlen darfst du mit oder ohne Leerzeichen eingeben, Zeiten zum Beispiel als 2 h 15 min oder 2h15min, Uhrzeiten als 14:35.</p>
   <p class="tip"><button class="theme" id="rst">Alles zurücksetzen</button></p>`;
   bindTheme();
   $('#nm').oninput=e=>{save.name=e.target.value.trim();persist()};
