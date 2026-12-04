@@ -1,0 +1,23 @@
+gemeinsam/runde.js
+  s_54261e8a499c43::t_ad15f8358d9ea2 10-11,19,21,113
+mathe-5/rechnen-und-terme/index.html
+  s_54261e8a499c43::t_f3ffae3e62f31d 418
+tests/mathe5b.js
+  s_54261e8a499c43::t_26b9f87fe89c69 121-127
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8ebaf2647aa6ae5a3b553133159ad6c81ab45591",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
