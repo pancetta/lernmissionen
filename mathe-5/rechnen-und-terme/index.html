@@ -298,6 +298,43 @@ const PO={
   return {kind:'num',label:'Sachaufgabe mit Potenzen',html:`<p>In einer Schale teilt sich eine Zelle. Aus 1 Zelle werden 2, aus 2 werden 4, und so weiter: Bei jeder Teilung verdoppelt sich die Zahl der Zellen. Nach wie vielen Teilungen sind es <b>${fmt(v)} Zellen</b>?</p>`,ans:n,unit:'Teilungen',sol:`2${sup(n)} = ${fmt(v)}, also nach ${n} Teilungen`}}
 };
 
+/* ---------- Tipps: ein Lösungsweg, nie die Lösung (Beispiele mit Zahlen, die in den Aufgaben nicht vorkommen) ---------- */
+const TIPS={
+ 'zeit.umrechnen':'1 d = 24 h, 1 h = 60 min, 1 min = 60 s. In die kleinere Einheit: **malnehmen**. In die größere Einheit: **teilen**.',
+ 'zeit.rechnen':'Rechne die beiden Einheiten getrennt. Sind es 60 min oder mehr, wird daraus 1 h mehr (bei Sekunden genauso). Reichen beim Minus die Minuten nicht, tausche 1 h in 60 min. Ab 24 h gilt: 24 h = 1 d.',
+ 'zeit.mischen':'Rechne zuerst die größere Einheit in die kleinere um. Danach haben beide Zahlen dieselbe Einheit, und du kannst rechnen.',
+ 'zeit.uhrzeit':'Zähle erst die ganzen Stunden dazu, dann die Minuten. Werden es 60 Minuten oder mehr, ist es eine Stunde später.',
+ 'zeit.fahrplan':'Rechne von der ersten Uhrzeit bis zur nächsten vollen Stunde und von dort weiter bis zur zweiten Uhrzeit.',
+ 'zeit.spaeter':'Suche die Haltestelle im Fahrplan. Zähle die Verspätung zu der Uhrzeit dazu, die dort steht.',
+ 'zeit.zeitplan':'Zähle die Pausen genau: Pausen liegen nur **zwischen** zwei Einheiten, also gibt es eine Pause weniger als Einheiten. Rechne alle Minuten zusammen und dann zur Anfangszeit dazu.',
+ 'zeit.woche':'Rechne für jedes Kind die Minuten in der ganzen Woche aus. „Außer sonntags“ heißt: an 6 Tagen. Vergleiche dann.',
+ 'zeit.tage':'Zähle im ersten Monat die restlichen Tage (Monatslänge minus Datum), dann die ganzen Monate dazwischen, dann die Tage im letzten Monat. Lies genau, ob der erste Tag mitzählt.',
+ 'gewicht.klammer':'1 t = 1000 kg, 1 kg = 1000 g, 1 g = 1000 mg. Jede Stufe ist · 1000 (in die kleinere Einheit) oder : 1000 (in die größere).',
+ 'gewicht.einheit':'Zwischen zwei Nachbar-Einheiten steht immer 1000. Wird die Zahl 1000-mal größer, ist die Einheit eine Stufe kleiner, und umgekehrt.',
+ 'gewicht.mischen':'Rechne zuerst alle Angaben in die kleinere Einheit um. Dann rechne.',
+ 'gewicht.rechnen':'Rechne alles in die kleinere Einheit um und rechne. Teile dann durch 1000: Das Komma rückt drei Stellen nach links, zum Beispiel 12 345 g = 12,345 kg.',
+ 'gewicht.sache':'Rechne zuerst alles in dieselbe Einheit um, meistens in g. Überlege dann, wie oft eine Packung oder ein Sack hineinpasst.',
+ 'klaps.rechnen':'KlaPS: zuerst **Kla**mmern (die innerste zuerst), dann **P**unkt (· und :), dann **S**trich (+ und −). Gleiche Stufen rechnest du von links nach rechts.',
+ 'klaps.ohne':'Schreibe den Term ohne Klammern ab. Jetzt gilt Punkt vor Strich, deshalb wird anders gerechnet als mit Klammern.',
+ 'klaps.vergleichen':'Rechne jeden Term einzeln mit KlaPS aus und schreibe das Ergebnis dazu. Vergleiche erst danach.',
+ 'terme.sache':'Was muss zuerst gerechnet werden? Was zusammengehört, steht in einer Klammer oder ist eine Mal- oder Geteilt-Rechnung.',
+ 'terme.loesen':'Schreibe einen Term mit den Zahlen aus dem Text. „Je“ oder „pro“ bedeutet meistens: malnehmen.',
+ 'terme.angebot':'Stelle für jedes Angebot einen Term auf: Anmeldung + Monate · Monatspreis. Rechne beide aus und vergleiche.',
+ 'terme.klettern':'Rechne Tag für Tag: tagsüber hoch, nachts runter. Achtung: Am letzten Tag ist er oben, bevor die Nacht kommt, und rutscht nicht mehr zurück.',
+ 'terme.raten':'Rechne aus, was alle Raten zusammen kosten (Anzahl · Rate). Ziehe dann den Preis bei Barzahlung ab.',
+ 'gesetze.geschickt':'Suche Zahlen, die zusammen eine runde Zahl ergeben (zum Beispiel 25 und 4, 125 und 8, oder zwei Zahlen, die 100 ergeben). Du darfst vertauschen und Klammern setzen. Bei Zahlen wie 99 oder 102: rechne mit 100 und korrigiere danach.',
+ 'gesetze.umformen':'Ausmultiplizieren: Die Zahl vor der Klammer wird mit **jeder** Zahl in der Klammer malgenommen. Ausklammern: Der gemeinsame Faktor kommt vor die Klammer.',
+ 'gesetze.beschrieben':'Schreibe zuerst den Term auf. Suche dann zwei Zahlen, die zusammen eine runde Zahl ergeben, und rechne sie zuerst.',
+ 'gesetze.luecke':'Vergleiche beide Seiten. Denk an die Regel: a · (b + c) = a · b + a · c.',
+ 'gesetze.fehler':'Beim Ausmultiplizieren wird jede Zahl in der Klammer mit dem Faktor malgenommen. Rechne den Term selbst noch einmal von vorn.',
+ 'potenz.produkt':'Die Hochzahl sagt, wie oft die Grundzahl malgenommen wird, zum Beispiel 13² = 13 · 13.',
+ 'potenz.kurz':'Zähle, wie oft jede Zahl vorkommt. Diese Anzahl wird die Hochzahl.',
+ 'potenz.berechnen':'Schreibe die Potenz als Mal-Aufgabe und rechne Schritt für Schritt, zum Beispiel 13² = 13 · 13.',
+ 'potenz.rechnen':'Reihenfolge: Klammer, dann Potenz, dann Punkt, dann Strich.',
+ 'potenz.vergleich':'Rechne beide Potenzen aus und vergleiche dann die Ergebnisse.',
+ 'potenz.verdoppeln':'Bei jeder Teilung wird mal 2 gerechnet: Nach 2 Teilungen sind es 2 · 2 = 2² Zellen.'
+};
+
 /* ---------- Auswahl der Fragen ---------- */
 const SUB={zeit:ZE,gewicht:GE,klaps:KL,terme:TE,gesetze:GS,potenz:PO};
 function gen(isl,sub){ // eine Frage einer Insel; Unterart gewichtet nach Fehlern (wk = "insel.unterart")
@@ -378,7 +415,7 @@ function home(){
   </div>
   <h2 class="sec">Inseln</h2><div class="grid isles">${tiles}</div>
   <p class="tip">${storageOK?'Dein Fortschritt wird automatisch auf diesem Gerät gespeichert.':'Speichern geht in diesem Browser gerade nicht (privates Fenster?). Dein Fortschritt geht beim Schließen verloren.'}</p>
-  <p class="tip">Sterne gibt es für richtige Antworten beim ersten Versuch: 5 von 10 = 1 Stern, 7 von 10 = 2 Sterne, 9 von 10 = 3 Sterne. Zahlen darfst du mit oder ohne Leerzeichen eingeben, Zeiten zum Beispiel als 2 h 15 min oder 2h15min, Uhrzeiten als 14:35.</p>
+  <p class="tip">Sterne gibt es für richtige Antworten beim ersten Versuch ohne Tipp: 5 von 10 = 1 Stern, 7 von 10 = 2 Sterne, 9 von 10 = 3 Sterne. Zahlen darfst du mit oder ohne Leerzeichen eingeben, Zeiten zum Beispiel als 2 h 15 min oder 2h15min, Uhrzeiten als 14:35.</p>
   <p class="tip"><button class="theme" id="rst">Alles zurücksetzen</button></p>`;
   bindTheme();
   $('#nm').oninput=e=>{save.name=e.target.value.trim();persist()};

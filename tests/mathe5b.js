@@ -109,4 +109,26 @@ for(let i=0;i<30;i++){home();$('#gm').click();const wert2=s=>{const g=gew(s),z=z
   if(!(M.cards.length===12&&new Set(M.cards.map(c=>c.t)).size===12&&M.cards.every(c=>wert2(c.e.a)===wert2(c.e.b)))){P('Memory: '+M.cards.map(c=>c.t).join(' | '));break}}
 A('Memory: zwölf verschiedene Karten, jedes Paar gleich viel',!probs.some(p=>p.includes('Memory')));
 home();$('#gv').click();A('Größer oder kleiner? läuft',X&&X.game==='vergleich');sortA(-1);home();
+/* Tipps: jede Aufgabenart hat einen, er verrät nie die Lösung und kostet sichtbar etwas */
+{const alle=Object.entries(SUB).flatMap(([i,o])=>Object.keys(o).map(k=>i+'.'+k));
+ A('Tipps: jede Aufgabenart hat einen, kein Tipp ohne Aufgabenart',alle.every(k=>TIPS[k])&&Object.keys(TIPS).every(k=>alle.includes(k)));
+ // REGEL: Regel- und Beispielzahlen der Tipps (zufällig gleiche Lösung ist kein Verraten)
+ const REGEL=[1,2,4,6,8,13,24,25,60,99,100,102,125,1000],zahl=t=>t.replace(/\*\*/g,'').replace(/(\d) (\d{3})/g,'$1$2');let leck=0;
+ for(const k of alle){const [i,s]=k.split('.'),t=zahl(TIPS[k]);for(let n=0;n<300;n++){const q=gen(i,s);
+   const w=q.kind==='num'?(REGEL.includes(q.ans)?null:String(q.ans)):q.kind==='type'?q.accept[0]:q.kind==='mc'&&q.correct.length>2?q.correct:null;
+   if(w&&new RegExp(`(^|[^\\d,])${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([^\\d,]|$)`).test(t)){leck++;P(`Tipp ${k} enthält die Lösung ${w}`);break}}}
+ A('Tipps verraten nie die Lösung',leck===0);
+ let q;start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();
+ A('Tipp-Knopf sichtbar, Kosten stehen daneben',!!$('#tipb')&&/halben Punkte/.test($('#tipbox').textContent)&&/nicht für die Sterne/.test($('#tipbox').textContent)&&!$('#tipt'));
+ const xp0=save.xp;$('#tipb').click();
+ A('Tipp ansehen: Text erscheint, Knopf verschwindet',!!$('#tipt')&&!$('#tipb')&&q.hinted===true);
+ answer(null,String(q.ans));
+ A('Richtig mit Tipp: halbe Punkte, kein Stern-Punkt, Hinweis in der Rückmeldung',G.first===0&&save.xp-xp0===5&&/halbe Punkte/.test($('#fb').textContent));
+ $('#nx').click();A('Ende der Runde: „1 mit Tipp“',/1 mit Tipp/.test($('.end').textContent));
+ save.weak={};start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();$('#tipb').click();answer(null,String(q.ans+1));
+ const red=G.queue[1];$('#nx').click();
+ A('Falsch beantwortet: Übungsaufgabe zeigt den Tipp gleich, ohne Knopf',red&&red.redo&&!!$('#tipt')&&!$('#tipb'));
+ start('check');A('Ich-kann-Check: kein Tipp',!$('#tipb')&&!$('#tipt'));
+ start('zeit');const q2=G.queue[0];solve(q2);A('Nach dem Antworten kein Tipp-Knopf mehr',!$('#tipb'));
+ home()}
 done();

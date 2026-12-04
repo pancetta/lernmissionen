@@ -5,16 +5,22 @@
    options/correct (raw:true = Optionen sind HTML), accept (type), ans (num: Zahl, money: Cent), unit,
    tiles/target/extra (build: extra = so viele Kärtchen bleiben übrig), sol, say, wk (Übungs-Schlüssel).
    kind alle: alle passenden Kärtchen antippen, tiles = Kärtchen, hits = Nummern der richtigen (aufsteigend).
-   kind widget: Aufgabe zum Ziehen/Setzen, die Seite liefert WIDGETS[q.w] = {html(q), init(q), empty(), check(q), done(q,ok)}. */
+   kind widget: Aufgabe zum Ziehen/Setzen, die Seite liefert WIDGETS[q.w] = {html(q), init(q), empty(), check(q), done(q,ok)}.
+   Optional TIPS['insel.unterart'] = Tipp-Text (ein Lösungsweg, nie die Lösung): auf Knopfdruck gegen halbe Punkte und ohne Stern,
+   bei „Noch einmal üben“ nach einem Fehler gleich sichtbar, im Ich-kann-Check nie. */
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');            // **fett** im Fragetext
 const plain=t=>t.replace(/\*\*/g,'');
 const parseNum=t=>{t=t.replace(/[\s.  ']/g,'');return /^\d+$/.test(t)?+t:null};
 const parseMoney=t=>{t=t.replace(/\s| | /g,'').replace(/^(\d+)€(\d\d)$/,'$1,$2').replace(/€/g,'').replace(',','.'); // 3€50 = 3,50 €
  return /^\d+$/.test(t)?+t*100:/^\d*\.\d{1,2}$/.test(t)?Math.round(parseFloat(t)*100):null};
 const qHtml=q=>q.html||md(q.prompt||'');
+const tipOf=q=>typeof TIPS!=='undefined'&&G&&G.topic!=='check'&&TIPS[q.wk]||'';
+const tipShown=t=>`<p class="tip" id="tipt" role="status">💡 ${md(t)}</p>`;
+function tipHtml(q){const t=tipOf(q);if(!t)return '';if(q.redo||q.hinted)return tipShown(t);
+  return `<div id="tipbox" style="margin:10px 0 0"><button class="btn ghost small" id="tipb" type="button">💡 Tipp ansehen</button><p class="tip" style="margin:6px 0 0">Ein Tipp kostet etwas: Mit Tipp gibt es nur die <b>halben Punkte</b>, und die Aufgabe zählt <b>nicht für die Sterne</b>.</p></div>`}
 const missedText=q=>q.sol.replace(/^Richtig heißt es: /,'');
 function mistList(list){return list.length?`<div class="mist"><h3>${typeof MISSED!=='undefined'?MISSED:'Diese Aufgaben üben wir weiter'}</h3><ul>${list.map(t=>`<li>${md(t)}</li>`).join('')}</ul></div>`:'<div class="mist"><h3>Keine Fehler. Wow!</h3></div>'}
-function saveRound(){save.round=G&&G.queue.length?{topic:G.topic,total:G.total,done:G.done,first:G.first,xp:G.xp,streak:G.streak,best:G.best,missed:G.missed,queue:G.queue}:null;persist()}
+function saveRound(){save.round=G&&G.queue.length?{topic:G.topic,total:G.total,done:G.done,first:G.first,xp:G.xp,streak:G.streak,best:G.best,missed:G.missed,hints:G.hints||0,queue:G.queue}:null;persist()}
 const optsHtml=q=>`<div class="opts${q.raw?' raw':''}" role="group" aria-label="Antworten, mit Pfeiltasten wählen">${q.options.map((o,i)=>`<button class="opt nav" data-i="${i}"${q.raw?` aria-label="Antwort ${i+1}"`:''}>${q.raw?o:md(o)}</button>`).join('')}</div>`;
 const $$c=()=>[...document.querySelectorAll('.chip')];
 function markOpts(q,i){document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(q.options[k]===q.correct)b.classList.add('right');else if(k===i)b.classList.add('wrong')})}
@@ -53,9 +59,10 @@ function show(){
   <div class="q-head"><button class="back" id="bk" aria-label="Zurück zur Seekarte">Ende</button>
    <div class="track" role="progressbar" aria-valuenow="${G.done}" aria-valuemax="${G.total}"><i style="width:${pct}%"></i><span style="position:absolute;left:calc(${pct}% );top:0">${boat.replace('<svg','<svg style="position:absolute;top:-14px;left:-12px;width:34px;color:var(--ink)"')}</span></div>
    <span class="pill streak">${G.streak>=2?'Serie '+G.streak:'Serie 0'}</span></div>
-  <div class="qcard"><div class="kind ${q.redo?'redo':''}">${q.redo?'Noch einmal üben · ':''}${q.label}</div><div class="prompt sm">${prompt}</div>${body}<div id="fb"></div></div>`;
+  <div class="qcard"><div class="kind ${q.redo?'redo':''}">${q.redo?'Noch einmal üben · ':''}${q.label}</div><div class="prompt sm">${prompt}</div>${body}${tipHtml(q)}<div id="fb"></div></div>`;
   G.answered=false;
   $('#bk').onclick=home;
+  if($('#tipb'))$('#tipb').onclick=()=>{if(G.answered)return;q.hinted=true;saveRound();$('#tipbox').outerHTML=tipShown(tipOf(q))};
   if(k==='type'||k==='num'||k==='money'){
     $('#ti').focus();
     $('#tf').onsubmit=ev=>{ev.preventDefault();if(!G.answered)answer(null,$('#ti').value)};
@@ -100,15 +107,16 @@ function answer(i,text){
     ok=WIDGETS[q.w].check(q);WIDGETS[q.w].done(q,ok);$('#bp').disabled=true;
   }else{ok=q.options[i]===q.correct;markOpts(q,i)}
   if($('#ti')){$('#ti').disabled=true;document.querySelector('#tf button').disabled=true}
+  if($('#tipbox'))$('#tipbox').remove();
   G.answered=true;
   const again=()=>Object.assign(typeof redoQ==='function'?redoQ(q):Object.assign({},q,{kind:k==='type'?'mc':k}),{redo:true});
   if(!q.redo){
-    if(ok){G.first++;G.streak++;G.best=Math.max(G.best,G.streak);const gain=10+Math.min(G.streak-1,5);G.xp+=gain;save.xp+=gain;if(save.weak[q.wk])save.weak[q.wk]--}
+    if(ok){if(!q.hinted)G.first++;G.streak++;G.best=Math.max(G.best,G.streak);const gain=Math.ceil((10+Math.min(G.streak-1,5))/(q.hinted?2:1));G.xp+=gain;save.xp+=gain;if(save.weak[q.wk]&&!q.hinted)save.weak[q.wk]--;if(q.hinted)G.hints=(G.hints||0)+1} // mit Tipp: halbe Punkte, kein Stern, kommt weiter oft
     else{G.streak=0;save.weak[q.wk]=(save.weak[q.wk]||0)+1;G.missed.push(missedText(q));G.queue.push(again())}
     G.done++;(G.res=G.res||[]).push({isl:q.isl,ok});
   }else if(!ok){G.queue.push(again())}
   persist();
-  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':tipp?tippText(tipp):pick(OOPS)}</strong>
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER)+(q.hinted&&!q.redo?' Mit Tipp gibt es halbe Punkte.':''):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':tipp?tippText(tipp):pick(OOPS)}</strong>
    <span class="ans">${ok?md(q.sol):(q.sol.startsWith('Richtig heißt es')?'':'Richtig ist: ')+md(q.sol)}</span>
    <div class="row">${canSpeak()&&q.say?'<button class="btn ghost small" id="say" type="button" style="margin-right:auto">🔊 Anhören</button>':''}<button class="btn" id="nx">${G.queue.length>1?'Weiter':'Fertig'}</button></div></div>`;
   if($('#say'))$('#say').onclick=()=>say(q.say);
@@ -127,7 +135,7 @@ function finish(){
   <div class="qcard end"><h2>${esc(msg)}</h2>
    ${stars===3?confetti():''}<div class="bigstars" aria-label="${stars} von 3 Sternen">${[1,2,3].map(i=>i<=stars?`<b><span class="pop" style="animation-delay:${i*.25}s">★</span></b>`:'★').join('')}</div>
    ${treasure}${rankUp()}
-   <div class="stats"><span class="pill">${n} von ${G.total} gleich richtig</span><span class="pill">Beste Serie ${G.best}</span><span class="pill sun">+${G.xp} Punkte</span></div>
+   <div class="stats"><span class="pill">${n} von ${G.total} gleich richtig</span>${G.hints?`<span class="pill">${G.hints} mit Tipp</span>`:''}<span class="pill">Beste Serie ${G.best}</span><span class="pill sun">+${G.xp} Punkte</span></div>
    ${typeof finishExtra==='function'?finishExtra(G):''}
    ${mistList([...new Set(G.missed)])}
    <div class="actions"><button class="btn" id="again">Nochmal spielen</button><button class="btn ghost" id="hm">Zur Seekarte</button></div>
