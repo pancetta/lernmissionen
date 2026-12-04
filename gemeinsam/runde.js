@@ -6,7 +6,7 @@
    tiles/target/extra (build: extra = so viele Kärtchen bleiben übrig), sol, say, wk (Übungs-Schlüssel).
    kind alle: alle passenden Kärtchen antippen, tiles = Kärtchen, hits = Nummern der richtigen (aufsteigend).
    kind widget: Aufgabe zum Ziehen/Setzen, die Seite liefert WIDGETS[q.w] = {html(q), init(q), empty(), check(q), done(q,ok)}.
-   Optional TIPS['insel.unterart'] = Tipp-Text (ein Lösungsweg, nie die Lösung): auf Knopfdruck gegen halbe Punkte und ohne Stern,
+   Optional TIPS['insel.unterart'] = Tipp-Text (ein Lösungsweg, nie die Lösung): auf Knopfdruck gegen halbe Punkte, für die Sterne zählt die Aufgabe wie ein Fehler,
    bei „Noch einmal üben“ nach einem Fehler gleich sichtbar, im Ich-kann-Check nie. */
 const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');            // **fett** im Fragetext
 const plain=t=>t.replace(/\*\*/g,'');
@@ -17,7 +17,7 @@ const qHtml=q=>q.html||md(q.prompt||'');
 const tipOf=q=>typeof TIPS!=='undefined'&&G&&G.topic!=='check'&&TIPS[q.wk]||'';
 const tipShown=t=>`<p class="tip" id="tipt" role="status">💡 ${md(t)}</p>`;
 function tipHtml(q){const t=tipOf(q);if(!t)return '';if(q.redo||q.hinted)return tipShown(t);
-  return `<div id="tipbox" style="margin:10px 0 0"><button class="btn ghost small" id="tipb" type="button">💡 Tipp ansehen</button><p class="tip" style="margin:6px 0 0">Ein Tipp kostet etwas: Mit Tipp gibt es nur die <b>halben Punkte</b>, und die Aufgabe zählt <b>nicht für die Sterne</b>.</p></div>`}
+  return `<div id="tipbox" style="margin:10px 0 0"><button class="btn ghost small" id="tipb" type="button">💡 Tipp ansehen</button><p class="tip" style="margin:6px 0 0">Ein Tipp kostet etwas: Du bekommst nur die <b>halben Punkte</b>, und für die Sterne zählt die Aufgabe <b>wie ein Fehler</b>, auch wenn deine Antwort richtig ist.</p></div>`}
 const missedText=q=>q.sol.replace(/^Richtig heißt es: /,'');
 function mistList(list){return list.length?`<div class="mist"><h3>${typeof MISSED!=='undefined'?MISSED:'Diese Aufgaben üben wir weiter'}</h3><ul>${list.map(t=>`<li>${md(t)}</li>`).join('')}</ul></div>`:'<div class="mist"><h3>Keine Fehler. Wow!</h3></div>'}
 function saveRound(){save.round=G&&G.queue.length?{topic:G.topic,total:G.total,done:G.done,first:G.first,xp:G.xp,streak:G.streak,best:G.best,missed:G.missed,hints:G.hints||0,queue:G.queue}:null;persist()}
@@ -116,7 +116,7 @@ function answer(i,text){
     G.done++;(G.res=G.res||[]).push({isl:q.isl,ok});
   }else if(!ok){G.queue.push(again())}
   persist();
-  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER)+(q.hinted&&!q.redo?' Mit Tipp gibt es halbe Punkte.':''):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':tipp?tippText(tipp):pick(OOPS)}</strong>
+  $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}" role="status"><strong>${ok?pick(CHEER)+(q.hinted&&!q.redo?' Mit Tipp gibt es halbe Punkte, und für die Sterne zählt die Aufgabe wie ein Fehler.':''):caseOnly?'Fast! Achte auf Groß- und Kleinschreibung.':tipp?tippText(tipp):pick(OOPS)}</strong>
    <span class="ans">${ok?md(q.sol):(q.sol.startsWith('Richtig heißt es')?'':'Richtig ist: ')+md(q.sol)}</span>
    <div class="row">${canSpeak()&&q.say?'<button class="btn ghost small" id="say" type="button" style="margin-right:auto">🔊 Anhören</button>':''}<button class="btn" id="nx">${G.queue.length>1?'Weiter':'Fertig'}</button></div></div>`;
   if($('#say'))$('#say').onclick=()=>say(q.say);

@@ -119,11 +119,11 @@ home();$('#gv').click();A('Größer oder kleiner? läuft',X&&X.game==='vergleich
    if(w&&new RegExp(`(^|[^\\d,])${w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}([^\\d,]|$)`).test(t)){leck++;P(`Tipp ${k} enthält die Lösung ${w}`);break}}}
  A('Tipps verraten nie die Lösung',leck===0);
  let q;start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();
- A('Tipp-Knopf sichtbar, Kosten stehen daneben',!!$('#tipb')&&/halben Punkte/.test($('#tipbox').textContent)&&/nicht für die Sterne/.test($('#tipbox').textContent)&&!$('#tipt'));
+ A('Tipp-Knopf sichtbar, Kosten stehen daneben',!!$('#tipb')&&/halben Punkte/.test($('#tipbox').textContent)&&/für die Sterne zählt die Aufgabe wie ein Fehler/.test($('#tipbox').textContent)&&!$('#tipt'));
  const xp0=save.xp;$('#tipb').click();
  A('Tipp ansehen: Text erscheint, Knopf verschwindet',!!$('#tipt')&&!$('#tipb')&&q.hinted===true);
  answer(null,String(q.ans));
- A('Richtig mit Tipp: halbe Punkte, kein Stern-Punkt, Hinweis in der Rückmeldung',G.first===0&&save.xp-xp0===5&&/halbe Punkte/.test($('#fb').textContent));
+ A('Richtig mit Tipp: halbe Punkte, kein Stern-Punkt, Hinweis in der Rückmeldung',G.first===0&&save.xp-xp0===5&&/halbe Punkte.*wie ein Fehler/.test($('#fb').textContent));
  $('#nx').click();A('Ende der Runde: „1 mit Tipp“',/1 mit Tipp/.test($('.end').textContent));
  save.weak={};start('potenz');q=gen('potenz','berechnen');G.queue=[q];G.total=1;show();$('#tipb').click();answer(null,String(q.ans+1));
  const red=G.queue[1];$('#nx').click();
