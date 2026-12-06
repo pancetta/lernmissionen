@@ -55,7 +55,6 @@ each('gewicht','sache',q=>{const t=text(q);
 
 /* KlaPS */
 each('klaps','rechnen',q=>ev(big(q))===q.ans||'Wert');
-each('klaps','ohne',q=>{const s=big(q),o=s.replace(/[()\[\]]/g,'');return /[(\[]/.test(s)&&ev(o)===q.ans&&ev(o)!==ev(s)||'ohne Klammern'});
 each('klaps','vergleichen',q=>{const v=q.options.map(ev),gr=/größten/.test(text(q)),x=gr?Math.max(...v):Math.min(...v);
   return new Set(v).size===v.length&&ev(q.correct)===x&&new Set(q.options.map(o=>o.replace(/[()]/g,''))).size===1||'vergleichen'});
 
@@ -109,6 +108,8 @@ for(let i=0;i<30;i++){home();$('#gm').click();const wert2=s=>{const g=gew(s),z=z
   if(!(M.cards.length===12&&new Set(M.cards.map(c=>c.t)).size===12&&M.cards.every(c=>wert2(c.e.a)===wert2(c.e.b)))){P('Memory: '+M.cards.map(c=>c.t).join(' | '));break}}
 A('Memory: zwölf verschiedene Karten, jedes Paar gleich viel',!probs.some(p=>p.includes('Memory')));
 home();$('#gv').click();A('Größer oder kleiner? läuft',X&&X.game==='vergleich');sortA(-1);home();
+A('Potenzen bleiben im Kopfrechen-Bereich (höchstens 1000)',Array.from({length:2000},pot).every(([b,n])=>b**n<=1000));
+A('Gewicht geteilt: Ergebnis mit höchstens einer Nachkommastelle',Array.from({length:3000},()=>gen('gewicht','rechnen')).filter(q=>/ : /.test(q.html)).every(q=>/^\d+(,\d)?$/.test(q.accept[0].replace(/ ?kg$/,''))));
 /* Tipps: jede Aufgabenart hat einen, er verrät nie die Lösung; neue Art: geschenkt, sonst 1 Joker je Runde */
 {const alle=Object.entries(SUB).flatMap(([i,o])=>Object.keys(o).map(k=>i+'.'+k));
  A('Tipps: jede Aufgabenart hat einen, kein Tipp ohne Aufgabenart',alle.every(k=>TIPS[k])&&Object.keys(TIPS).every(k=>alle.includes(k)));

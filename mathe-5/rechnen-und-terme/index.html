@@ -159,8 +159,8 @@ const GE={
    w=plus?A+B:B-A;s=plus?(Math.random()<.5?`${fmt(A)} ${k} + ${bs} ${u}`:`${bs} ${u} + ${fmt(A)} ${k}`):`${bs} ${u} − ${fmt(A)} ${k}`}
   else if(t===2){const a=R(1,9),b=R(1,9)*100,c=R(11,49)*100;s=`${a} kg ${b} g + ${fmt(c)} g`;w=a*1000+b+c;k='g';u='kg'}
   else if(t===3){const x=R(1,9)*500,y=R(1,x/50-1)*50;s=`${komma(x,1000)} t − ${y} kg`;w=x-y;k='kg';u='t'}
-  else if(t===4){let a,n;do{a=R(2,9);n=pick([2,4,5,8])}while(a*1000%n);s=`${a} kg : ${n}`;w=a*1000/n;k='g';u='kg'}
-  else{const a=R(1,6),b=R(1,9)*100,n=R(2,7);s=`${a} kg ${b} g · ${n}`;w=(a*1000+b)*n;k='g';u='kg'}
+  else if(t===4){let a,n;do{a=R(2,9);n=pick([2,4,5])}while(a*1000/n%100);s=`${a} kg : ${n}`;w=a*1000/n;k='g';u='kg'}
+  else{const a=R(1,4),b=R(1,9)*100,n=R(2,5);s=`${a} kg ${b} g · ${n}`;w=(a*1000+b)*n;k='g';u='kg'}
   if(w<=0)return GE.rechnen();
   return {kind:'type',label:`Rechne. Gib das Ergebnis in der größeren Einheit (${u}) an, z. B. 6,2`,html:`<p class="big">${s} = ? ${u}</p>`,accept:zahlAccept(komma(w,1000),u),sol:`${s} = ${fmt(w)} ${k} = ${komma(w,1000)} ${u}`}},
  sache(){ // S. 33 Nr. 18: Vorräte in Packungen
@@ -185,8 +185,6 @@ const KT=[
 const term=(L,max=999)=>{for(;;){const s=pick(L)();try{const r=rechne(s);if(r.v<=max)return [s,r]}catch(e){}}};
 const KL={
  rechnen(){const [s,r]=term(KT);return {kind:'num',label:'Berechne den Term (KlaPS: Klammer vor Punkt vor Strich)',html:`<p class="big">${s}</p>`,ans:r.v,sol:r.sol}},
- ohne(){for(;;){const [s]=term(KT.filter(f=>/[(\[]/.test(f()))),o=s.replace(/[()\[\]]/g,'');if(!ok0(o))continue;const r=rechne(o);if(r.v===rechne(s).v)continue;
-   return {kind:'num',label:'Klammern weglassen',html:`<p class="big">${s}</p><p>Lass alle Klammern weg. Welchen Wert hat der neue Term?</p>`,ans:r.v,sol:`Ohne Klammern: ${r.sol}`}}},
  vergleichen(){for(;;){const n=[R(2,12),R(2,12),R(2,12),R(2,12)];if(new Set(n).size<4)continue;const o=[pick(['+','·']),pick(['+','−','·']),pick(['+','−'])];
    const base=`${n[0]} ${o[0]} ${n[1]} ${o[1]} ${n[2]} ${o[2]} ${n[3]}`,w=base.split(' ');
    const pl=[[0,2],[2,4],[4,6],[0,4],[2,6]].map(([a,b])=>[...w.slice(0,a),'('+w[a],...w.slice(a+1,b),w[b]+')',...w.slice(b+1)].join(' ')).concat([base]).filter(ok0),opt=[];
@@ -264,14 +262,14 @@ const GS={
 };
 
 /* ---------- Potenz-Insel (Buch S. 98 und 99) ---------- */
-const pot=()=>{let b,n;do{b=R(2,12);n=R(2,b<=3?8:b<=5?5:b<=10?4:3)}while(b===n||b*n===8);return [b,n]}; // nie 2⁴/4²: gleicher Wert, zwei passende Antworten
+const pot=()=>{let b,n;do{b=R(2,12);n=R(2,b===2?8:b<=5?4:b<=10?3:2)}while(b===n||b*n===8);return [b,n]}; // Kopfrechnen Kl. 5: höchstens 2⁸, 5⁴, 10³, 12²; nie 2⁴/4²: gleicher Wert, zwei passende Antworten
 const malKette=(b,n)=>Array(n).fill(b).join(' · ');
 const PT=[
  ()=>`${R(2,30)} + ${R(2,9)} · ${R(2,6)}²`,
  ()=>`${R(2,9)} · ${R(2,9)}² − ${R(2,40)}`,
  ()=>`(${R(2,9)} + ${R(2,9)})²`,
  ()=>`${R(2,9)}² + ${R(2,9)}²`,
- ()=>{const [b,n]=pot();return `${R(2,9)} · ${b}${sup(n)}`},
+ ()=>`${R(2,5)} · ${R(2,5)}${sup(R(2,3))}`, // höchstens 5 · 5³
  ()=>`${R(6,12)}² − ${R(2,5)}²`,
  ()=>`(${R(2,5)} · ${R(2,4)})²`,
  ()=>`${R(2,4)}${sup(R(2,4))} + ${R(2,4)}${sup(R(2,4))}`,
@@ -315,7 +313,6 @@ const TIPS={
  'gewicht.rechnen':'Rechne alles in die kleinere Einheit um und rechne. Teile dann durch 1000: Das Komma rückt drei Stellen nach links, zum Beispiel 12 345 g = 12,345 kg.',
  'gewicht.sache':'Rechne zuerst alles in dieselbe Einheit um, meistens in g. Überlege dann, wie oft eine Packung oder ein Sack hineinpasst.',
  'klaps.rechnen':'KlaPS: zuerst **Kla**mmern (die innerste zuerst), dann **P**unkt (· und :), dann **S**trich (+ und −). Gleiche Stufen rechnest du von links nach rechts.',
- 'klaps.ohne':'Schreibe den Term ohne Klammern ab. Jetzt gilt Punkt vor Strich, deshalb wird anders gerechnet als mit Klammern.',
  'klaps.vergleichen':'Rechne jeden Term einzeln mit KlaPS aus und schreibe das Ergebnis dazu. Vergleiche erst danach.',
  'terme.sache':'Was muss zuerst gerechnet werden? Was zusammengehört, steht in einer Klammer oder ist eine Mal- oder Geteilt-Rechnung.',
  'terme.loesen':'Schreibe einen Term mit den Zahlen aus dem Text. „Je“ oder „pro“ bedeutet meistens: malnehmen.',
