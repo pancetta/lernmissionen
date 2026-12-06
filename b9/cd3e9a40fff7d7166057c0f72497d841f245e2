@@ -1,0 +1,21 @@
+mathe-5/rechnen-und-terme/index.html
+  s_54261e8a499c43::t_de851caa8eac15 162-163,265,272
+tests/mathe5b.js
+  s_54261e8a499c43::t_77336fd0b16194 111-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "b9cd3e9a40fff7d7166057c0f72497d841f245e2",
+  "prompts": {},
+  "sessions": {
+    "s_54261e8a499c43": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "09d1c376-00da-4c7d-9fcd-87abfbea46f1",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Robert Speck <pancetta@users.noreply.github.com>"
+    }
+  }
+}
